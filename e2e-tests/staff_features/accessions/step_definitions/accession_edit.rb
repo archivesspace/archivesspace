@@ -127,39 +127,6 @@ When 'User A changes the {string} field' do |field|
   fill_in field, with: SecureRandom.uuid, match: :first
 end
 
-When 'User B changes the {string} field' do |field|
-  @user_b_session.fill_in field, with: SecureRandom.uuid, match: :first
-end
-
-When 'User B clicks on {string}' do |string|
-  @user_b_session.click_on string
-end
-
-Then 'User B sees a conflict message which indicates that User A is editing this record' do
-  tries = 6
-  element = nil
-
-  loop do
-    break if tries == 0
-
-    begin
-      tries -= 1
-
-      element = @user_b_session.find('#form_messages .alert.alert-warning.update-monitor-error')
-      expect(element.text).to eq 'This record is currently being edited by another user. Please contact the following users to ensure no conflicts occur: admin'
-      break
-    rescue Capybara::ElementNotFound
-      sleep 3
-    end
-  end
-end
-
-Then 'User B sees the following conflict message' do |messages|
-  messages.raw.each do |message|
-    expect(@user_b_session).to have_text message[0]
-  end
-end
-
 Then 'a new Instance is added to the Accession with the following values' do |form_values_table|
   instances = all('#accession_instances_ .subrecord-form-list li.subrecord-form-wrapper')
 
@@ -175,4 +142,47 @@ Then 'a new Instance is added to the Accession with the following values' do |fo
       expect(instance.find_field(field, visible: true).value).to eq value.downcase.gsub(' ', '_')
     end
   end
+end
+
+CONFLICT_MESSAGE = '#form_messages .update-monitor-error'
+
+After do
+  @user_b_session&.driver&.quit
+  @user_b_session = nil
+end
+
+Then 'User B sees a conflict message containing {string}' do |text|
+  # The update monitor polls every 10 seconds
+  expect(@user_b_session).to have_css(CONFLICT_MESSAGE, text: text, wait: 30)
+end
+
+Then 'the conflict message cannot be dismissed' do
+  expect(@user_b_session.find(CONFLICT_MESSAGE)).not_to have_css('.hide-alert', visible: :all)
+end
+
+Then 'the conflict message stays visible while User B scrolls' do
+  @user_b_session.execute_script('window.scrollTo(0, document.documentElement.scrollHeight)')
+
+  rect = @user_b_session.evaluate_script(<<~JS)
+    (() => {
+      const r = document.querySelector('#{CONFLICT_MESSAGE}').getBoundingClientRect();
+      return { top: r.top, bottom: r.bottom, viewport: window.innerHeight };
+    })()
+  JS
+
+  expect(rect['top']).to be >= 0
+  expect(rect['bottom']).to be <= rect['viewport']
+end
+
+Then 'the conflict message is not replaced by later update checks' do
+  @user_b_session.execute_script("document.querySelector('#{CONFLICT_MESSAGE}').dataset.e2eOriginal = 'true'")
+
+  sleep 12 # longer than the update monitor's polling interval
+
+  expect(@user_b_session).to have_css(CONFLICT_MESSAGE, count: 1)
+  expect(@user_b_session).to have_css("#{CONFLICT_MESSAGE}[data-e2e-original]")
+end
+
+Then 'User B cannot save the Accession' do
+  expect(@user_b_session).to have_css('.record-toolbar button[type=submit][disabled]')
 end
