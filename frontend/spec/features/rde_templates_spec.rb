@@ -33,7 +33,7 @@ describe 'RDE Templates', js: true do
 
     click_on 'Save Template'
 
-    click_on 'Cancel'
+    within('#rapidDataEntryModal .modal-footer') { click_on 'Cancel' }
 
     click_on 'Rapid Data Entry'
 
