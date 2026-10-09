@@ -8,6 +8,15 @@ describe 'Users and Authentication', js: true do
     clear_cookies
   end
 
+  it 'provides persistent labels for login fields' do
+    visit '/'
+
+    within 'form.login' do
+      expect(page).to have_css('label[for="user_username"]', text: 'User Name')
+      expect(page).to have_css('label[for="user_password"]', text: 'User Password')
+    end
+  end
+
   it 'fails logins with invalid credentials' do
     now = Time.now.to_i
 
