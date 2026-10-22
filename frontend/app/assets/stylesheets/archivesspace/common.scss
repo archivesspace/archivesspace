@@ -4,6 +4,12 @@ body {
   position: relative;
 }
 
+// Use for links that sit within text, so they are distinguishable by more than color;
+// color comes from the global link styles.
+.text-link {
+  text-decoration: underline;
+}
+
 h2 > .label,
 .record-pane-header__title > .label {
   margin-top: $baseLineHeight / 2;
