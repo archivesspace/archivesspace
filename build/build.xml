@@ -13,15 +13,19 @@
   <property name="jruby_build_bin_path" value="./gems/jruby/${jruby_build_version}/bin" />
   <!-- jruby-rack (and the rack it vendors) come from the jruby-rack gem pinned in backend/Gemfile -->
   <property name="bundler_version" value="2.6.9" />
-  <property name="jetty_version" value="10.0.26" />
+  <property name="jetty_version" value="12.1.15" />
 
   <property name="jruby_url" value="https://repo1.maven.org/maven2/org/jruby/jruby-complete/${jruby_version}/jruby-complete-${jruby_version}.jar" />
   <property name="jruby_file" value="jruby-complete-${jruby_version}.jar" />
 
-  <property name="jettyrunner_url" value="https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-runner/${jetty_version}/jetty-runner-${jetty_version}.jar" />
-  <property name="jettyrunner_file" value="jetty-runner-${jetty_version}.jar" />
-  <property name="jettywebapp_url" value="https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-webapp/${jetty_version}/jetty-webapp-${jetty_version}.jar" />
-  <property name="jettywebapp_file" value="jetty-webapp-${jetty_version}.jar" />
+  <!-- Jetty 12 has no all-in-one jetty-runner jar. These are the runtime jars of
+       org.eclipse.jetty.ee8:jetty-ee8-webapp (per `mvn dependency:tree`), minus
+       slf4j-api: common/lib already supplies slf4j-api and the slf4j-jdk14 binding,
+       so Jetty logs through java.util.logging as it did under Jetty 10. The EE8
+       environment keeps javax.servlet 4, which jruby-rack needs. -->
+  <property name="jetty_servlet_api_version" value="4.0.9" />
+  <property name="maven_central" value="https://repo1.maven.org/maven2" />
+  <property name="jetty_core_url" value="${maven_central}/org/eclipse/jetty" />
 
   <property name="gem_home" location="gems" />
   <property name="aspace.backend.port" value="4567" />
@@ -306,11 +310,24 @@
     </delete>
     <mkdir dir="../launcher/lib" />
     <delete>
-      <fileset dir="../launcher/lib" includes="*.jar" excludes="${jettyrunner_file},${jettywebapp_file}" />
+      <fileset dir="../launcher/lib" includes="*.jar" excludes="*-${jetty_version}.jar,jetty-servlet-api-${jetty_servlet_api_version}.jar" />
     </delete>
     <get src="${jruby_url}" dest="${jruby_file}" skipexisting="true" verbose="true" usetimestamp="true" />
-    <get src="${jettyrunner_url}" dest="../launcher/lib/${jettyrunner_file}" skipexisting="true" verbose="true" usetimestamp="true" />
-    <get src="${jettywebapp_url}" dest="../launcher/lib/${jettywebapp_file}" skipexisting="true" verbose="true" usetimestamp="true" />
+    <get dest="../launcher/lib" skipexisting="true" verbose="true" usetimestamp="true">
+      <url url="${jetty_core_url}/jetty-server/${jetty_version}/jetty-server-${jetty_version}.jar" />
+      <url url="${jetty_core_url}/jetty-http/${jetty_version}/jetty-http-${jetty_version}.jar" />
+      <url url="${jetty_core_url}/jetty-io/${jetty_version}/jetty-io-${jetty_version}.jar" />
+      <url url="${jetty_core_url}/jetty-util/${jetty_version}/jetty-util-${jetty_version}.jar" />
+      <url url="${jetty_core_url}/jetty-xml/${jetty_version}/jetty-xml-${jetty_version}.jar" />
+      <url url="${jetty_core_url}/jetty-security/${jetty_version}/jetty-security-${jetty_version}.jar" />
+      <url url="${jetty_core_url}/jetty-session/${jetty_version}/jetty-session-${jetty_version}.jar" />
+      <url url="${jetty_core_url}/ee/jetty-ee-webapp/${jetty_version}/jetty-ee-webapp-${jetty_version}.jar" />
+      <url url="${jetty_core_url}/ee8/jetty-ee8-webapp/${jetty_version}/jetty-ee8-webapp-${jetty_version}.jar" />
+      <url url="${jetty_core_url}/ee8/jetty-ee8-servlet/${jetty_version}/jetty-ee8-servlet-${jetty_version}.jar" />
+      <url url="${jetty_core_url}/ee8/jetty-ee8-nested/${jetty_version}/jetty-ee8-nested-${jetty_version}.jar" />
+      <url url="${jetty_core_url}/ee8/jetty-ee8-security/${jetty_version}/jetty-ee8-security-${jetty_version}.jar" />
+      <url url="${jetty_core_url}/toolchain/jetty-servlet-api/${jetty_servlet_api_version}/jetty-servlet-api-${jetty_servlet_api_version}.jar" />
+    </get>
   </target>
 
   <!-- BUILD -->
