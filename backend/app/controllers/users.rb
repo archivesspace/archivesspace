@@ -176,22 +176,16 @@ class ArchivesSpaceService < Sinatra::Base
   do
     user = User.get_or_die(params[:id])
 
-    # Low security: if a repo_id is provided, we're just running in "set
-    # groups for this repo" mode.
-    groups = Array(params[:groups]).map {|uri|
-      group_ref = JSONModel.parse_reference(uri)
-      repo_id = JSONModel.parse_reference(group_ref[:repository])[:id]
+    groups = RequestContext.open(:repo_id => params[:repo_id]) do
+      raise AccessDeniedException.new unless current_user.can?(:manage_repository)
 
-      next if repo_id != params[:repo_id]
+      Array(params[:groups]).filter_map {|uri|
+        group_ref = JSONModel.parse_reference(uri)
+        repo_id = JSONModel.parse_reference(group_ref[:repository])[:id]
 
-      RequestContext.open(:repo_id => repo_id) do
-        if current_user.can?(:manage_repository)
-          Group.get_or_die(group_ref[:id])
-        else
-          raise AccessDeniedException.new
-        end
-      end
-    }
+        Group.get_or_die(group_ref[:id]) if repo_id == params[:repo_id]
+      }
+    end
 
     user.add_to_groups(groups, params[:repo_id])
 

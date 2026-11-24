@@ -647,4 +647,85 @@ describe 'User controller' do
       expect(alive?(pui_token_2)).to be false
     end
   end
+
+  describe "POST /users/:id/groups" do
+    let(:target) { create(:user) }
+    let(:manager) { create(:user) }
+
+    def group_for(code)
+      JSONModel(:group).all(:group_code => code).first
+    end
+
+    def add_member(code, user)
+      group = group_for(code)
+      group.member_usernames = [user.username]
+      group.save
+    end
+
+    def member_of?(code, user)
+      JSONModel(:group).find(group_for(code).id).member_usernames.include?(user.username)
+    end
+
+    def update_groups(user, repo_id, groups = [])
+      params = {"repo_id" => repo_id, "remove_groups" => groups.empty?}
+      params["groups[]"] = groups unless groups.empty?
+      post "/users/#{user.id}/groups", params
+    end
+
+    before(:each) do
+      add_member("repository-archivists", target)
+      add_member("repository-managers", manager)
+    end
+
+    it "lets a repository manager replace a user's groups in the repository" do
+      as_test_user(manager.username) do
+        update_groups(target, $repo_id, [group_for("repository-viewers").uri])
+      end
+
+      expect(last_response.status).to eq(200)
+      expect(member_of?("repository-viewers", target)).to be true
+      expect(member_of?("repository-archivists", target)).to be false
+    end
+
+    it "lets a repository manager remove a user from all groups in the repository" do
+      as_test_user(manager.username) do
+        update_groups(target, $repo_id)
+      end
+
+      expect(last_response.status).to eq(200)
+      expect(member_of?("repository-archivists", target)).to be false
+    end
+
+    it "requires manage_repository in the repository" do
+      viewer = create(:user)
+      add_member("repository-viewers", viewer)
+
+      as_test_user(viewer.username) do
+        update_groups(target, $repo_id)
+      end
+
+      expect(last_response.status).to eq(403)
+      expect(member_of?("repository-archivists", target)).to be true
+    end
+
+    it "requires a logged in user" do
+      as_anonymous_user do
+        update_groups(target, $repo_id)
+      end
+
+      expect(last_response.status).to eq(403)
+      expect(member_of?("repository-archivists", target)).to be true
+    end
+
+    it "does not let a repository manager change groups in the global repository" do
+      admin_id = build(:json_user, :is_admin => true).save(:password => '123')
+
+      as_test_user(manager.username) do
+        update_groups(User[admin_id], Repository[:repo_code => Repository.GLOBAL].id)
+      end
+
+      expect(last_response.status).to eq(403)
+      expect(User[admin_id].can?(:administer_system)).to be true
+    end
+  end
 end
