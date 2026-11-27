@@ -727,5 +727,37 @@ describe 'User controller' do
       expect(last_response.status).to eq(403)
       expect(User[admin_id].can?(:administer_system)).to be true
     end
+
+    it "does not let a repository manager change groups in another repository" do
+      other_repo = create(:unselected_repo)
+      archivists = Group[:group_code => "repository-archivists", :repo_id => other_repo.id]
+      archivists.add_user(target)
+
+      as_test_user(manager.username) do
+        update_groups(target, other_repo.id)
+      end
+
+      expect(last_response.status).to eq(403)
+      expect(archivists.refresh.user.map(&:id)).to include(target.id)
+    end
+
+    it "rejects anything but group URIs of the repository" do
+      other_repo = create(:unselected_repo)
+      other_viewers = Group[:group_code => "repository-viewers", :repo_id => other_repo.id]
+      viewers = group_for("repository-viewers").uri
+
+      [JSONModel(:group).uri_for(other_viewers.id, :repo_id => other_repo.id),
+       viewers.sub("/groups/", "/accessions/"),
+       "#{viewers}/extra",
+       "repository-viewers"].each do |uri|
+        as_test_user(manager.username) do
+          update_groups(target, $repo_id, [viewers, uri])
+        end
+
+        expect(last_response.status).to eq(400)
+        expect(member_of?("repository-archivists", target)).to be true
+        expect(member_of?("repository-viewers", target)).to be false
+      end
+    end
   end
 end

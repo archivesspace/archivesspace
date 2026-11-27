@@ -169,25 +169,22 @@ class ArchivesSpaceService < Sinatra::Base
             ["groups", [String], "Array of groups URIs to assign the user to", :optional => true],
             ["remove_groups", BooleanParam, "Remove all groups from the user for the current repo_id if true"],
             ["repo_id", Integer, "The Repository groups to clear"])
-    .permissions([]) # permissions are enforced in the body for this one
+    .permissions([:manage_repository])
     .no_data(true)
     .returns([200, :updated],
              [400, :error]) \
   do
-    user = User.get_or_die(params[:id])
+    groups = Array(params[:groups]).map {|uri|
+      id = JSONModel(:group).id_for(uri, {}, true)
 
-    groups = RequestContext.open(:repo_id => params[:repo_id]) do
-      raise AccessDeniedException.new unless current_user.can?(:manage_repository)
+      unless id && uri == JSONModel(:group).uri_for(id, :repo_id => params[:repo_id])
+        raise BadParamsException.new(:groups => ["Not a group of repository #{params[:repo_id]}: #{uri}"])
+      end
 
-      Array(params[:groups]).filter_map {|uri|
-        group_ref = JSONModel.parse_reference(uri)
-        repo_id = JSONModel.parse_reference(group_ref[:repository])[:id]
+      Group.get_or_die(id)
+    }
 
-        Group.get_or_die(group_ref[:id]) if repo_id == params[:repo_id]
-      }
-    end
-
-    user.add_to_groups(groups, params[:repo_id])
+    User.get_or_die(params[:id]).add_to_groups(groups, params[:repo_id])
 
     json_response(:status => "OK")
   end
