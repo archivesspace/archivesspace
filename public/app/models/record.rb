@@ -114,6 +114,19 @@ class Record
   end
 
 
+  def published_notes
+    ASUtils.wrap(json['notes']).select { |note| note['publish'] }.map do |note|
+      next note unless note['subnotes']
+      note.merge('subnotes' => note['subnotes'].reject { |sub| sub['publish'] == false })
+    end
+  end
+
+  def published_linked_agents
+    ASUtils.wrap(json['linked_agents']).select do |link|
+      link['_resolved'].is_a?(Hash) && link['_resolved']['publish']
+    end
+  end
+
   private
 
   def parse_identifier
