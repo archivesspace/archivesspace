@@ -741,6 +741,13 @@ describe 'User controller' do
       expect(archivists.refresh.user.map(&:id)).to include(target.id)
     end
 
+    it "requires an existing repository" do
+      update_groups(target, Repository.max(:id) + 1)
+
+      expect(last_response.status).to eq(400)
+      expect(JSON(last_response.body)["error"]).to have_key("repo_id")
+    end
+
     it "rejects anything but group URIs of the repository" do
       other_repo = create(:unselected_repo)
       other_viewers = Group[:group_code => "repository-viewers", :repo_id => other_repo.id]

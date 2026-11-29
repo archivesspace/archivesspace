@@ -168,7 +168,7 @@ class ArchivesSpaceService < Sinatra::Base
     .params(["id", :id],
             ["groups", [String], "Array of groups URIs to assign the user to", :optional => true],
             ["remove_groups", BooleanParam, "Remove all groups from the user for the current repo_id if true"],
-            ["repo_id", Integer, "The Repository groups to clear"])
+            ["repo_id", :repo_id])
     .permissions([:manage_repository])
     .no_data(true)
     .returns([200, :updated],
