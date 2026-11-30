@@ -202,6 +202,8 @@ describe 'Action Buttons (View/Edit) Position', js: true do
 
     def search_top_containers(clear_saved_sort: false)
       visit '/top_containers'
+      # The page reruns the saved search on load, and its results could replace those of the search below
+      expect(page).to have_no_css("#bulk_operation_results img[src*='managed_container_loading']")
       page.execute_script("sessionStorage.removeItem('top_container_sort')") if clear_saved_sort
       fill_in 'Keyword', with: @now.to_s
       click_button 'Search'
