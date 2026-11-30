@@ -1250,7 +1250,27 @@ class IndexerCommon
       end
     end
 
+    scrub_agent_contacts(json)
+
     return json
+  end
+
+  def scrub_agent_contacts(node)
+    case node
+    when Hash
+      repository = node['jsonmodel_type'] == 'repository'
+      node.each do |key, val|
+        next if repository && key == 'agent_representation'
+
+        if key == 'agent_contacts'
+          node[key] = []
+        else
+          scrub_agent_contacts(val)
+        end
+      end
+    when Array
+      node.each { |val| scrub_agent_contacts(val) }
+    end
   end
 
   def index_records(records, timing = IndexerTiming.new)

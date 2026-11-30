@@ -342,6 +342,7 @@ module URIResolver
 
     def resolve(uris)
       ids_by_repo = group_by_repo_id(uris)
+      opts = sequel_to_jsonmodel_opts
 
       Enumerator.new do |yielder|
         ids_by_repo.each do |repo_id, parsed_repo_uris|
@@ -349,7 +350,7 @@ module URIResolver
 
           # Set our active repo just in case any of the models rely on it
           RequestContext.open(:repo_id => repo_id) do
-            @model.sequel_to_jsonmodel(@model.any_repo.filter(:id => ids).all).each do |json|
+            @model.sequel_to_jsonmodel(@model.any_repo.filter(:id => ids).all, opts).each do |json|
               yielder << [json.uri, json.to_hash(:trusted)]
             end
           end
@@ -358,6 +359,16 @@ module URIResolver
     end
 
     private
+
+    def sequel_to_jsonmodel_opts
+      return {} unless AgentManager.agent_type_of(@model)
+
+      username = RequestContext.get(:current_username)
+      user = username && User[:username => username]
+      return {} if user && user.can?(:view_agent_contact_record_global)
+
+      {:hide_agent_contacts => true, :keep_repository_agent_contacts => true}
+    end
 
     # Parse and group a set of URIs by Repository ID
     #
