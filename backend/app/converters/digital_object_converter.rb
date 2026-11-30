@@ -6,9 +6,11 @@ class DigitalObjectConverter < Converter
   require_relative 'lib/csv_converter'
   include ASpaceImport::CSVConvert
 
-  repeatable_record :event, :parse => false, :fields => CSV.foreach(
-    File.join(__dir__, '..', 'lib', 'templates', 'aspace_digital_object_import_template.csv')
-  ).first.filter_map { |code| code.to_s.strip[/\Aevent_1_(.+)\z/, 1] }
+  repeatable_record :event, :parse => false, :fields => -> {
+    CSV.foreach(
+      File.join(__dir__, '..', 'lib', 'templates', 'aspace_digital_object_import_template.csv')
+    ).first.filter_map { |code| code.to_s.strip[/\Aevent_1_(.+)\z/, 1] }
+  }
 
   # TODO: Remove after standardization, when the standalone and bulk importers match.
   EVENT_ERROR_KEYS = {
@@ -460,7 +462,9 @@ class DigitalObjectConverter < Converter
 
 
   def event_fields_by_attribute
-    @event_fields_by_attribute ||= self.class.repeatable_record_definitions['event'][:fields].to_h do |leaf|
+    @event_fields_by_attribute ||= self.class.repeatable_record_fields(
+      'event', self.class.repeatable_record_definitions['event']
+    ).to_h do |leaf|
       [event_attribute(leaf), leaf]
     end
   end
