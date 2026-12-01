@@ -59,6 +59,8 @@ server {
   proxy_set_header        X-Forwarded-Proto  $scheme;
   proxy_set_header        X-Real-IP          $remote_addr;
 
+  proxy_cookie_flags ~ secure;
+
   location / {
     proxy_pass http://app_public;
   }

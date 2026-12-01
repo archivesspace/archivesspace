@@ -121,8 +121,8 @@ services:
         fi
 
         while :; do
+          wait_for_proxy
           if [ ! -f "$$renewal" ]; then
-            wait_for_proxy
             # certbot does not write into a folder it did not make, so remove the temporary certificate.
             rm -rf "$$live"
           fi
