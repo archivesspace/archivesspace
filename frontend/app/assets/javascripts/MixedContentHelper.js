@@ -50,15 +50,20 @@
     }
 
     /**
-     * @description - Remove any HTML from the string
+     * @description - Remove any HTML from the string and decode its HTML
+     * entities, since the backend escapes title text (`&` becomes `&amp;`)
+     * even when there is no markup
      * @returns {string} - The string without HTML
      */
     get cleaned() {
-      if (!this.match) {
-        return this.input;
-      }
+      const raw = this.match
+        ? this.match[1] + this.match[2] + this.match[3]
+        : this.input;
 
-      return this.match[1] + this.match[2] + this.match[3];
+      // a <textarea> decodes entities without parsing any tags as elements
+      const textarea = document.createElement('textarea');
+      textarea.innerHTML = raw;
+      return textarea.value;
     }
   }
 
