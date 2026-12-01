@@ -651,6 +651,7 @@ describe 'User controller' do
   describe "POST /users/:id/groups" do
     let(:target) { create(:user) }
     let(:manager) { create(:user) }
+    let(:unknown_user) { Struct.new(:id).new(User.max(:id) + 1) }
 
     def group_for(code)
       JSONModel(:group).all(:group_code => code).first
@@ -714,6 +715,53 @@ describe 'User controller' do
       end
 
       expect(last_response.status).to eq(403)
+      expect(member_of?("repository-archivists", target)).to be true
+    end
+
+    it "checks permissions before looking up the user", :aggregate_failures do
+      viewer = create(:user)
+      add_member("repository-viewers", viewer)
+
+      as_test_user(viewer.username) do
+        update_groups(unknown_user, $repo_id)
+      end
+
+      expect(last_response.status).to eq(403)
+
+      as_anonymous_user do
+        update_groups(unknown_user, $repo_id)
+      end
+
+      expect(last_response.status).to eq(403)
+    end
+
+    it "tells a repository manager when the user does not exist" do
+      as_test_user(manager.username) do
+        update_groups(unknown_user, $repo_id)
+      end
+
+      expect(last_response.status).to eq(404)
+    end
+
+    it "lets an administrator change groups in the global repository", :aggregate_failures do
+      global_repo_id = Repository[:repo_code => Repository.GLOBAL].id
+      admins = Group[:group_code => Group.ADMIN_GROUP_CODE, :repo_id => global_repo_id]
+      admins_uri = JSONModel(:group).uri_for(admins.id, :repo_id => global_repo_id)
+
+      as_test_user(User.ADMIN_USERNAME) do
+        update_groups(target, global_repo_id, [admins_uri])
+      end
+
+      expect(last_response.status).to eq(200)
+      expect(User[target.id].can?(:administer_system)).to be true
+      expect(member_of?("repository-archivists", target)).to be true
+
+      as_test_user(User.ADMIN_USERNAME) do
+        update_groups(target, global_repo_id)
+      end
+
+      expect(last_response.status).to eq(200)
+      expect(User[target.id].can?(:administer_system)).to be false
       expect(member_of?("repository-archivists", target)).to be true
     end
 
