@@ -248,6 +248,19 @@ describe 'Digital Object converter' do
       ])
     end
 
+    it "accepts the template's agent_ form of Agent Type" do
+      agent = create(:json_agent_person)
+      records = convert_csv(
+        %w[digital_object_id digital_object_title event_1_type event_1_date_expression
+           event_1_agent_1_record_id event_1_agent_1_agent_type event_1_agent_1_role],
+        ['do-event-agent-prefix', 'Event DO', 'cataloged', 'undated', agent.id.to_s, 'agent_person', 'implementer'],
+      )
+
+      expect(records_of_type(records, 'event').first['linked_agents']).to eq([
+        { 'role' => 'implementer', 'ref' => agent.uri },
+      ])
+    end
+
     it "ignores a blank Event group" do
       records = convert_csv(
         %w[digital_object_id digital_object_title event_1_type event_1_date_begin],

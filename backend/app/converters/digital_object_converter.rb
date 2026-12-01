@@ -431,6 +431,8 @@ class DigitalObjectConverter < Converter
       end
 
       attributes = values.transform_keys { |leaf| event_attribute(leaf) }
+      agent_type = attributes[:agent_type]&.sub(/\Aagent_/i, '')
+      attributes[:agent_type] = agent_type if AgentHandler.import_agent_type(agent_type, EventBuilder.agent_types)
       builder = EventBuilder.new(
         :attributes => attributes,
         :controlled_value_resolver => method(:controlled_value)
