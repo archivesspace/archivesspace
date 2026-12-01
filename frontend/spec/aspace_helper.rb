@@ -29,8 +29,7 @@ module ASpaceHelpers
     key = [user.username, repo.repo_code]
     cookies = ASpaceHelpers.saved_session_cookies[key]
 
-    visit '/robots.txt' # cookies can only be added for the current domain
-    page.driver.browser.manage.delete_all_cookies
+    clear_cookies
 
     if cookies
       cookies.each { |cookie| page.driver.browser.manage.add_cookie(cookie) }
@@ -43,6 +42,12 @@ module ASpaceHelpers
       ASpaceHelpers.saved_session_cookies[key] =
         page.driver.browser.manage.all_cookies.map { |cookie| cookie.slice(:name, :value, :path) }
     end
+  end
+
+  # Capybara's reset runs on about:blank, where the app's cookies can't be deleted
+  def clear_cookies
+    visit '/robots.txt'
+    page.driver.browser.manage.delete_all_cookies
   end
 
   def login_admin_and_select_repository(repo)
