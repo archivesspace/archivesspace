@@ -332,6 +332,19 @@ describe 'Mixed Content in title fields', js: true do
         expect(page).to have_css "#tree-container a.record-title span#{@emph_selector}", text: "Classification #{@now}"
         expect(page).to have_css "#tree-container a.record-title span#{@emph_selector}", text: "Classification #{@now}"
       end
+
+      it 'for a plain-text title containing an ampersand (no markup)' do
+        ao = create(:archival_object,
+          title: "Plain & Title #{@now}",
+          resource: { ref: @resource.uri }
+        )
+        run_indexer
+
+        visit "/resources/#{@resource.id}"
+        expect(page).to have_css "#tree-container a.record-title[title='Plain & Title #{@now}']", text: "Plain & Title #{@now}"
+      ensure
+        ao&.delete
+      end
     end
 
     context 'in search results' do
