@@ -35,6 +35,8 @@ describe EnumerationsController, type: :controller do
       enumeration = JSONModel(:enumeration).find(@enumeration.id)
       enumeration.values -= [@value]
       enumeration.save
+      # Later specs sample extent types from this cache
+      MemoryLeak::Resources.refresh(:enumerations)
     end
 
     before(:each) do
