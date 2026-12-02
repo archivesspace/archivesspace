@@ -8,6 +8,7 @@ require 'set'
 class PUIIndexer < PeriodicIndexer
 
   PUI_RESOLVES = AppConfig[:record_inheritance_resolves]
+  PUI_TREE_PRIMARY_TYPES = %w[tree_root tree_waypoint tree_node tree_node_from_root resource_ordered_records].freeze
 
   def initialize(backend = nil, state = nil, name)
     state_class = AppConfig[:index_state_class].constantize
@@ -133,7 +134,8 @@ class PUIIndexer < PeriodicIndexer
         'pui_parent_id' => resource_uri,
         'publish' => "true",
         'primary_type' => "resource_ordered_records",
-        'types' => ['pui'],
+        'types' => LargeTreeDocIndexer::TREE_DOC_TYPES,
+        'repository' => LargeTreeDocIndexer.repository_uri(resource_uri),
         'json' => ASUtils.to_json(json)
       }
     end
@@ -193,25 +195,25 @@ class PUIIndexer < PeriodicIndexer
       tree_uris.concat(root_node_ids.map {|id| JSONModel(root_type).uri_for(id) })
     end
 
+    visible_uris = publicly_visible_roots(tree_uris)
+
     batch = IndexBatch.new
 
-    add_infscroll_docs(tree_uris.select {|uri| JSONModel.parse_reference(uri).fetch(:type) == 'resource'},
+    add_infscroll_docs(visible_uris.select {|uri| JSONModel.parse_reference(uri).fetch(:type) == 'resource'},
                        batch)
 
-    tree_indexer = LargeTreeDocIndexer.new(batch)
-    tree_indexer.add_largetree_docs(tree_uris)
+    LargeTreeDocIndexer.new(batch).add_largetree_docs(visible_uris)
 
-    if batch.length > 0
-      log "Indexed #{batch.length} additional PUI records in repository #{repository.repo_code}"
+    if !tree_uris.empty?
+      tree_round_ok = delete_tree_docs(tree_uris)
+      if batch.length > 0
+        log "Indexed #{batch.length} additional PUI records in repository #{repository.repo_code}"
+        tree_round_ok &&= index_batch(batch, nil, :parent_id_field => 'pui_parent_id')
+      end
 
-      index_batch(batch, nil, :parent_id_field => 'pui_parent_id')
-      send_commit
-      update_mtimes = true
-    end
-
-    if tree_indexer.deletes.length > 0
-      tree_indexer.deletes.each_slice(100) do |deletes|
-        delete_records(deletes, :parent_id_field => 'pui_parent_id')
+      if tree_round_ok
+        send_commit
+        update_mtimes = true
       end
     end
 
@@ -227,11 +229,39 @@ class PUIIndexer < PeriodicIndexer
 
   end
 
+  def publicly_visible_roots(root_uris)
+    root_uris.group_by {|uri| JSONModel.parse_reference(uri).fetch(:type)}.flat_map do |type, uris|
+      ids = uris.map {|uri| JSONModel.parse_reference(uri).fetch(:id)}
+
+      ids.each_slice(@records_per_thread).flat_map do |id_slice|
+        JSONModel(type.intern).all(:id_set => id_slice.join(","), 'resolve[]' => [])
+          .select {|record| record['publish'] && !record['suppressed']}
+          .map {|record| record['uri']}
+      end
+    end
+  end
+
+  def delete_tree_docs(root_uris)
+    req = Net::HTTP::Post.new("#{solr_url.path}/update")
+    req['Content-Type'] = 'application/json'
+    req.body = {:delete => root_uris.map {|uri| {'query' => "{!prefix f=id}#{uri}/"}}}.to_json
+
+    response = do_http_request(solr_url, req)
+    if response.code == '200'
+      Log.info "Deleted tree documents of #{root_uris.length} root records: #{response}"
+      true
+    else
+      Log.error "SolrIndexerError when deleting tree documents: #{response.body}"
+      false
+    end
+  end
+
   def stage_unpublished_for_deletion(doc_id)
     @unpublished_records.add(doc_id) if doc_id =~ /#pui$/
   end
 
   def repositories_updated_action(updated_repositories)
+    ok = true
 
     updated_repositories.each do |repository|
 
@@ -240,19 +270,26 @@ class PUIIndexer < PeriodicIndexer
         # Delete PUI-only Solr documents in case this is the first index run after the repository has been unpublished
         req = Net::HTTP::Post.new("#{solr_url.path}/update")
         req['Content-Type'] = 'application/json'
-        delete_request = {:delete => {'query' => "repository:\"#{repository['uri']}\" AND types:pui_only"}}
+        repo_uri = repository['uri']
+        tree_type_query = PUI_TREE_PRIMARY_TYPES.join(' OR ')
+        delete_request = {:delete => [
+          {'query' => "repository:\"#{repo_uri}\" AND types:pui_only"},
+          {'query' => "primary_type:(#{tree_type_query}) AND _query_:\"{!prefix f=id}#{repo_uri}/\""}
+        ]}
         req.body = delete_request.to_json
         response = do_http_request(solr_url, req)
         if response.code == '200'
           Log.info "Deleted PUI-only documents in private repository #{repository['record']['repo_code']}: #{response}"
         else
           Log.error "SolrIndexerError when deleting PUI-only records in private repository #{repository['record']['repo_code']}: #{response.body}"
+          ok = false
         end
 
       end
 
     end
 
+    ok
   end
   
 end

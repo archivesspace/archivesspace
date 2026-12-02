@@ -8,6 +8,8 @@ class ResourcesController < ApplicationController
 
   json_response_for :waypoints, :tree_root, :tree_node, :tree_waypoint, :tree_node_from_root
 
+  WAYPOINT_URI = %r{\A/repositories/\d+/(?:resources|archival_objects)/\d+\z}
+
   before_action(:only => [:show]) {
     process_slug_or_id(params)
   }
@@ -202,6 +204,10 @@ class ResourcesController < ApplicationController
   end
 
   def waypoints
+    unless ASUtils.wrap(params[:urls]).all? { |u| u.is_a?(String) && u.match?(WAYPOINT_URI) }
+      return render(json: {}, status: 400)
+    end
+
     search_opts = {
       'resolve[]' => ['top_container_uri_u_sstr:id']
     }

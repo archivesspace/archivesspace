@@ -1383,9 +1383,12 @@ class IndexerCommon
 
         if response.code != '200'
           Log.error "SolrIndexerError when indexing records: #{response.body}"
+          return false
         end
       end
     end
+
+    true
   end
 
 
