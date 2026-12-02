@@ -5,6 +5,8 @@ module Searchable
 # also sets up searches, handles search results.
 # TODO: refactor processing
   ABSTRACT = %w(abstract scopecontent)
+  SOLR_NAME = /\A[a-z][a-z0-9_]*\z/
+  FILTER_YEAR = /\A\d{1,4}\z/
 
   class NoResultsError < StandardError; end
 
@@ -25,8 +27,8 @@ module Searchable
     end
     @query = ''
     q = nil if q.strip.blank?
-    record_types = params.fetch(:recordtypes, nil)
-    if record_types
+    record_types = Array(params.fetch(:recordtypes, nil)).select { |type| type.to_s.match?(SOLR_NAME) }
+    if record_types.any?
       record_types.each do |type|
         @query = "primary_type:#{type} #{@query}"
         @base_search += "&recordtypes[]=#{type}"
@@ -38,7 +40,7 @@ module Searchable
     else
       pq = params.fetch(:q, '*').strip
       pq = '*' if pq.blank?
-      @query += "#{field}:" if !field.blank?
+      @query += "#{field}:" if field.to_s.match?(SOLR_NAME)
       @query += pq
       @base_search = "#{@base_search}q=#{@query}"
     end
@@ -179,8 +181,10 @@ module Searchable
 
   def get_filter_years(params)
     years = {}
-    from = params.fetch(:filter_from_year, '').strip
-    to = params.fetch(:filter_to_year, '').strip
+    from = params.fetch(:filter_from_year, '').to_s.strip
+    to = params.fetch(:filter_to_year, '').to_s.strip
+    from = '' unless from.match?(FILTER_YEAR)
+    to = '' unless to.match?(FILTER_YEAR)
     if !from.blank? || !to.blank?
       years['from_year'] = from.blank? ? '*' : from
       years['to_year'] = to.blank? ? '*' : to

@@ -174,7 +174,15 @@ class ResourcesController < ApplicationController
 
   def resolve
     uri = "/repositories/#{params[:rid]}/resources/#{params[:id]}"
-    results = archivesspace.search("ref_id:#{params[:ref_id]} AND resource:\"#{uri}\"", 1, 'type[]' => 'pui')
+    criteria = {
+      'aq' => AdvancedQueryBuilder.new
+                .and('ref_id', params[:ref_id], 'text', true)
+                .and('resource', uri, 'text', true)
+                .build
+                .to_json,
+      'type[]' => 'pui'
+    }
+    results = archivesspace.advanced_search('/search', 1, criteria)
     if results['results'].length == 1
       redirect_to results['results'][0]['uri']
     else

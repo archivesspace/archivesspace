@@ -1,6 +1,9 @@
 require 'time'
 
 class AdvancedQueryString
+  PUBLISHED_TEXT_FIELDS = {'fullrecord' => 'fullrecord_published', 'notes' => 'notes_published'}.freeze
+  SOLR_FIELD_NAME = /\A[a-z][a-z0-9_]*\z/
+
   def initialize(query, use_literal: false, protect_unpublished: false)
     @query = query.transform_keys { |k| k.to_s }
     @use_literal = use_literal
@@ -39,7 +42,15 @@ class AdvancedQueryString
   end
 
   def field
-    AdvancedSearch.solr_field_for(@query['field'], protect_unpublished: @protect_unpublished)
+    field = AdvancedSearch.solr_field_for(@query['field'], protect_unpublished: @protect_unpublished)
+    return if field.nil?
+
+    field = PUBLISHED_TEXT_FIELDS.fetch(field, field) if @protect_unpublished
+    field.to_s.match?(SOLR_FIELD_NAME) ? field : 'uri'
+  end
+
+  def range_bound(bound)
+    bound.nil? || bound == '*' ? '*' : solr_escape(bound.to_s)
   end
 
   def value
@@ -56,7 +67,7 @@ class AdvancedQueryString
       end
 
     elsif @query["jsonmodel_type"] == "range_query"
-      "[#{@query["from"] || '*'} TO #{@query["to"] || '*'}]"
+      "[#{range_bound(@query["from"])} TO #{range_bound(@query["to"])}]"
     elsif @query["jsonmodel_type"] == "field_query" && (use_literal? || @query["literal"])
       "(\"#{solr_escape(@query['value'])}\")"
     else

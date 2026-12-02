@@ -93,6 +93,9 @@ AppConfig[:mysql_binlog] = false
 AppConfig[:solr_params] = { 'q.op' => 'AND' }
 AppConfig[:solr_verify_checksums] = true
 
+# Solr fields that public searches may not query, filter or sort on
+AppConfig[:pui_search_staff_only_fields] = %w[fullrecord notes agents agents_text agent_uris created_by last_modified_by json]
+
 # Set the application's language (see the .yml files in
 # https://github.com/archivesspace/archivesspace/tree/master/common/locales for
 # a list of available locale codes)

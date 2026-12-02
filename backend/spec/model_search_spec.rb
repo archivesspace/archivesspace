@@ -118,6 +118,97 @@ describe Search do
     end
   end
 
+  context "public user search params" do
+    let(:public_params) { {q: "foo", page: 1, page_size: 1} }
+
+    def public_search(extra)
+      as_test_user(User.PUBLIC_USERNAME) do
+        Search.search(public_params.merge(extra), repo.id)
+      end
+    end
+
+    def solr_params_for(extra)
+      captured = nil
+      allow(Solr).to receive(:search) { |solr_query|
+        captured = URI.decode_www_form(solr_query.to_solr_url.query)
+        {'results' => []}
+      }
+      public_search(extra)
+      captured
+    end
+
+    def filter(query)
+      {'query' => query}
+    end
+
+    it "keeps keyword searches off staff only fields" do
+      uf = solr_params_for({}).assoc('uf')[1].split(' ')
+
+      expect(uf).to include('*', '-_query_', '-fullrecord', '-notes', '-agents_text', '-created_by')
+    end
+
+    it "does not check staff search params" do
+      sort = "termfreq(notes,'x') desc"
+      allow(Solr).to receive(:search) { |solr_query|
+        params = URI.decode_www_form(solr_query.to_solr_url.query)
+        expect(params.assoc('uf')).to be_nil
+        expect(params.assoc('sort')[1]).to eq(sort)
+        {'results' => []}
+      }
+
+      Search.search(public_params.merge(sort: sort), repo.id)
+    end
+
+    it "accepts plain field sorts" do
+      ['title_sort asc', 'title_sort asc, year_sort DESC', ''].each do |sort|
+        expect { solr_params_for(sort: sort) }.not_to raise_error
+      end
+    end
+
+    it "rejects other sorts" do
+      ["termfreq(notes,'x') desc", "query({!lucene v='notes:x*'},0) desc", 'created_by asc', 'title_sort', 'title_sort up'].each do |sort|
+        expect { public_search(sort: sort) }.to raise_error(BadParamsException), sort
+      end
+    end
+
+    it "rejects quotes and backslashes in type, root_record and exclude" do
+      expect { public_search(type: ['resource" OR notes:"x']) }.to raise_error(BadParamsException)
+      expect { public_search(root_record: '/repositories/2/resources/1" OR notes:"x') }.to raise_error(BadParamsException)
+      expect { public_search(exclude: ['x\\']) }.to raise_error(BadParamsException)
+    end
+
+    it "accepts the text and range filters the PUI builds" do
+      query = {'jsonmodel_type' => 'boolean_query', 'op' => 'AND', 'subqueries' => [
+                 {'jsonmodel_type' => 'field_query', 'field' => 'primary_type', 'value' => 'resource'},
+                 {'jsonmodel_type' => 'range_query', 'field' => 'years', 'from' => '1900', 'to' => '*'}
+               ]}
+
+      expect { solr_params_for(filter: filter(query)) }.not_to raise_error
+    end
+
+    it "rejects filters on staff only fields" do
+      %w[notes fullrecord agents_text created_by].each do |field|
+        query = {'jsonmodel_type' => 'field_query', 'field' => field, 'value' => 'x'}
+        expect { public_search(filter: filter(query)) }.to raise_error(BadParamsException), field
+      end
+    end
+
+    it "rejects filters with other query types, field names or range bounds" do
+      [
+        {'jsonmodel_type' => 'field_query', 'field' => 'title:x OR notes', 'value' => 'x'},
+        {'jsonmodel_type' => 'field_query', 'field' => 'keyword', 'value' => 'x'},
+        {'jsonmodel_type' => 'range_query', 'field' => 'years', 'from' => '* TO *] OR notes:[x', 'to' => '*'},
+        {'jsonmodel_type' => 'boolean_field_query', 'field' => 'publish', 'value' => 'true OR x*'},
+        {'jsonmodel_type' => 'boolean_query', 'op' => 'AND', 'subqueries' => [
+          {'jsonmodel_type' => 'field_query', 'field' => 'primary_type', 'value' => 'resource'},
+          {'jsonmodel_type' => 'date_field_query', 'field' => 'create_time', 'value' => '2020'}
+        ]}
+      ].each do |query|
+        expect { public_search(filter: filter(query)) }.to raise_error(BadParamsException), query.to_s
+      end
+    end
+  end
+
   context "Search result CSV export" do
 
     let(:mock_search_results) {

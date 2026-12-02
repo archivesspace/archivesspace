@@ -234,7 +234,8 @@ class Solr
     def set_filter(advanced_query)
       if advanced_query
         query_string = self.class.construct_advanced_query_string(advanced_query['query'],
-                                                                  use_literal: true)
+                                                                  use_literal: true,
+                                                                  protect_unpublished: @protect_unpublished)
         add_solr_param(:fq, query_string)
       end
 
@@ -347,6 +348,7 @@ class Solr
         add_solr_param(:pf, "four_part_id^4")
         if @protect_unpublished
           add_solr_param(:qf, "identifier_ws^3 title_ws^2 fullrecord_published")
+          add_solr_param(:uf, (['*', '-_query_'] + AppConfig[:pui_search_staff_only_fields].map {|f| "-#{f}"}).join(' '))
         else
           add_solr_param(:qf, "identifier_ws^3 title_ws^2 finding_aid_filing_title^2 fullrecord")
         end
