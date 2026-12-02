@@ -19,6 +19,7 @@ describe 'Agents', js: true do
         click_on 'Create'
         click_on 'Agent'
         click_on 'Person'
+        expect(page).to have_css('#agent_names__0__primary_name_')
 
         # Click on save
         find('button', text: 'Save Person', match: :first).click
