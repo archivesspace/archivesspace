@@ -55,13 +55,24 @@ end
 When 'the user opens the top container management panel' do
   button = '.access-top-containers-btn'
 
-  # The button can only enable after a reload re-runs the indexed count query,
-  # so wait briefly on the current page, then reload.
-  retry_with_reload(attempts: 10, interval: 4) do
-    expect(page).to have_selector('h2', visible: true, wait: 15)
-    expect(page).to have_css("#{button}[data-tc-count-loaded]", visible: :all, wait: 10)
-    expect(page).not_to have_css("#{button}:disabled", visible: :all, wait: 0)
+  # The button disables itself when the record's top containers are not indexed yet,
+  # so wait for the same count it asks for, then reload.
+  expect(page).to have_css(button, visible: :all)
+  count_script = <<~JS
+    const [btn, done] = arguments;
+    $.getJSON(AS.app_prefix('top_containers/access_top_containers'), {
+      record_uri: btn.dataset.recordUri,
+      record_type: btn.dataset.recordType,
+      count_only: true,
+    }).then((data) => done(data.count), () => done(0));
+  JS
+  deadline = Time.now + 90
+  until page.evaluate_async_script(count_script, find(button, visible: :all)).to_i.positive?
+    raise 'Top containers of the record were not indexed in time' if Time.now > deadline
+
+    sleep 2
   end
+  page.refresh
 
   within '#other-dropdown' do
     find('.dropdown-toggle').click
