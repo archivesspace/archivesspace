@@ -317,20 +317,33 @@ describe 'Mixed Content in title fields', js: true do
     context 'in the tree' do
       it 'for resources and archival objects' do
         visit "/resources/#{@resource.id}"
-        expect(page).to have_css "#infinite-tree-container a.record-title span#{@title_selector}", text: "Mixed Content #{@now}"
-        expect(page).to have_css "#infinite-tree-container a.record-title span#{@title_selector}", text: "Archival Object #{@now}"
+        expect(page).to have_css "#tree-container a.record-title span#{@title_selector}", text: "Mixed Content #{@now}"
+        expect(page).to have_css "#tree-container a.record-title span#{@title_selector}", text: "Archival Object #{@now}"
       end
 
       it 'for digital objects and digital object components' do
         visit "/digital_objects/#{@do.id}"
-        expect(page).to have_css "#infinite-tree-container a.record-title span#{@title_selector}", text: "Digital object #{@now}"
-        expect(page).to have_css "#infinite-tree-container a.record-title span#{@emph_italic_selector}", text: "Digital object component #{@now}"
+        expect(page).to have_css "#tree-container a.record-title span#{@title_selector}", text: "Digital object #{@now}"
+        expect(page).to have_css "#tree-container a.record-title span#{@emph_italic_selector}", text: "Digital object component #{@now}"
       end
 
       it 'for classifications and classification terms' do
         visit "/classifications/#{@classification.id}"
-        expect(page).to have_css "#infinite-tree-container a.record-title span#{@emph_selector}", text: "Classification #{@now}"
-        expect(page).to have_css "#infinite-tree-container a.record-title span#{@emph_selector}", text: "Classification #{@now}"
+        expect(page).to have_css "#tree-container a.record-title span#{@emph_selector}", text: "Classification #{@now}"
+        expect(page).to have_css "#tree-container a.record-title span#{@emph_selector}", text: "Classification #{@now}"
+      end
+
+      it 'for a plain-text title containing an ampersand (no markup)' do
+        ao = create(:archival_object,
+          title: "Plain & Title #{@now}",
+          resource: { ref: @resource.uri }
+        )
+        run_indexer
+
+        visit "/resources/#{@resource.id}"
+        expect(page).to have_css "#tree-container a.record-title[title='Plain & Title #{@now}']", text: "Plain & Title #{@now}"
+      ensure
+        ao&.delete
       end
     end
 

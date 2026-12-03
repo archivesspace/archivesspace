@@ -202,6 +202,8 @@ describe 'Action Buttons (View/Edit) Position', js: true do
 
     def search_top_containers(clear_saved_sort: false)
       visit '/top_containers'
+      # The page reruns the saved search on load, and its results could replace those of the search below
+      expect(page).to have_no_css("#bulk_operation_results img[src*='managed_container_loading']")
       page.execute_script("sessionStorage.removeItem('top_container_sort')") if clear_saved_sort
       fill_in 'Keyword', with: @now.to_s
       click_button 'Search'
@@ -234,6 +236,28 @@ describe 'Action Buttons (View/Edit) Position', js: true do
       with_actions_column_position('top_container_mgmt', 'Right') do
         search_top_containers
         expect_tc_actions_column(:right)
+      end
+    end
+
+    it 'keeps the selection and action columns compact when few columns are displayed' do
+      search_top_containers
+      compact_selection_width = find("#{results} tbody tr:first-child .multiselect-column")
+                                .evaluate_script('this.getBoundingClientRect().width')
+      compact_action_width = find("#{results} tbody tr:first-child .table-record-actions .btn", text: 'View')
+                             .evaluate_script('this.getBoundingClientRect().width')
+
+      with_browse_column_preferences('top_container_mgmt',
+                                     (2..AppConfig[:max_search_columns]).to_h { |column| [column, '[no value]'] }) do
+        search_top_containers
+        sparse_selection_width = find("#{results} tbody tr:first-child .multiselect-column")
+                                 .evaluate_script('this.getBoundingClientRect().width')
+        sparse_action_width = find("#{results} tbody tr:first-child .table-record-actions .btn", text: 'View')
+                              .evaluate_script('this.getBoundingClientRect().width')
+
+        aggregate_failures do
+          expect(sparse_selection_width).to be_within(1).of(compact_selection_width)
+          expect(sparse_action_width).to be_within(1).of(compact_action_width)
+        end
       end
     end
 
