@@ -106,7 +106,7 @@
   <target name="backend:copy:templates">
     <mkdir dir="../backend/app/lib/templates" />
     <copy todir="../backend/app/lib/templates" overwrite="true">
-      <fileset dir="../frontend/public/bulk_import_templates" includes="bulk_import_DO_template.csv" />
+      <fileset dir="../frontend/public/bulk_import_templates" includes="bulk_import_DO_template.csv,aspace_digital_object_import_template.csv" />
     </copy>
   </target>
 
@@ -145,7 +145,7 @@
     </java>
   </target>
 
-  <target name="backend:doc" depends="set-classpath" description="Generate documentation for endpoints">
+  <target name="backend:doc" depends="set-classpath, backend:copy:templates" description="Generate documentation for endpoints">
     <property name="match" value=""/>
     <java classpath="${jruby_classpath}" classname="org.jruby.Main" fork="true" failonerror="true" dir="../backend">
       <jvmarg line="${default_java_options} ${env.JAVA_OPTS}"/>
@@ -201,7 +201,7 @@
   </target>
 
   <!-- Run the tests from a plugin directory -->
-  <target name="backend:test:plugin" depends="set-classpath, setup-integration" description="Run the unit test suite">
+  <target name="backend:test:plugin" depends="set-classpath, setup-integration, backend:copy:templates" description="Run the unit test suite">
     <property name="spec" value=""/>
     <condition property="example-arg" value="-e &quot;${example}&quot;" else="">
       <isset property="example"/>
