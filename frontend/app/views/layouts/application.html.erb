@@ -44,6 +44,8 @@
 </head>
 <body data-spy="scroll" data-target="#archivesSpaceSidebar" class="action-<%= controller.action_name %>">
   <%= render "shared/skipnav" %>
+  <div id="as-announcer-polite" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="as-announcer-assertive" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>
 
   <div class="min-vh-100 d-flex flex-column container-fluid center-block">
     <header>

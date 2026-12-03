@@ -784,6 +784,13 @@ en:
 
   errors:
     sidebar_label: Errors and Warnings
+    form_messages:
+      error_summary:
+        one: 1 error
+        other: "%{count} errors"
+      warning_summary:
+        one: 1 warning
+        other: "%{count} warnings"
     error_403: Unable to Access Page
     error_403_message: "The page you've tried to access may no longer exist or you may not have permission to view it."
     error_404: Record Not Found
