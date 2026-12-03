@@ -32,6 +32,9 @@ describe 'Search params', type: :controller do
       ]
     )
     @ao = create(:archival_object, resource: { 'ref' => @resource.uri }, ref_id: "ref:#{@now}", publish: true)
+    @creator_token = "zqxclasscreator#{@now}"
+    creator = create(:agent_person, publish: true, names: [build(:name_person, primary_name: @creator_token)])
+    @classification = create(:classification, title: "Search params classification #{@now}", creator: { 'ref' => creator.uri })
     run_indexers
   end
 
@@ -86,6 +89,19 @@ describe 'Search params', type: :controller do
         expect(search(q: [@published_token], sort: sort)).to eq(1), sort
       end
       expect(search(q: [@published_token], filter_fields: ['primary_type'], filter_values: ['resource'])).to eq(1)
+    end
+
+    it 'searches within text with a colon after a word that is no field name' do
+      expect(search(q: [@published_token], filter_q: ['Search Params: resource'])).to eq(1)
+      expect(search(q: [@published_token], filter_q: ["resource #{@now}: params"])).to eq(1)
+    end
+
+    it 'finds and highlights the published creator of a classification' do
+      expect(search(filter_q: ["agents_text:#{@creator_token}"])).to eq(1)
+
+      search(q: ["classification #{@now} OR #{@creator_token}"])
+      record = controller.instance_variable_get(:@results).records.find { |r| r.uri == @classification.uri }
+      expect(record.highlights['agents_text'].join).to include(@creator_token)
     end
 
     it 'does not find an unpublished note with wildcards' do

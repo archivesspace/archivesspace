@@ -2,6 +2,13 @@ require_relative 'search_resolver'
 
 class Search
 
+  STAFF_ONLY_FIELDS = %w[fullrecord notes agents agents_text agent_uris creators creators_text
+                         created_by last_modified_by json].freeze
+
+  def self.staff_only_fields
+    STAFF_ONLY_FIELDS
+  end
+
   def self.search(params, repo_id)
     show_suppressed = !RequestContext.get(:enforce_suppression)
     show_published_only = RequestContext.get(:current_username) === User.PUBLIC_USERNAME
@@ -88,6 +95,13 @@ class Search
     end
 
     check_public_filter(params[:filter]['query']) if params[:filter]
+
+    unless ASUtils.wrap(params[:facet]).all? { |field| public_field?(field) }
+      raise BadParamsException.new(:facet => ["Invalid facet"])
+    end
+
+    params[:q] = PublicSolrQuery.rewrite(params[:q]) if params[:q]
+    params[:filter_query] = ASUtils.wrap(params[:filter_query]).map { |query| PublicSolrQuery.rewrite(query) } if params[:filter_query]
   end
 
   def self.public_sort?(sort)
@@ -108,7 +122,7 @@ class Search
   end
 
   def self.public_filter_term?(query)
-    return false unless query.is_a?(Hash) && public_field?(AdvancedSearch.solr_field_for(query['field']))
+    return false unless query.is_a?(Hash) && public_field?(AdvancedQueryString.public_field(query['field']))
 
     case query['jsonmodel_type']
     when 'field_query' then true
@@ -119,7 +133,7 @@ class Search
 
   def self.public_field?(field)
     field.to_s.match?(AdvancedQueryString::SOLR_FIELD_NAME) &&
-      !AppConfig[:pui_search_staff_only_fields].include?(field.to_s)
+      !staff_only_fields.include?(field.to_s)
   end
 
   def self.records_for_uris(uris, resolve = [])

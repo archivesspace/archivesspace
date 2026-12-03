@@ -7,6 +7,8 @@ module Searchable
   ABSTRACT = %w(abstract scopecontent)
   SOLR_NAME = /\A[a-z][a-z0-9_]*\z/
   FILTER_YEAR = /\A\d{1,4}\z/
+  RESOURCE_URI = %r{\A/repositories/\d+/resources/\d+\z}
+  REPOSITORY_URI = %r{\A/repositories/\d+\z}
 
   class NoResultsError < StandardError; end
 
@@ -44,8 +46,10 @@ module Searchable
       @query += pq
       @base_search = "#{@base_search}q=#{@query}"
     end
-    res_id = params.fetch(:res_id, '')
-    repo_id = params.fetch(:repo_id, '')
+    res_id = params.fetch(:res_id, '').to_s
+    res_id = '' unless res_id.match?(RESOURCE_URI)
+    repo_id = params.fetch(:repo_id, '').to_s
+    repo_id = '' unless repo_id.match?(REPOSITORY_URI)
     if !res_id.blank?
       @query = @query != '*' ? "#{@query} AND " : ''
       @query += "resource:\"#{res_id}\""

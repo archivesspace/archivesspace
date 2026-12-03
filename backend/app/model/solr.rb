@@ -96,6 +96,8 @@ class Solr
   end
 
   class Query
+    PUBLIC_HIGHLIGHT_FIELDS = %w[title four_part_id dates subjects_text published_agents_u_stext published_creators_u_stext
+                                 role_enum_s linked_agent_roles notes_published finding_aid_title instance_type_enum_s acquisition_type].freeze
 
     def self.create_match_all_query
       new("*:*")
@@ -326,7 +328,7 @@ class Solr
       if @highlighting
         add_solr_param(:hl, "true")
         add_solr_param(:"hl.method", "original")
-        add_solr_param(:"hl.fl", "*")
+        add_solr_param(:"hl.fl", @protect_unpublished ? PUBLIC_HIGHLIGHT_FIELDS.join(' ') : "*")
         add_solr_param(:"f.title.hl.fragsize", "0")
         add_solr_param(:"hl.simple.pre", '<span class="searchterm">')
         add_solr_param(:"hl.simple.post", "</span>")
@@ -348,7 +350,7 @@ class Solr
         add_solr_param(:pf, "four_part_id^4")
         if @protect_unpublished
           add_solr_param(:qf, "identifier_ws^3 title_ws^2 fullrecord_published")
-          add_solr_param(:uf, (['*', '-_query_'] + AppConfig[:pui_search_staff_only_fields].map {|f| "-#{f}"}).join(' '))
+          add_solr_param(:uf, (['*', '-_query_'] + Search.staff_only_fields.map {|f| "-#{f}"}).join(' '))
         else
           add_solr_param(:qf, "identifier_ws^3 title_ws^2 finding_aid_filing_title^2 fullrecord")
         end

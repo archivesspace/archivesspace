@@ -186,11 +186,42 @@ describe Search do
       expect { solr_params_for(filter: filter(query)) }.not_to raise_error
     end
 
+    it "filters on the published version of fields with unpublished content" do
+      {'notes' => 'notes_published', 'agents_text' => 'published_agents_u_stext', 'creators' => 'published_creators_u_stext'}.each do |field, published|
+        query = {'jsonmodel_type' => 'field_query', 'field' => field, 'value' => 'x'}
+        expect(solr_params_for(filter: filter(query))).to include(['fq', "#{published}:(\"x\")"]), field
+      end
+    end
+
     it "rejects filters on staff only fields" do
-      %w[notes fullrecord agents_text created_by].each do |field|
+      %w[created_by last_modified_by json].each do |field|
         query = {'jsonmodel_type' => 'field_query', 'field' => field, 'value' => 'x'}
         expect { public_search(filter: filter(query)) }.to raise_error(BadParamsException), field
       end
+    end
+
+    it "maps field names in queries and search within to published fields" do
+      expect(solr_params_for(q: 'title:(notes:x)').assoc('q')[1]).to eq('title:(notes_published:x)')
+      expect(solr_params_for(filter_query: ['title:(notes:x)']).map(&:last)).to include('{!type=edismax}title:(notes_published:x)')
+    end
+
+    it "rejects queries and search within naming staff only fields" do
+      expect { public_search(q: 'title:(created_by:admin)') }.to raise_error(BadParamsException)
+      expect { public_search(filter_query: ['title:(created_by:admin)']) }.to raise_error(BadParamsException)
+    end
+
+    it "does not rewrite staff queries" do
+      allow(Solr).to receive(:search) { |solr_query|
+        expect(URI.decode_www_form(solr_query.to_solr_url.query).assoc('q')[1]).to eq('title:(notes:x)')
+        {'results' => []}
+      }
+
+      Search.search(public_params.merge(q: 'title:(notes:x)'), repo.id)
+    end
+
+    it "rejects facets on staff only fields" do
+      expect { solr_params_for(facet: ['primary_type', 'published_agents']) }.not_to raise_error
+      expect { public_search(facet: ['agents']) }.to raise_error(BadParamsException)
     end
 
     it "rejects filters with other query types, field names or range bounds" do

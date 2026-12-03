@@ -14,6 +14,8 @@ class Record
 
   attr_accessor :criteria, :highlights
 
+  HIGHLIGHT_LABEL_FIELDS = {'published_agents_u_stext' => 'agents_text', 'published_creators_u_stext' => 'creators_text'}.freeze
+
   ABSTRACT = %w(abstract scopecontent)
 
   def initialize(solr_result, full = false)
@@ -57,7 +59,7 @@ class Record
       @display_string = highlights['title'][0]
     end
 
-    @highlights = highlights
+    @highlights = highlights.transform_keys { |field| HIGHLIGHT_LABEL_FIELDS.fetch(field, field) }
   end
 
   def [](k)

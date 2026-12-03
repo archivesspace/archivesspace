@@ -1,7 +1,5 @@
 require 'spec_helper'
 
-# Review of the SPCSCR-49 fix: ways an anonymous search still reaches unpublished
-# content on a published record. Examples marked in comments fail until fixed.
 describe 'Search unpublished content', type: :controller do
   render_views
 
@@ -74,7 +72,7 @@ describe 'Search unpublished content', type: :controller do
       controller.instance_variable_get(:@results).records.find { |r| r.uri == @resource.uri }.highlights
     end
 
-    describe 'highlighting (hl.fl=*)' do
+    describe 'highlighting' do
       it 'does not match the resource on the name of an unpublished agent' do
         expect(found(q: ['zqxsour*'])).to be_empty
         expect(found(q: ['zqxcrea*'])).to be_empty
@@ -86,21 +84,18 @@ describe 'Search unpublished content', type: :controller do
         expect(response.body).to include("Visiblecreator#{@now}")
       end
 
-      # fails: the page prints "Found in Agents: Zqxsource... Hiddensource..."
       it 'does not show the name of an unpublished agent of another role' do
         expect(found(q: ["#{@title_token} OR zqxsour*"])).to eq([@resource.uri])
 
         expect(response.body).not_to include(@source_word)
       end
 
-      # fails: the page prints the name under "Found in Agents" and "Found in Creators"
       it 'does not show the name of an unpublished creator' do
         expect(found(q: ["#{@title_token} OR zqxcrea*"])).to eq([@resource.uri])
 
         expect(response.body).not_to include("Hiddencreator#{@now}")
       end
 
-      # fails: one request lists every unpublished agent whose name starts with z
       it 'does not show unpublished agent names for a one letter wildcard' do
         search(q: ["#{@title_token} OR z*"])
 
@@ -108,8 +103,6 @@ describe 'Search unpublished content', type: :controller do
         expect(response.body).not_to include("Hiddencreator#{@now}")
       end
 
-      # fails: the backend sends the note text in the "notes" and "summary"
-      # highlights. The page does not print them, having no label for either.
       it 'does not receive the text of an unpublished note in the highlights' do
         expect(found(q: ["#{@title_token} OR zqxnot*"])).to eq([@resource.uri])
 
@@ -123,7 +116,6 @@ describe 'Search unpublished content', type: :controller do
         expect(found(q: ["Visiblecreator#{@now}"], field: ['creators_text'])).to eq([@resource.uri])
       end
 
-      # fails: 1 hit, and the hit prints the name under "Found in Creators"
       it 'does not find the resource by the name of its unpublished creator' do
         %w[creators_text creators].each do |field|
           expect(found(q: ["Hiddencreator#{@now}"], field: [field])).to be_empty, field
@@ -131,18 +123,15 @@ describe 'Search unpublished content', type: :controller do
         end
       end
 
-      # fails: 1 hit
       it 'does not find the resource through a facet filter on its unpublished creator' do
         expect(found(q: [@title_token], filter_fields: ['creators'], filter_values: [@hidden_creator])).to be_empty
       end
 
-      # fails: 1 hit
       it 'does not find the resource through a search within on its unpublished creator' do
         expect(found(q: [@title_token], filter_q: ['creators_text:zqxcrea*'])).to be_empty
         expect(found(q: [@title_token], filter_q: ["creators:\"#{@hidden_creator}\""])).to be_empty
       end
 
-      # fails: the two orders differ, so the order follows the unpublished names
       it 'does not order results by the names of unpublished creators' do
         ascending = found(q: [@sort_token], sort: 'creators asc')
         descending = found(q: [@sort_token], sort: 'creators desc')
@@ -160,34 +149,28 @@ describe 'Search unpublished content', type: :controller do
         expect(found(q: [@title_token], filter_q: ["title:(notes:#{@nomatch})"])).to be_empty
       end
 
-      # fails: 1 hit via filter_q
       it 'does not find the resource through a nested notes field query' do
         expect(found(q: [@title_token], filter_q: ["title:(notes:#{@note_word})"])).to be_empty
       end
 
-      # fails: 1 hit
       it 'does not find the resource through a nested notes prefix query' do
         expect(found(q: [@title_token], filter_q: ["title:(notes:#{@note_prefix}*)"])).to be_empty
       end
 
-      # fails: 1 hit
       it 'does not find the resource through a nested notes regex query' do
         expect(found(q: [@title_token], filter_q: ["title:(notes:/#{@note_prefix}.*/)"])).to be_empty
       end
 
-      # fails: 1 hit
       it 'does not find the resource through a nested fullrecord field query' do
         expect(found(q: [@title_token], filter_q: ["title:(fullrecord:#{@note_word})"])).to be_empty
       end
 
-      # fails: Solr parses no\tes and \u006eotes as notes
       it 'does not find the resource when the notes field name is escaped' do
         expect(found(q: [@title_token], filter_q: ["title:(no\\tes:#{@note_word})"])).to be_empty
         expect(found(q: [@title_token], filter_q: ["title:(\\u006eotes:#{@note_word})"])).to be_empty
         expect(found(q: [@title_token], filter_q: ["title:(notes :#{@note_word})"])).to be_empty
       end
 
-      # fails: negated real word and absent word return different hit sets (oracle)
       it 'does not answer differently for negated notes queries' do
         with_word = found(q: [@title_token], filter_q: ["title:(-notes:#{@note_word})"])
         without_word = found(q: [@title_token], filter_q: ["title:(-notes:#{@nomatch})"])
@@ -195,7 +178,6 @@ describe 'Search unpublished content', type: :controller do
         expect(with_word).to eq(without_word)
       end
 
-      # fails: 1 hit (agents_text); agents and agent_uris not checked via PUI in plan
       it 'does not find the resource through nested agent or staff field queries' do
         expect(found(q: [@title_token], filter_q: ["title:(agents_text:#{@source_word})"])).to be_empty
         expect(found(q: [@title_token], filter_q: ["title:(agents:\"#{@hidden_source}\")"])).to be_empty
@@ -220,11 +202,12 @@ describe 'Search unpublished content', type: :controller do
       results.records.map(&:uri)
     end
 
-    # fails: res_id breakout reaches notes inside a group on the raw q path
-    it 'does not find the resource when res_id injects a nested notes query' do
+    it 'does not let res_id add a nested notes query' do
       injection = "x\" OR types:\"pui\" AND title:(notes:#{@note_word}) AND types:\"pui"
-      expect(found_on_subject(res_id: injection)).to be_empty
-      expect(found_on_subject(res_id: injection.sub(@note_word, @nomatch))).to be_empty
+      with_word = found_on_subject(res_id: injection)
+      expect(controller.instance_variable_get(:@query)).not_to include(@note_word)
+
+      expect(with_word).to eq(found_on_subject(res_id: injection.sub(@note_word, @nomatch)))
     end
   end
 end

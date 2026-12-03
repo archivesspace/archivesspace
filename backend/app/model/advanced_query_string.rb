@@ -1,8 +1,21 @@
 require 'time'
 
 class AdvancedQueryString
-  PUBLISHED_TEXT_FIELDS = {'fullrecord' => 'fullrecord_published', 'notes' => 'notes_published'}.freeze
+  PUBLIC_FIELDS = {
+    'fullrecord' => 'fullrecord_published',
+    'notes' => 'notes_published',
+    'agents' => 'published_agents',
+    'agents_text' => 'published_agents_u_stext',
+    'agent_uris' => 'published_agent_uris',
+    'creators' => 'published_creators_u_sstr',
+    'creators_text' => 'published_creators_u_stext'
+  }.freeze
   SOLR_FIELD_NAME = /\A[a-z][a-z0-9_]*\z/
+
+  def self.public_field(field)
+    field = AdvancedSearch.solr_field_for(field, protect_unpublished: true)
+    field.nil? ? nil : PUBLIC_FIELDS.fetch(field.to_s, field)
+  end
 
   def initialize(query, use_literal: false, protect_unpublished: false)
     @query = query.transform_keys { |k| k.to_s }
@@ -42,10 +55,9 @@ class AdvancedQueryString
   end
 
   def field
-    field = AdvancedSearch.solr_field_for(@query['field'], protect_unpublished: @protect_unpublished)
+    field = @protect_unpublished ? self.class.public_field(@query['field']) : AdvancedSearch.solr_field_for(@query['field'])
     return if field.nil?
 
-    field = PUBLISHED_TEXT_FIELDS.fetch(field, field) if @protect_unpublished
     field.to_s.match?(SOLR_FIELD_NAME) ? field : 'uri'
   end
 

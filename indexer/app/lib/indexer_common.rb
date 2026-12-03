@@ -229,9 +229,17 @@ class IndexerCommon
         end
       end
 
+      doc['published_agents_u_stext'] = doc['published_agents']
+
       # index the creators only
       creators = record['record']['linked_agents'].select {|link| link['role'] === 'creator'}
       doc['creators'] = creators.collect {|link| link['_resolved']['display_name']['sort_name']} if not creators.empty?
+
+      published_creators = creators.select {|link| link['_resolved']['publish']}.collect {|link| link['_resolved']['display_name']['sort_name']}
+      unless published_creators.empty?
+        doc['published_creators_u_sstr'] = published_creators
+        doc['published_creators_u_stext'] = published_creators
+      end
     end
   end
 
@@ -675,14 +683,13 @@ class IndexerCommon
     add_document_prepare_hook {|doc, record|
       if ['classification', 'classification_term'].include?(doc['primary_type'])
         doc['classification_path'] = ASUtils.to_json(record['record']['path_from_root'])
-        doc['agent_uris'] = ASUtils.wrap(record['record']['creator']).collect {|agent| agent['ref']}
-        doc['published_agent_uris'] = []
-        if !record.dig(:record, :creator, :_resolved).nil?
-          if record['record']['creator']['_resolved']['publish'] && !record['record']['creator']['ref'].nil?
-            doc['published_agent_uris'] << record['record']['creator']['ref']
-          end
-        end
-        doc['agents'] = ASUtils.wrap(record['record']['creator']).collect {|link| link['_resolved']['display_name']['sort_name']}
+        creators = ASUtils.wrap(record['record']['creator'])
+        doc['agent_uris'] = creators.collect {|agent| agent['ref']}
+        doc['agents'] = creators.collect {|link| link['_resolved']['display_name']['sort_name']}
+        published = creators.select {|link| link['ref'] && link.dig('_resolved', 'publish')}
+        doc['published_agent_uris'] = published.collect {|link| link['ref']}
+        doc['published_agents'] = published.collect {|link| link['_resolved']['display_name']['sort_name']}
+        doc['published_agents_u_stext'] = doc['published_agents']
         doc['identifier_sort'] = IndexerCommon.generate_sort_string_for_identifier(record['record']['identifier'])
         doc['repo_sort'] = record['record']['repository']['_resolved']['display_string']
         doc['has_classification_terms'] = record['record']['has_classification_terms']
