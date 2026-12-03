@@ -59,8 +59,8 @@ When 'the user opens the top container management panel' do
   # so wait briefly on the current page, then reload.
   retry_with_reload(attempts: 10, interval: 4) do
     expect(page).to have_selector('h2', visible: true, wait: 15)
-    expect(page).to have_css("#{button}[data-tc-initialized]", visible: :all, wait: 10)
-    expect(page).not_to have_css("#{button}:disabled", visible: :all, wait: 3)
+    expect(page).to have_css("#{button}[data-tc-count-loaded]", visible: :all, wait: 10)
+    expect(page).not_to have_css("#{button}:disabled", visible: :all, wait: 0)
   end
 
   within '#other-dropdown' do

@@ -306,6 +306,9 @@ $(document).on('loadedrecordform.aspace', function () {
         $btn.find('.tc-btn-label').removeClass('d-none');
         $btn.prop('disabled', false);
       },
+      complete: function () {
+        $btn.attr('data-tc-count-loaded', 'true');
+      },
     });
   });
 });
