@@ -42,7 +42,7 @@ module ASUtils
   end
 
   def self.json_parse(s)
-    JSON.parse(s, max_nesting: false, create_additions: false)
+    JSON.parse(s, max_nesting: false)
   end
 
   # A bit funny to wrap this ourselves, but there's an interesting case when
