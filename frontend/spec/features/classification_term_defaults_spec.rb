@@ -17,6 +17,8 @@ describe 'Classification Term Defaults', js: true do
       end
 
       within '.modal' do
+        fill_in 'filter-text', with: 'Administrator'
+        find('button[title="Filter by text"]').click
         find('td', text: 'Administrator').click
       end
       click_on 'Link'

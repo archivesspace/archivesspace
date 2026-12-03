@@ -161,10 +161,24 @@ RSpec.shared_examples 'results table sorting' do
     heading = default_sort_key == 'score' ? 'Relevance' : column_headers.key(default_sort_key)
 
     expect_sorted_results(
-      initial_sort,
+      initial_sort_in_page_order,
       { heading: heading, sort_key: default_sort_key, direction: :asc },
       is_initial_sort: true
     )
+  end
+
+  # Equally relevant records come back in index order, which depends on whatever else is indexed
+  def initial_sort_in_page_order
+    return initial_sort unless default_sort_key == 'score'
+
+    cells = "#tabledSearchResults tbody > tr > td.#{primary_column_class_name}"
+    initial_sort.each { |value| expect(page).to have_css(cells, text: value) }
+    top_values = all(cells).first(initial_sort.length).map do |cell|
+      initial_sort.find { |value| cell.text.include?(value) }
+    end
+    expect(top_values).to match_array(initial_sort)
+
+    top_values
   end
 
   # @param heading [String] The column heading text

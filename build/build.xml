@@ -646,6 +646,9 @@
     <condition property="test-server-url-arg" value="${test-server-url}" else="">
       <isset property="test-server-url"/>
     </condition>
+    <condition property="durations-report-arg" value="--require ../build/scripts/file_durations_formatter.rb --format FileDurationsFormatter --out &quot;${durations-report}&quot;" else="">
+      <isset property="durations-report"/>
+    </condition>
 
     <echo message="Running rspec" />
     <java classpath="${jruby_classpath}" classname="org.jruby.Main" fork="true" failonerror="true" dir="${dir}">
@@ -661,7 +664,7 @@
       <env key="APPCONFIG_SOLR_URL" value="${env.ASPACE_TEST_SOLR_URL}" />
       <env key="TEST_MODE" value="1" />
       <env key="ASPACE_TEST_APP_SERVER_URL" value="${test-server-url-arg}" />
-      <arg line="../build/gems/bin/bundle exec rspec -b --format d ${pattern-arg} ${tag-arg} ${order-arg} ${example-arg} ${spec-arg} ${extra-spec-paths} --profile" />
+      <arg line="../build/gems/bin/bundle exec rspec -b --format d ${durations-report-arg} ${pattern-arg} ${tag-arg} ${order-arg} ${example-arg} ${spec-arg} ${extra-spec-paths} --profile" />
     </java>
   </target>
 

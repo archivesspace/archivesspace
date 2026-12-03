@@ -15,11 +15,12 @@ describe DigitalObjectsController, type: :controller do
     @doc3 = create(:digital_object_component,
                    publish: true, digital_object: { ref: @do.uri })
 
-    @grandchildren = (0..10).map do
+    # Every component needs children: only those get a tree node document
+    @grandchildren = (0..10).map do |i|
       create(:digital_object_component,
              publish: true,
              digital_object: { ref: @do.uri },
-             parent: { ref: [@doc1, @doc2, @doc3].sample.uri })
+             parent: { ref: [@doc1, @doc2, @doc3][i % 3].uri })
     end
 
     @great_grandchildren = @grandchildren.map do |gc|

@@ -24,7 +24,7 @@ on:
 
 jobs:
   frontend:
-    name: ${{ inputs.name }}
+    name: Java_v${{ inputs.java-version || 21 }}
     runs-on: ubuntu-latest
     if: "!contains(github.event.head_commit.message, '[ci skip]')"
 
@@ -86,6 +86,14 @@ jobs:
       env:
         SELENIUM_CHROME: ${{ inputs.browser == 'chrome' }}
         ARCHIVESSPACE_VERSION: ${{ github.ref }}
+
+    - name: Upload the feature durations
+      uses: actions/upload-artifact@v7
+      with:
+        name: feature_durations(${{ inputs.name }})_Java_${{ inputs.java-version || 21 }}
+        path: ci_logs/feature_durations.json
+        if-no-files-found: ignore
+        retention-days: 7
 
     - uses: actions/upload-artifact@v7
       if: failure()
