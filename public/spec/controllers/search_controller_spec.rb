@@ -310,10 +310,7 @@ describe SearchController, type: :controller do
         results = controller.instance_variable_get(:@results)
 
         expected_highlights_hash = {
-          "primary_type"=>["<span class=\"searchterm\">resource</span>"],
-          "title" => ["<span class=\"searchterm\">Resource</span> <span class=\"searchterm\">Title</span> <span class=\"searchterm\">#{now}</span>"],
-          "title_ws" => ["<span class=\"searchterm\">Resource</span> <span class=\"searchterm\">Title</span> <span class=\"searchterm\">#{now}</span>"],
-          "types"=>["<span class=\"searchterm\">resource</span>"]
+          "title" => ["<span class=\"searchterm\">Resource</span> <span class=\"searchterm\">Title</span> <span class=\"searchterm\">#{now}</span>"]
         }
 
         expect(results['total_hits']).to eq 1
@@ -385,8 +382,7 @@ describe SearchController, type: :controller do
         results = controller.instance_variable_get(:@results)
 
         expected_accession_highlights_hash = {
-          "title"=>["Accession Title <span class=\"searchterm\">#{now}</span>"],
-          "title_ws"=>["Accession Title <span class=\"searchterm\">#{now}</span>"]
+          "title"=>["Accession Title <span class=\"searchterm\">#{now}</span>"]
         }
 
         aggregate_failures do
@@ -396,26 +392,19 @@ describe SearchController, type: :controller do
                                                  "/repositories/#{repository.id}/accessions/#{accession.id}" => expected_accession_highlights_hash,
                                                  "/repositories/#{repository.id}/resources/#{resource.id}" => {
                                                    "title"=>["Resource Title <span class=\"searchterm\">#{now}</span>"],
-                                                   "title_ws"=>["Resource Title <span class=\"searchterm\">#{now}</span>"],
-                                                   "identifier_ws" => ["id_0 #{now}-with spaces <span class=\"searchterm\">#{now}</span>"],
                                                    "four_part_id" => ["id_0 <span class=\"searchterm\">#{now}</span> with spaces <span class=\"searchterm\">#{now}</span>"],
-                                                   "creators_text" => ["Linked Agent 1 <span class=\"searchterm\">#{now}</span>"],
-                                                   "agents_text" => ["Linked Agent 1 <span class=\"searchterm\">#{now}</span>"],
-                                                   "notes_published"=>["Note text <span class=\"searchterm\">#{now}</span>"],
-                                                   "notes"=>["Note text <span class=\"searchterm\">#{now}</span>"],
-                                                   "summary"=>["Note text <span class=\"searchterm\">#{now}</span>\nUnpublished note text <span class=\"searchterm\">#{now}</span>"]
+                                                   "published_creators_u_stext" => ["Linked Agent 1 <span class=\"searchterm\">#{now}</span>"],
+                                                   "published_agents_u_stext" => ["Linked Agent 1 <span class=\"searchterm\">#{now}</span>"],
+                                                   "notes_published"=>["Note text <span class=\"searchterm\">#{now}</span>"]
                                                  },
                                                  "/agents/people/#{linked_agent_1.id}" => {
-                                                   "title" => ["Linked Agent 1 <span class=\"searchterm\">#{now}</span>"],
-                                                   "title_ws" => ["Linked Agent 1 <span class=\"searchterm\">#{now}</span>"]
+                                                   "title" => ["Linked Agent 1 <span class=\"searchterm\">#{now}</span>"]
                                                  },
                                                  "/agents/people/#{linked_agent_2.id}" => {
-                                                   "title" => ["Linked Agent 2 <span class=\"searchterm\">#{now}</span>"],
-                                                   "title_ws" => ["Linked Agent 2 <span class=\"searchterm\">#{now}</span>"]
+                                                   "title" => ["Linked Agent 2 <span class=\"searchterm\">#{now}</span>"]
                                                  },
                                                  "/repositories/#{repository.id}/digital_objects/#{digital_object.id}" => {
-                                                   "title"=>["Digital Object Title <span class=\"searchterm\">#{now}</span>"],
-                                                   "title_ws"=>["Digital Object Title <span class=\"searchterm\">#{now}</span>"]
+                                                   "title"=>["Digital Object Title <span class=\"searchterm\">#{now}</span>"]
                                                  }
                                                }
                                              )
@@ -432,27 +421,23 @@ describe SearchController, type: :controller do
                                                   {
                                                     "agents_text" => ["Linked Agent 1 <span class=\"searchterm\">#{now}</span>"],
                                                     "creators_text"=>["Linked Agent 1 <span class=\"searchterm\">#{now}</span>"],
-                                                    "identifier_ws" => ["id_0 #{now}-with spaces <span class=\"searchterm\">#{now}</span>"],
-                                                    "notes" => ["Note text <span class=\"searchterm\">#{now}</span>"],
                                                     "notes_published"=>["Note text <span class=\"searchterm\">#{now}</span>"],
-                                                    "summary" => ["Note text <span class=\"searchterm\">#{now}</span>\nUnpublished note text <span class=\"searchterm\">#{now}</span>"],
                                                     "title" => ["Resource Title <span class=\"searchterm\">#{now}</span>"],
-                                                    "title_ws" => ["Resource Title <span class=\"searchterm\">#{now}</span>"],
                                                     "four_part_id"=>["id_0 <span class=\"searchterm\">#{now}</span> with spaces <span class=\"searchterm\">#{now}</span>"]
                                                   }
                                                 )
 
           agent_1_record = results.records[2]
           expect(agent_1_record.display_string).to eq "Linked Agent 1 <span class=\"searchterm\">#{now}</span>"
-          expect(agent_1_record.highlights).to eq({"title"=>["Linked Agent 1 <span class=\"searchterm\">#{now}</span>"], "title_ws"=>["Linked Agent 1 <span class=\"searchterm\">#{now}</span>"]})
+          expect(agent_1_record.highlights).to eq({"title"=>["Linked Agent 1 <span class=\"searchterm\">#{now}</span>"]})
 
           agent_2_record = results.records[3]
           expect(agent_2_record.display_string).to eq "Linked Agent 2 <span class=\"searchterm\">#{now}</span>"
-          expect(agent_2_record.highlights).to eq({"title"=>["Linked Agent 2 <span class=\"searchterm\">#{now}</span>"], "title_ws"=>["Linked Agent 2 <span class=\"searchterm\">#{now}</span>"]} )
+          expect(agent_2_record.highlights).to eq({"title"=>["Linked Agent 2 <span class=\"searchterm\">#{now}</span>"]} )
 
           digital_object_record = results.records[4]
           expect(digital_object_record.display_string).to eq "Digital Object Title <span class=\"searchterm\">#{now}</span>"
-          expect(digital_object_record.highlights).to eq({"title"=>["Digital Object Title <span class=\"searchterm\">#{now}</span>"], "title_ws"=>["Digital Object Title <span class=\"searchterm\">#{now}</span>"]} )
+          expect(digital_object_record.highlights).to eq({"title"=>["Digital Object Title <span class=\"searchterm\">#{now}</span>"]} )
         end
       end
     end
