@@ -36,7 +36,8 @@ module ReleaseNotes
     log = parse_log(git.log.max_count(:all).between(previous_tag, current_tag))
 
     # Drop merge commits, which don't represent distinct contributions and just add noise.
-    log.reject! { |log_entry| log_entry[:desc].match(/^Merge pull request/) }
+    # A squash merge can keep the "Merge pull request" subject: only drop real (multi-parent) ones.
+    log.reject! { |log_entry| log_entry[:merge] && log_entry[:desc].match(/^Merge pull request/) }
     puts "Found #{log.count} commit(s) between #{previous_tag} and #{current_tag} excluding merge commits."
 
     default_branch = default_branch(github, gh_user, gh_repo)
@@ -170,6 +171,7 @@ module ReleaseNotes
         author_name: log_entry.author.name,
         desc: log_entry.message.split("\n")[0],
         sha: log_entry.sha,
+        merge: log_entry.parents.length > 1,
         # Author date as a Unix timestamp, matching git's `%at`. Together with
         # the author name and subject it identifies a commit across a
         # cherry-pick, which preserves all three. See .commits_by_identity.
