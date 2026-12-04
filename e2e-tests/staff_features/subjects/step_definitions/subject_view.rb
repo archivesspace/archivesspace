@@ -49,6 +49,9 @@ Given 'two Subjects have been created with a common keyword in their term' do
   uri_parts.pop
   @subject_a_id = uri_parts.pop
 
+  # create_time and user_mtime have whole-second precision: equal values leave the date sorts to index order
+  sleep 1
+
   visit "#{STAFF_URL}/subjects/new"
   fill_in 'subject_terms__0__term_', with: "Subject B #{@subject_b_uuid} #{@shared_subject_uuid}"
   select 'Art & Architecture Thesaurus', from: 'subject_source_'
