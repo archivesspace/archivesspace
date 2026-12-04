@@ -112,4 +112,19 @@ describe 'Component Add Children controllers' do
   end
 
 
+  it "gives a validation error, not a server error, for a child with invalid mixed content" do
+    title = '<emph render="italic">Invalid title</emphX>'
+    child = build(:json_archival_object, :title => title)
+
+    url = URI("#{JSONModel::HTTP.backend_url}#{resource.uri}/children")
+    response = JSONModel::HTTP.post_json(url, {
+      "jsonmodel_type" => "archival_record_children",
+      "children" => [child.to_hash]
+    })
+
+    expect(response.code).to eq('400')
+    expect(ASUtils.json_parse(response.body)['error']['title']).to eq(["mixed_content_invalid_inline_ead ( title: #{title} )"])
+  end
+
+
 end
