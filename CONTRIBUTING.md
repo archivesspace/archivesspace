@@ -78,6 +78,11 @@ By submitting a contribution to ArchivesSpace, you confirm that:
 - You have the legal right to submit the contribution under the project's license.
 - To the best of your knowledge, the contribution does not violate the intellectual property rights of any third party.
 
+ArchivesSpace also requires a signed Contributor License Agreement before it
+accepts significant contributions. The [contribution_files](contribution_files/)
+folder explains which agreements apply to you and how to submit them, and
+holds the individual and corporate agreements to sign.
+
 ## AI-assisted contributions
 
 You may use large language models and other generative AI tools when working on
