@@ -1,3 +1,4 @@
+require 'set'
 require 'git'
 require 'github_api'
 require_relative 'git_jruby_compat'
@@ -33,15 +34,22 @@ module ReleaseNotes
     github = github_client(token, gh_user, gh_repo)
     git = Git.open('./')
 
-    log = parse_log(git.log.max_count(:all).between(previous_tag, current_tag))
-
-    # Drop merge commits, which don't represent distinct contributions and just add noise.
-    log.reject! { |log_entry| log_entry[:desc].match(/^Merge pull request/) }
-    puts "Found #{log.count} commit(s) between #{previous_tag} and #{current_tag} excluding merge commits."
+    log = contributions(git, previous_tag, current_tag)
+    released = released_commits(git, previous_tag, current_tag)
+    log.reject! { |log_entry| released.include?(log_entry[:sha]) }
+    puts "Found #{log.count} commit(s) between #{previous_tag} and #{current_tag} excluding merge commits and commits already in #{previous_tag}."
 
     default_branch = default_branch(github, gh_user, gh_repo)
     original_commits = commits_by_identity(git, default_branch)
     resolve_pull_requests(github, gh_user, gh_repo, log, default_branch, original_commits)
+
+    # Cherry-picks into the previous release whose patch changed on the way are not caught above.
+    previous_log = contributions(git, current_tag, previous_tag)
+    puts "Found #{previous_log.count} commit(s) in #{previous_tag} that are not in #{current_tag}."
+    resolve_pull_requests(github, gh_user, gh_repo, previous_log, default_branch, original_commits)
+    released_prs = previous_log.map { |log_entry| log_entry[:pr_number] }.compact
+    released_prs += released_pull_requests(github, gh_user, gh_repo, previous_tag)
+    log.reject! { |log_entry| released_prs.include?(log_entry[:pr_number]) }
 
     Generator.new(
       current_tag: current_tag,
@@ -49,6 +57,29 @@ module ReleaseNotes
       previous_tag: previous_tag,
       style: 'brief'
     ).process.to_s
+  end
+
+  # Commits in from_ref..to_ref, without merge commits, which don't represent distinct contributions.
+  # A squash merge can keep the "Merge pull request" subject: only drop real (multi-parent) ones.
+  def self.contributions(git, from_ref, to_ref)
+    log = parse_log(git.log.max_count(:all).between(from_ref, to_ref))
+    log.reject { |log_entry| log_entry[:merge] && log_entry[:desc].match(/^Merge pull request/) }
+  end
+
+  # SHAs of commits in previous_tag..current_tag whose patch is already in previous_tag (cherry-picks)
+  def self.released_commits(git, previous_tag, current_tag)
+    all = git.lib.send(:command, 'rev-list', '--no-merges', "#{previous_tag}..#{current_tag}").split
+    unreleased = git.lib.send(:command, 'rev-list', '--no-merges', '--cherry-pick', '--right-only',
+                              "#{previous_tag}...#{current_tag}").split
+    (all - unreleased).to_set
+  end
+
+  # PRs linked from the previous release's published notes: cherry-picks traced to no PR on the default branch
+  def self.released_pull_requests(github, gh_user, gh_repo, previous_tag)
+    release = github.get_request("/repos/#{gh_user}/#{gh_repo}/releases/tags/#{previous_tag}")
+    release['body'].to_s.scan(%r{/#{gh_user}/#{gh_repo}/pull/(\d+)}).flatten.map(&:to_i)
+  rescue Github::Error::NotFound
+    []
   end
 
   def self.github_client(token, gh_user, gh_repo)
@@ -170,6 +201,7 @@ module ReleaseNotes
         author_name: log_entry.author.name,
         desc: log_entry.message.split("\n")[0],
         sha: log_entry.sha,
+        merge: log_entry.parents.length > 1,
         # Author date as a Unix timestamp, matching git's `%at`. Together with
         # the author name and subject it identifies a commit across a
         # cherry-pick, which preserves all three. See .commits_by_identity.
