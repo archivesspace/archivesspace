@@ -31,7 +31,7 @@ You MUST take the responsibility for your contribution. The human contributor:
    1. An AI agent cannot sign-off on pull requests and automated comments from AI agents may be ignored.
    2. This does not prohibit the use of automated tooling for objective technical validation, such as CI/CD pipelines, automated testing, or spam filtering. However, the final accountability for accepting a contribution, even if implemented by an automated system, always rests with the human reviewer or maintainer who authorizes it.
 5. MUST NOT give AI tools passwords, API keys, or other credentials, or real data from an ArchivesSpace instance you manage, such as restricted records or personal information.
-6. All contributions, whether from a human author or assisted by large language models (LLMs) or other generative AI tools, must meet the project’s standards for inclusion.
+6. Must ensure that all contributions, whether from a human author or assisted by large language models (LLMs) or other generative AI tools, meet the project’s standards for inclusion.
 
 # **Transparency**
 
