@@ -55,6 +55,8 @@ describe ResourcesController, type: :controller do
                                                        )]
     )
     @unpublished_resource = create(:resource)
+    @unpublished_resource_child = create(:archival_object,
+                                         publish: true, resource: { ref: @unpublished_resource.uri })
 
     subject = create(:subject, terms: [build(:term, {term: 'Term 1', term_type: 'temporal'}), build(:term, term: 'Term 2')])
     @resource_with_subj = create(:resource, title: "Resource with Subject from Controller",
@@ -147,6 +149,29 @@ describe ResourcesController, type: :controller do
       get(:tree_node_from_root, params: { rid: @repo.id, id: @resource.id,
                                           node_ids: ['notaId'] })
       expect(response.status).to eq(404)
+    end
+
+    it 'should return a 404 for the tree of an unpublished resource' do
+      params = { rid: @repo.id, id: @unpublished_resource.id }
+      get(:tree_root, params: params)
+      expect(response.status).to eq(404)
+      get(:tree_waypoint, params: params.merge(node: nil, offset: 0))
+      expect(response.status).to eq(404)
+      get(:tree_node, params: params.merge(node: @unpublished_resource_child.uri))
+      expect(response.status).to eq(404)
+      get(:tree_node_from_root, params: params.merge(node_ids: [@unpublished_resource_child.id]))
+      expect(response.status).to eq(404)
+    end
+
+    it 'should get the waypoint records' do
+      get(:waypoints, params: { rid: @repo.id, id: @resource.id, urls: [@a1.uri, @a2.uri] })
+      expect(response.status).to eq(200)
+      expect(JSON.parse(response.body).keys).to contain_exactly(@a1.uri, @a2.uri)
+    end
+
+    it 'should return a 400 for waypoint URIs other than resources and archival objects' do
+      get(:waypoints, params: { rid: @repo.id, id: @resource.id, urls: [@a1.uri, "#{@resource.uri}/tree/root"] })
+      expect(response.status).to eq(400)
     end
   end
 

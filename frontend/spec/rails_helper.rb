@@ -165,6 +165,8 @@ Capybara.register_server :as_puma do |app, port, host|
   $puma.run.join
 end
 Capybara.server = :as_puma
+# The update monitor redirects here when a poll fails, e.g. after Capybara's reset deletes the session cookie
+Capybara.server_port = URI.parse(AppConfig[:frontend_proxy_url]).port
 
 Capybara.default_max_wait_time = ENV.fetch('CAPYBARA_DEFAULT_MAX_WAIT_TIME', 20).to_i
 ActionController::Base.logger.level = Logger::ERROR

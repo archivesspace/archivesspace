@@ -214,6 +214,23 @@ describe 'Action Buttons (View/Edit) Position', js: true do
       all("#{results} thead th.headerSortUp, #{results} thead th.headerSortDown").map { |th| th['data-sort-key'] }
     end
 
+    # Widths of the selection cell and View button, read in one go since the results can re-render meanwhile
+    def first_row_column_widths
+      page.document.synchronize do
+        widths = page.evaluate_script(<<~JS)
+          (() => {
+            const row = document.querySelector('#{results} tbody tr:first-child');
+            const selection = row && row.querySelector('.multiselect-column');
+            const view = row && [...row.querySelectorAll('.table-record-actions .btn')].find(btn => btn.textContent.includes('View'));
+            return selection && view ? [selection.getBoundingClientRect().width, view.getBoundingClientRect().width] : null;
+          })()
+        JS
+        raise Capybara::ExpectationNotMet, 'No results row with a View button' unless widths
+
+        widths
+      end
+    end
+
     # position: :left or :right, matching the Action Buttons (View/Edit) Position setting.
     # This table always starts with a selection column, so Left means second.
     def expect_tc_actions_column(position)
@@ -241,18 +258,12 @@ describe 'Action Buttons (View/Edit) Position', js: true do
 
     it 'keeps the selection and action columns compact when few columns are displayed' do
       search_top_containers
-      compact_selection_width = find("#{results} tbody tr:first-child .multiselect-column")
-                                .evaluate_script('this.getBoundingClientRect().width')
-      compact_action_width = find("#{results} tbody tr:first-child .table-record-actions .btn", text: 'View')
-                             .evaluate_script('this.getBoundingClientRect().width')
+      compact_selection_width, compact_action_width = first_row_column_widths
 
       with_browse_column_preferences('top_container_mgmt',
                                      (2..AppConfig[:max_search_columns]).to_h { |column| [column, '[no value]'] }) do
         search_top_containers
-        sparse_selection_width = find("#{results} tbody tr:first-child .multiselect-column")
-                                 .evaluate_script('this.getBoundingClientRect().width')
-        sparse_action_width = find("#{results} tbody tr:first-child .table-record-actions .btn", text: 'View')
-                              .evaluate_script('this.getBoundingClientRect().width')
+        sparse_selection_width, sparse_action_width = first_row_column_widths
 
         aggregate_failures do
           expect(sparse_selection_width).to be_within(1).of(compact_selection_width)
