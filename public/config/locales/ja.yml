@@ -334,6 +334,7 @@ ja:
       scroll: "スクロール時"
       all: "一度にすべて"
       loading: 読み込み中
+      error: 一部のレコードを読み込めませんでした。ページを再読み込みしてもう一度お試しください。
   top_container:
     _singular: コンテナ
     _plural: コンテナ
@@ -348,6 +349,7 @@ ja:
       section: {}
       messages: {}
       browse_number_digital_objects_in_collection:
+        one: コレクション内の %{num} 件のデジタルオブジェクトを閲覧
         other: コレクション内の %{num} 件のデジタルオブジェクトを閲覧
       additional: その他のファイルバージョン
       url_encoded_data: URL エンコードされたデータ
