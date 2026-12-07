@@ -117,10 +117,10 @@ describe 'Component Add Children controllers' do
     child = build(:json_archival_object, :title => title)
 
     url = URI("#{JSONModel::HTTP.backend_url}#{resource.uri}/children")
-    response = JSONModel::HTTP.post_json(url, {
+    response = JSONModel::HTTP.post_json(url, ASUtils.to_json({
       "jsonmodel_type" => "archival_record_children",
       "children" => [child.to_hash]
-    })
+    }))
 
     expect(response.code).to eq('400')
     expect(ASUtils.json_parse(response.body)['error']['title']).to eq(["mixed_content_invalid_inline_ead ( title: #{title} )"])
