@@ -533,6 +533,7 @@ module AgentManager
       # @option opts [Boolean] :calculate_linked_in_other_repository Whether to calculate the boolean-only linked_in_other_repository flag. Opt-in so listing/browse endpoints skip the query.
       # @option opts [Integer] :current_repo_id The caller's current repository. Only consulted when :calculate_linked_in_other_repository is set and the agent is linked in exactly one repo.
       # @option opts [Boolean] :hide_agent_contacts Whether to hide contact details in the output
+      # @option opts [Boolean] :keep_repository_agent_contacts With :hide_agent_contacts, keep the contact details of agents representing a repository
       def sequel_to_jsonmodel(objs, opts = {})
         jsons = super
 
@@ -554,12 +555,6 @@ module AgentManager
               repos = agents_to_repositories.fetch(obj, [])
               json.linked_in_other_repository = AgentManager.linked_elsewhere?(repos, current_repo_id)
             end
-          end
-        end
-
-        if opts[:hide_agent_contacts]
-          jsons.zip(objs).each do |json, obj|
-            json[:agent_contacts] = []
           end
         end
 
@@ -585,6 +580,14 @@ module AgentManager
           json.is_user = matching_users.fetch(obj.id, nil)
           if jsonmodel_type == 'agent_corporate_entity'
             json.is_repo_agent = repo_users.fetch(obj.id, nil)
+          end
+        end
+
+        if opts[:hide_agent_contacts]
+          jsons.each do |json|
+            next if opts[:keep_repository_agent_contacts] && json['is_repo_agent']
+
+            json[:agent_contacts] = []
           end
         end
 

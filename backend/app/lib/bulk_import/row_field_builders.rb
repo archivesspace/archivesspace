@@ -4,6 +4,8 @@ require "bigdecimal"
 # Builds JSONModel fragments (dates, notes, file versions) from spreadsheet row
 # cells. Shared by the Archival Object and Digital Object bulk importers.
 module RowFieldBuilders
+  FILE_VERSION_DISPLAY_FLAGS = %w[is_display_thumbnail is_display_link].freeze
+
   # The following methods assume @report is defined, and is a BulkImportReport object
   def create_date(dates_label, date_begin, date_end, date_type, expression, date_certainty, date_era = nil, date_calendar = nil)
     date_str = "(Date: type:#{date_type}, label: #{dates_label}, begin: #{date_begin}, end: #{date_end}, expression: #{expression})"
@@ -92,28 +94,42 @@ module RowFieldBuilders
   end
 
   def resolve_publish(hash, column, default_publish)
-    normalize_boolean_column(hash, column)
     hash[column].nil? ? default_publish : hash[column]
   end
 
   # columns: { file_version field => column code } for one file version. Returns nil when every
-  # cell is blank. A display flag makes the file version published, as it must be.
+  # cell is blank.
   def build_file_version(columns)
     return nil if columns.values.all? { |column| @row_hash[column].nil? }
 
     fv = columns.to_h { |field, column| [field.to_sym, @row_hash[column]] }
-    %w[publish is_display_thumbnail is_display_link].each do |field|
-      fv[field.to_sym] = digital_object_boolean(columns[field]) if columns.key?(field)
+    ['publish', *FILE_VERSION_DISPLAY_FLAGS].each do |field|
+      fv[field.to_sym] = row_boolean(columns[field]) if columns.key?(field)
     end
-    fv[:publish] = true if fv[:is_display_thumbnail] || fv[:is_display_link]
+    display_flag = FILE_VERSION_DISPLAY_FLAGS.find { |field| fv[field.to_sym] }
+    if display_flag && !fv[:publish]
+      raise BulkImportException.new(I18n.t("bulk_import.error.file_version_display_flag_unpublished",
+                                            :column => columns[display_flag], :publish_column => columns['publish']))
+    end
     fv[:file_size_bytes] = file_version_file_size_bytes(columns['file_size_bytes'], fv[:file_size_bytes])
     fv
   end
 
-  def normalize_boolean_column(row_hash, column)
-    return if row_hash[column].nil?
-    return if [TrueClass, FalseClass].include? row_hash[column].class
-    row_hash[column] = ['t', '1', 'true'].include? row_hash[column].to_s.strip.downcase
+  # column_groups: the build_file_version columns of each file version of one digital object.
+  def build_file_versions(column_groups)
+    built = column_groups.filter_map do |columns|
+      fv = build_file_version(columns)
+      [fv, columns] if fv
+    end
+    errors = FILE_VERSION_DISPLAY_FLAGS.filter_map do |flag|
+      marked = built.select { |fv, _| fv[flag.to_sym] }.map { |_, columns| columns[flag] }
+      next if marked.length < 2
+
+      I18n.t("bulk_import.error.file_version_display_flag_repeated", :columns => marked.join(", "), :field => flag)
+    end
+    raise BulkImportException.new(errors.join("; ")) unless errors.empty?
+
+    built.map(&:first)
   end
 
   private
@@ -127,10 +143,10 @@ module RowFieldBuilders
     end
   end
 
-  def digital_object_boolean(column)
+  def row_boolean(column)
     ASpaceImport::Utils.normalize_boolean.call(@row_hash[column])
   rescue ASpaceImport::Utils::UnrecognizedBooleanValue => e
-    raise BulkImportException.new(I18n.t("bulk_import.error.unrecognized_boolean", :column => column, :value => e.value))
+    raise BulkImportException.new(I18n.t("bulk_import.error.unrecognized_boolean", :column => column, :value => e.value, :accepted => ASpaceImport::Utils::ACCEPTED_BOOLEAN_VALUES))
   end
 
   def file_version_file_size_bytes(column, value)

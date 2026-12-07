@@ -285,7 +285,7 @@ $(function () {
 
       var tooltipOptions = {
         container: 'body',
-        placement: 'auto',
+        placement: $this.data('placement') || 'auto',
       };
       $this.tooltip(tooltipOptions).addClass('initialised');
 
@@ -1008,6 +1008,46 @@ $(function () {
   });
 });
 
+AS.clickRecordFormSaveButton = function () {
+  if (document.querySelector('.modal.show')) return;
+
+  const focused = document.activeElement;
+  const form =
+    (focused && focused.closest('form.aspace-record-form')) ||
+    document.querySelector('form.aspace-record-form');
+  if (!form) return;
+
+  const saveButton = form.querySelector(
+    'button[type="submit"].btn-primary:not([name="plus_one"])'
+  );
+  if (saveButton) saveButton.click();
+};
+
+AS.closeRecordForm = function () {
+  if (document.querySelector('.modal.show')) return;
+
+  const closeButton = document.querySelector('.js-tree-toolbar-finish-editing');
+  if (closeButton) {
+    // An inline "new child" form sets the hash to #new: nothing to close yet.
+    if (location.hash === '#new') return;
+
+    const disabled =
+      closeButton.classList.contains('disabled') ||
+      closeButton.getAttribute('aria-disabled') === 'true';
+    if (!disabled) closeButton.click();
+    return;
+  }
+
+  const focused = document.activeElement;
+  const form =
+    (focused && focused.closest('form.aspace-record-form')) ||
+    document.querySelector('form.aspace-record-form');
+  if (!form) return;
+
+  const target = form.dataset.readonlyPath;
+  if (target) window.location.href = target + location.hash;
+};
+
 // shortcuts
 $(function () {
   var initFormShortcuts = function () {
@@ -1051,21 +1091,12 @@ $(function () {
     switch (String.fromCharCode(event.which).toLowerCase()) {
       case 's': {
         event.preventDefault();
-        const $form = $('form.aspace-record-form');
-        if ($form.length) {
-          var input = $('<input>')
-            .attr('type', 'hidden')
-            .attr('name', 'ignorewarnings')
-            .val('true');
-          $form.append($(input));
-          $form.submit();
-        }
+        AS.clickRecordFormSaveButton();
         break;
       }
       case 'x': {
         event.preventDefault();
-        const readonlyPath = location.pathname.replace(/\/edit$/, '');
-        window.location.href = readonlyPath + location.hash;
+        AS.closeRecordForm();
         break;
       }
     }

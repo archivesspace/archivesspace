@@ -141,6 +141,7 @@ describe 'Document Heading Hierarchy', js: true do
   describe 'Show pages with "Found in" sections' do
     before(:all) do
       @now = Time.now.to_i
+      @previous_repo_id = JSONModel.repository
       @repo = create(:repo, publish: true, repo_code: "found_in_test_#{@now}")
       set_repo @repo
       @subject = create(:subject,
@@ -178,6 +179,7 @@ describe 'Document Heading Hierarchy', js: true do
       @agent&.delete
       @subject&.delete
       @repo&.delete
+      set_repo @previous_repo_id
     end
 
     context 'Subject show page' do

@@ -74,8 +74,7 @@ describe 'Mixed Content in title fields', js: true do
   end
 
   before(:each) do
-    login_admin
-    select_repository(@repo)
+    login_admin_and_select_repository(@repo)
   end
 
   describe 'should render as HTML' do
@@ -318,20 +317,20 @@ describe 'Mixed Content in title fields', js: true do
     context 'in the tree' do
       it 'for resources and archival objects' do
         visit "/resources/#{@resource.id}"
-        expect(page).to have_css "#infinite-tree-container a.record-title span#{@title_selector}", text: "Mixed Content #{@now}"
-        expect(page).to have_css "#infinite-tree-container a.record-title span#{@title_selector}", text: "Archival Object #{@now}"
+        expect(page).to have_css "#tree-container a.record-title span#{@title_selector}", text: "Mixed Content #{@now}"
+        expect(page).to have_css "#tree-container a.record-title span#{@title_selector}", text: "Archival Object #{@now}"
       end
 
       it 'for digital objects and digital object components' do
         visit "/digital_objects/#{@do.id}"
-        expect(page).to have_css "#infinite-tree-container a.record-title span#{@title_selector}", text: "Digital object #{@now}"
-        expect(page).to have_css "#infinite-tree-container a.record-title span#{@emph_italic_selector}", text: "Digital object component #{@now}"
+        expect(page).to have_css "#tree-container a.record-title span#{@title_selector}", text: "Digital object #{@now}"
+        expect(page).to have_css "#tree-container a.record-title span#{@emph_italic_selector}", text: "Digital object component #{@now}"
       end
 
       it 'for classifications and classification terms' do
         visit "/classifications/#{@classification.id}"
-        expect(page).to have_css "#infinite-tree-container a.record-title span#{@emph_selector}", text: "Classification #{@now}"
-        expect(page).to have_css "#infinite-tree-container a.record-title span#{@emph_selector}", text: "Classification #{@now}"
+        expect(page).to have_css "#tree-container a.record-title span#{@emph_selector}", text: "Classification #{@now}"
+        expect(page).to have_css "#tree-container a.record-title span#{@emph_selector}", text: "Classification #{@now}"
       end
     end
 
@@ -352,6 +351,8 @@ describe 'Mixed Content in title fields', js: true do
       end
 
       describe 'in an index view' do
+        include_context 'filter search results by text'
+
         it 'for accessions' do
           visit '/accessions'
           expect(page).to have_css "#tabledSearchResults .title > span#{@emph_selector}", text: "Accession 2 #{@now}"
@@ -373,12 +374,14 @@ describe 'Mixed Content in title fields', js: true do
 
         it 'for subjects' do
           visit '/subjects'
+          filter_search_results_by_text(@now.to_s)
           expect(page).to have_css "#tabledSearchResults .title > span#{@emph_selector}", text: "Subject #{@now}"
         end
 
         it 'for agents' do
           visit '/agents/'
           click_link 'Person'
+          filter_search_results_by_text(@now.to_s)
           expect(page).to have_css "#tabledSearchResults .title > span#{@title_selector}", text: "Agent Person #{@now}"
         end
 

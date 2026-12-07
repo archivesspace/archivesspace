@@ -10,7 +10,6 @@ When "the user views a top container's details" do
   within '#accessTopContainersModal' do
     find('.inline-tc-view-btn', match: :first).click
   end
-  wait_for_ajax
 end
 
 When 'the user updates the barcode of a top container' do
@@ -18,12 +17,10 @@ When 'the user updates the barcode of a top container' do
   within '#accessTopContainersModal' do
     find('.inline-tc-edit-btn', match: :first).click
   end
-  wait_for_ajax
   within '#accessTopContainerSubModal' do
     fill_in 'Barcode', with: @new_barcode
     click_on 'Save Top Container'
   end
-  wait_for_ajax
 end
 
 Then 'the updated barcode is reflected in the top container management view' do
@@ -41,12 +38,10 @@ When 'the user applies a bulk barcode update to the selected top containers' do
     find('button', text: 'Bulk Operations', match: :first).click
   end
   find('#showBulkActionRapidBarcodeEntry').click
-  wait_for_ajax
   within '#bulkActionBarcodeRapidEntryModal' do
     find('input[type="text"]').fill_in with: @new_barcode
     click_on 'Update 1 records'
   end
-  wait_for_ajax
   within '#bulkActionBarcodeRapidEntryModal' do
     expect(page).to have_css('.alert-success')
   end
@@ -60,20 +55,28 @@ end
 When 'the user opens the top container management panel' do
   button = '.access-top-containers-btn'
 
-  # The button can only enable after a reload re-runs the indexed count query,
-  # so check the current page immediately (wait: 0) rather than blocking here.
-  retry_with_reload(attempts: 10, interval: 4) do
-    expect(page).to have_selector('h2', visible: true, wait: 15)
-    expect(page).to have_css("#{button}[data-tc-initialized]", visible: :all, wait: 10)
-    wait_for_ajax
+  # The button disables itself when the record's top containers are not indexed yet,
+  # so wait for the same count it asks for, then reload.
+  expect(page).to have_css(button, visible: :all)
+  count_script = <<~JS
+    const [btn, done] = arguments;
+    $.getJSON(AS.app_prefix('top_containers/access_top_containers'), {
+      record_uri: btn.dataset.recordUri,
+      record_type: btn.dataset.recordType,
+      count_only: true,
+    }).then((data) => done(data.count), () => done(0));
+  JS
+  deadline = Time.now + 90
+  until page.evaluate_async_script(count_script, find(button, visible: :all)).to_i.positive?
+    raise 'Top containers of the record were not indexed in time' if Time.now > deadline
 
-    expect(page).not_to have_css("#{button}:disabled", visible: :all, wait: 0)
+    sleep 2
   end
+  page.refresh
 
   within '#other-dropdown' do
     find('.dropdown-toggle').click
   end
 
   find(button).click
-  wait_for_ajax
 end

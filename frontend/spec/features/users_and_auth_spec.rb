@@ -4,6 +4,10 @@ require 'spec_helper'
 require 'rails_helper'
 
 describe 'Users and Authentication', js: true do
+  before(:each) do
+    clear_cookies
+  end
+
   it 'fails logins with invalid credentials' do
     now = Time.now.to_i
 

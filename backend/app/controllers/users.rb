@@ -168,32 +168,23 @@ class ArchivesSpaceService < Sinatra::Base
     .params(["id", :id],
             ["groups", [String], "Array of groups URIs to assign the user to", :optional => true],
             ["remove_groups", BooleanParam, "Remove all groups from the user for the current repo_id if true"],
-            ["repo_id", Integer, "The Repository groups to clear"])
-    .permissions([]) # permissions are enforced in the body for this one
+            ["repo_id", :repo_id])
+    .permissions([:manage_repository])
     .no_data(true)
     .returns([200, :updated],
              [400, :error]) \
   do
-    user = User.get_or_die(params[:id])
-
-    # Low security: if a repo_id is provided, we're just running in "set
-    # groups for this repo" mode.
     groups = Array(params[:groups]).map {|uri|
-      group_ref = JSONModel.parse_reference(uri)
-      repo_id = JSONModel.parse_reference(group_ref[:repository])[:id]
+      id = JSONModel(:group).id_for(uri, {}, true)
 
-      next if repo_id != params[:repo_id]
-
-      RequestContext.open(:repo_id => repo_id) do
-        if current_user.can?(:manage_repository)
-          Group.get_or_die(group_ref[:id])
-        else
-          raise AccessDeniedException.new
-        end
+      unless id && uri == JSONModel(:group).uri_for(id, :repo_id => params[:repo_id])
+        raise BadParamsException.new(:groups => ["Not a group of repository #{params[:repo_id]}: #{uri}"])
       end
+
+      Group.get_or_die(id)
     }
 
-    user.add_to_groups(groups, params[:repo_id])
+    User.get_or_die(params[:id]).add_to_groups(groups, params[:repo_id])
 
     json_response(:status => "OK")
   end
@@ -291,7 +282,7 @@ class ArchivesSpaceService < Sinatra::Base
 
     if user
       if params[:pui] && !user.can?(:view_pui)
-        halt 403, {"Content-Type" => "application/json"}, [{"error" => "User does not have permission to view the PUI"}.to_json]
+        halt 403, {"Content-Type" => "application/json"}, [{"error" => "User does not have permission to view the PUI", "code" => "PUI_PERMISSION_DENIED"}.to_json]
       end
 
       session = create_session_for(username, params[:expiring], pui_only: params[:pui])

@@ -17,11 +17,12 @@ describe ClassificationsController, type: :controller do
     @term3 = create(:classification_term,
                     publish: true, classification: { ref: @classification.uri })
 
-    @grandchildren = (0..10).map do
+    # Every term needs children: only those get a tree node document
+    @grandchildren = (0..10).map do |i|
       create(:classification_term,
              publish: true,
              classification: { ref: @classification.uri },
-             parent: { ref: [@term1, @term2, @term3].sample.uri })
+             parent: { ref: [@term1, @term2, @term3][i % 3].uri })
     end
 
     @great_grandchildren = @grandchildren.map do |gc|

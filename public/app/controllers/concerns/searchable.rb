@@ -5,6 +5,10 @@ module Searchable
 # also sets up searches, handles search results.
 # TODO: refactor processing
   ABSTRACT = %w(abstract scopecontent)
+  SOLR_NAME = /\A[a-z][a-z0-9_]*\z/
+  FILTER_YEAR = /\A\d{1,4}\z/
+  RESOURCE_URI = %r{\A/repositories/\d+/resources/\d+\z}
+  REPOSITORY_URI = %r{\A/repositories/\d+\z}
 
   class NoResultsError < StandardError; end
 
@@ -25,8 +29,8 @@ module Searchable
     end
     @query = ''
     q = nil if q.strip.blank?
-    record_types = params.fetch(:recordtypes, nil)
-    if record_types
+    record_types = Array(params.fetch(:recordtypes, nil)).select { |type| type.to_s.match?(SOLR_NAME) }
+    if record_types.any?
       record_types.each do |type|
         @query = "primary_type:#{type} #{@query}"
         @base_search += "&recordtypes[]=#{type}"
@@ -38,12 +42,14 @@ module Searchable
     else
       pq = params.fetch(:q, '*').strip
       pq = '*' if pq.blank?
-      @query += "#{field}:" if !field.blank?
+      @query += "#{field}:" if field.to_s.match?(SOLR_NAME)
       @query += pq
       @base_search = "#{@base_search}q=#{@query}"
     end
-    res_id = params.fetch(:res_id, '')
-    repo_id = params.fetch(:repo_id, '')
+    res_id = params.fetch(:res_id, '').to_s
+    res_id = '' unless res_id.match?(RESOURCE_URI)
+    repo_id = params.fetch(:repo_id, '').to_s
+    repo_id = '' unless repo_id.match?(REPOSITORY_URI)
     if !res_id.blank?
       @query = @query != '*' ? "#{@query} AND " : ''
       @query += "resource:\"#{res_id}\""
@@ -179,8 +185,10 @@ module Searchable
 
   def get_filter_years(params)
     years = {}
-    from = params.fetch(:filter_from_year, '').strip
-    to = params.fetch(:filter_to_year, '').strip
+    from = params.fetch(:filter_from_year, '').to_s.strip
+    to = params.fetch(:filter_to_year, '').to_s.strip
+    from = '' unless from.match?(FILTER_YEAR)
+    to = '' unless to.match?(FILTER_YEAR)
     if !from.blank? || !to.blank?
       years['from_year'] = from.blank? ? '*' : from
       years['to_year'] = to.blank? ? '*' : to

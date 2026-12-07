@@ -108,4 +108,36 @@ describe "Record model" do
       end
     end
   end
+
+  describe "published content" do
+    def record_with(json_additions)
+      solr_result = ASUtils.json_parse(File.read(File.join(FIXTURES_DIR, 'solr_response.json')))
+      solr_result['json'] = ASUtils.json_parse(solr_result['json']).merge(json_additions)
+      Record.new(solr_result)
+    end
+
+    it "#published_notes keeps published notes and subnotes" do
+      record = record_with('notes' => [
+        {'jsonmodel_type' => 'note_singlepart', 'type' => 'abstract', 'publish' => false, 'content' => ['unpublished abstract']},
+        {'jsonmodel_type' => 'note_multipart', 'type' => 'scopecontent', 'publish' => true, 'subnotes' => [
+          {'jsonmodel_type' => 'note_text', 'publish' => true, 'content' => 'published scope'},
+          {'jsonmodel_type' => 'note_text', 'publish' => false, 'content' => 'unpublished scope'}
+        ]}
+      ])
+
+      notes = record.published_notes
+      expect(notes.map { |n| n['type'] }).to eq ['scopecontent']
+      expect(notes.first['subnotes'].map { |s| s['content'] }).to eq ['published scope']
+    end
+
+    it "#published_linked_agents keeps resolved, published agents" do
+      record = record_with('linked_agents' => [
+        {'role' => 'creator', 'ref' => '/agents/people/1', '_resolved' => {'publish' => true, 'title' => 'Published Creator'}},
+        {'role' => 'creator', 'ref' => '/agents/people/2', '_resolved' => {'publish' => false, 'title' => 'Unpublished Creator'}},
+        {'role' => 'subject', 'ref' => '/agents/people/3'}
+      ])
+
+      expect(record.published_linked_agents.map { |la| la['_resolved']['title'] }).to eq ['Published Creator']
+    end
+  end
 end

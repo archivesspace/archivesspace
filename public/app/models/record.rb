@@ -14,6 +14,8 @@ class Record
 
   attr_accessor :criteria, :highlights
 
+  HIGHLIGHT_LABEL_FIELDS = {'published_agents_u_stext' => 'agents_text', 'published_creators_u_stext' => 'creators_text'}.freeze
+
   ABSTRACT = %w(abstract scopecontent)
 
   def initialize(solr_result, full = false)
@@ -57,7 +59,7 @@ class Record
       @display_string = highlights['title'][0]
     end
 
-    @highlights = highlights
+    @highlights = highlights.transform_keys { |field| HIGHLIGHT_LABEL_FIELDS.fetch(field, field) }
   end
 
   def [](k)
@@ -113,6 +115,19 @@ class Record
     json['thumbnail']
   end
 
+
+  def published_notes
+    ASUtils.wrap(json['notes']).select { |note| note['publish'] }.map do |note|
+      next note unless note['subnotes']
+      note.merge('subnotes' => note['subnotes'].reject { |sub| sub['publish'] == false })
+    end
+  end
+
+  def published_linked_agents
+    ASUtils.wrap(json['linked_agents']).select do |link|
+      link['_resolved'].is_a?(Hash) && link['_resolved']['publish']
+    end
+  end
 
   private
 
@@ -536,18 +551,11 @@ class Record
     file_version_candidates = []
 
     if ['resource', 'archival_object', 'accession'].include?(@primary_type)
-      Array(json['instances']).each do |instance|
-        if (digital_object = instance.dig('digital_object', '_resolved'))
-          # skip unpublished digital objects
-          next unless digital_object['publish']
+      representative = Array(json['instances']).find { |instance| instance['is_representative'] }
+      digital_object = representative&.dig('digital_object', '_resolved')
 
-          if instance['is_representative']
-            file_version_candidates = Array(digital_object['file_versions'])
-            break
-          else
-            file_version_candidates += Array(digital_object['file_versions'])
-          end
-        end
+      if digital_object && digital_object['publish'] && !digital_object['suppressed']
+        file_version_candidates = Array(digital_object['file_versions'])
       end
     else
       file_version_candidates = Array(json['file_versions'])

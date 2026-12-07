@@ -58,18 +58,18 @@ class Resource < Record
       'identifier' => raw['four_part_id'],
     }
 
-    md['description'] = json['notes'].select {|n| n['type'] == 'abstract'}.map {|abstract|
+    md['description'] = published_notes.select {|n| n['type'] == 'abstract'}.map {|abstract|
                           strip_mixed_content(abstract['content'].join(' '))
                         }
 
     if md['description'].empty?
-      md['description'] = json['notes'].select {|n| n['type'] == 'scopecontent'}.map {|scope|
+      md['description'] = published_notes.select {|n| n['type'] == 'scopecontent'}.map {|scope|
                             strip_mixed_content(scope['subnotes'].map {|s| s['content']}.join(' '))
                           }
     end
     md['description'] = md['description'][0] if md['description'].length == 1
 
-    md['creator'] = json['linked_agents'].select {|la| la['role'] == 'creator'}.map {|a| a['_resolved']}.map do |ag|
+    md['creator'] = published_linked_agents.select {|la| la['role'] == 'creator'}.map {|a| a['_resolved']}.map do |ag|
       {
         '@id' => AppConfig[:public_proxy_url] + ag['uri'],
         '@type' => ag['jsonmodel_type'] == 'agent_person' ? 'Person' : 'Organization',
@@ -91,7 +91,7 @@ class Resource < Record
       }
     end
 
-    md['isRelatedTo'] = json['notes'].select {|n| n['type'] == 'relatedmaterial'}.map {|related|
+    md['isRelatedTo'] = published_notes.select {|n| n['type'] == 'relatedmaterial'}.map {|related|
                           strip_mixed_content(related['subnotes'].map {|text| text['content']}.join(' '))
                         }
 
@@ -115,7 +115,7 @@ class Resource < Record
       hash
     }
 
-    md['about'].concat(json['linked_agents'].select {|la| la['role'] == 'subject'}.map {|a| a['_resolved']}.map {|ag|
+    md['about'].concat(published_linked_agents.select {|la| la['role'] == 'subject'}.map {|a| a['_resolved']}.map {|ag|
                          {
                            '@type' => ag['jsonmodel_type'] == 'agent_person' ? 'Person' : 'Organization',
                            'name' => strip_mixed_content(ag['title']),
