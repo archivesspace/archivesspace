@@ -24,9 +24,11 @@ Given 'the Extent Type list is long enough that the Type field is a combobox' do
 
   expect(enumeration_named('extent_extent_type')['values'].length).to be >= 50
 
+  # The frontend reloads enumerations on an async backend notification
   page.refresh
-
-  expect(page).to have_css("input#resource_extents__0__extent_type_[role='combobox']")
+  retry_with_reload(attempts: 10, interval: 1) do
+    expect(page).to have_css("input#resource_extents__0__extent_type_[role='combobox']", wait: 3)
+  end
 end
 
 Then 'the new Extent has the {string} Type selected' do |label|
