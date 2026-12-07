@@ -4,6 +4,8 @@ require 'spec_helper'
 require 'rails_helper'
 
 describe 'Subjects', js: true do
+  include EmbeddedSearchHeadingHelpers
+
   before(:all) do
     @repository = create(:repo, repo_code: "subjects_#{Time.now.to_i}")
     @archivist_user = create_user(@repository => ['repository-archivists'])
@@ -110,13 +112,12 @@ describe 'Subjects', js: true do
     expect(element).to have_text subject.title
   end
 
-  it 'provides screen reader context for the linked records heading' do
+  it 'keeps the search results link out of the linked records heading' do
     subject = create(:subject, terms: [build(:term, {term: 'Subject Term', term_type: 'temporal'})])
 
     visit "subjects/#{subject.id}"
 
-    expect(page).to have_css('#linked_records h3', text: 'Linked Records')
-    expect(page).to have_css('#linked_records h3 .sr-only', text: 'related to this subject', visible: :all)
+    expect_embedded_search_heading('linked_records', heading: 'Linked Records')
   end
 
   it 'can reorder the terms and have them maintain order' do

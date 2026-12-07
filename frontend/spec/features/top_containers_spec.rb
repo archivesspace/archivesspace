@@ -2,6 +2,8 @@ require 'spec_helper'
 require 'rails_helper'
 
 describe 'Top Containers and Instances', js: true do
+  include EmbeddedSearchHeadingHelpers
+
   before :all do
     @repo = create :repo, repo_code: "containers_test_#{Time.now.to_i}"
     set_repo @repo
@@ -44,11 +46,10 @@ describe 'Top Containers and Instances', js: true do
     login_admin_and_select_repository(@repo)
   end
 
-  it 'provides screen reader context for the container contents heading' do
+  it 'keeps the search results link out of the container contents heading' do
     visit @container.uri.sub(%r{/repositories/\d+}, '')
 
-    expect(page).to have_css('#container_contents h3', text: 'Linked Records')
-    expect(page).to have_css('#container_contents h3 .sr-only', text: 'related to this top container', visible: :all)
+    expect_embedded_search_heading('container_contents', heading: 'Linked Records')
   end
 
   it 'abides by search and browse column preferences' do

@@ -4,6 +4,8 @@ require 'spec_helper'
 require 'rails_helper'
 
 describe 'Agents', js: true do
+  include EmbeddedSearchHeadingHelpers
+
   before(:all) do
     @admin = BackendClientMethods::ASpaceUser.new('admin', 'admin')
   end
@@ -332,27 +334,16 @@ describe 'Agents', js: true do
         expect(elements[0]).to have_text "External Document Location #{now}"
       end
 
-      it 'provides screen reader context for linked record headings' do
-        agent = create(:agent_person, title: 'Agent for events')
+      it 'keeps search results links out of linked record headings' do
+        agent = create(:agent_person)
 
         visit "agents/agent_person/#{agent.id}"
 
-        expect(page).to have_css('h2 .sr-only', text: 'Agent record:', visible: :all)
-
-        within '#linked_agents' do
-          expect(page).to have_css('h3', text: 'Linked Records')
-          expect(page).to have_css('.sr-only', text: 'related to this agent', visible: :all)
-        end
-
-        within '#linked_via_rights_statements' do
-          expect(page).to have_css('h3', text: 'Linked Records via Rights Statement')
-          expect(page).to have_css('.sr-only', text: 'related to this agent', visible: :all)
-        end
-
-        within '#events' do
-          expect(page).to have_css('h3', text: 'Events')
-          expect(page).to have_css('.sr-only', text: 'related to this agent', visible: :all)
-        end
+        expect_embedded_search_heading('linked_agents', heading: 'Linked Records')
+        expect_embedded_search_heading('linked_via_rights_statements', heading: 'Linked Records via Rights Statement')
+        expect_embedded_search_heading('events', heading: 'Events')
+        expect_embedded_search_heading('linked_assessments_surveyed_by', heading: 'Assessments - Surveyed By')
+        expect_embedded_search_heading('linked_assessments_reviewer', heading: 'Assessments - Reviewer')
       end
 
       it 'can add a date of existence to an Agent' do

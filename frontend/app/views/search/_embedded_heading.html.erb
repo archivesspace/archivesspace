@@ -1,0 +1,12 @@
+<%#
+  Heading bar for an embedded search section.
+
+  Locals: heading_text, section_id, html_search_url
+%>
+<% heading_id = "#{section_id}_heading" %>
+<div class="subrecord-form-heading d-flex align-items-center">
+  <h3 id="<%= heading_id %>" class="subrecord-form-heading-text"><%= heading_text %></h3>
+  <%= link_to t("actions.view_search_results"), html_search_url,
+              :class => "btn btn-sm btn-default ml-auto",
+              :"aria-describedby" => heading_id %>
+</div>

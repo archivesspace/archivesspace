@@ -257,6 +257,13 @@ form .form-group {
       margin: 6px 6px 6px 0;
     }
 
+    > .subrecord-form-heading-text {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+
     .subrecord-form-heading-label {
       &.has-tooltip {
         cursor: pointer;

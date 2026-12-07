@@ -4,6 +4,8 @@ require 'spec_helper'
 require 'rails_helper'
 
 describe 'Classifications', js: true do
+  include EmbeddedSearchHeadingHelpers
+
   before(:all) do
     @repository = create(:repo, repo_code: "classification_test_A_#{Time.now.to_i}", publish: true)
     @agent = create(:agent_person)
@@ -207,11 +209,11 @@ describe 'Classifications', js: true do
     visit "classifications/#{classification.id}"
     wait_for_ajax
     expect(page).to have_text resource.title
-    expect(page).to have_css('#classifications h3 .sr-only', text: 'related to this classification', visible: :all)
+    expect_embedded_search_heading('classifications', heading: 'Linked Records')
     tree_element = find("#classification_term_#{classification_term.id} a.record-title")
     tree_element.click
     expect(page).to have_text accession.title
-    expect(page).to have_css('#classifications h3 .sr-only', text: 'related to this classification term', visible: :all)
+    expect_embedded_search_heading('classifications', heading: 'Linked Records')
   end
 
   context 'index view' do

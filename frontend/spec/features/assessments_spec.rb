@@ -4,6 +4,8 @@ require 'spec_helper'
 require 'rails_helper'
 
 describe 'Assessments', js: true do
+  include EmbeddedSearchHeadingHelpers
+
   before(:all) do
     @repository = create(:repo, repo_code: "assessments_test_A_#{Time.now.to_i}", publish: true)
     @another_repository = create(:repo, repo_code: "assessments_test_B_#{Time.now.to_i}", publish: true)
@@ -329,6 +331,7 @@ describe 'Assessments', js: true do
 
     # Check for linked assessments on the accession page
     visit "accessions/#{accession.id}"
+    expect_embedded_search_heading('linked_assessments', heading: 'Assessments')
     within '#linked_assessments #tabledSearchResults' do
       expect(page).to have_css('tbody tr', count: 1)
       expect(page).to have_css('tbody tr td.assessment_id', text: assessment.id.to_s)
@@ -336,6 +339,7 @@ describe 'Assessments', js: true do
 
     # Check for linked assessments on the archival object page
     visit "/resolve/readonly?uri=#{archival_object.uri}"
+    expect_embedded_search_heading('linked_assessments', heading: 'Assessments')
     within '#linked_assessments #tabledSearchResults' do
       expect(page).to have_css('tbody tr', count: 1)
       expect(page).to have_css('tbody tr td.assessment_id', text: assessment.id.to_s)
@@ -343,6 +347,7 @@ describe 'Assessments', js: true do
 
     # Check for linked assessments on the digital object page
     visit "/resolve/readonly?uri=#{digital_object.uri}"
+    expect_embedded_search_heading('linked_assessments', heading: 'Assessments')
     within '#linked_assessments #tabledSearchResults' do
       expect(page).to have_css('tbody tr', count: 1)
       expect(page).to have_css('tbody tr td.assessment_id', text: assessment.id.to_s)
