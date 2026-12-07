@@ -528,6 +528,7 @@ AppConfig[:record_inheritance_resolves] = [
 # TODO: Clean up configuration options
 
 AppConfig[:pui_search_results_page_size] = 10
+# Number of repositories shown per page on the PUI Repositories page
 AppConfig[:pui_repositories_index_page_size] = 100
 
 # Set this to '/assets/images/custom-logo.svg' and add a custom-logo.svg (adjust the filename accordingly) in directory: plugins/local/public/assets/images to customize the branding logo on the Public UI
