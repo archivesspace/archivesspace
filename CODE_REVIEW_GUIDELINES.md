@@ -1,8 +1,8 @@
 # Code Review Guidelines
 
 Guidance for reviewers of ArchivesSpace pull requests. If you want to tick items
-off, copy the list into your review comment: toggling the checkboxes on this page
-commits a change to this file.
+off, copy the list into your own review comments. Do not make changes directly
+in this file, unless you are proposing updates to the code review process guidelines.
 
 - [ ] Check out the branch and run the code in a running instance of ArchivesSpace, as described in [CONTRIBUTING.md](CONTRIBUTING.md#what-happens-after-you-submit-a-pull-request). Pay particular attention to:
   - changes to the build system
@@ -29,6 +29,7 @@ commits a change to this file.
     - could we reuse existing steps instead of introducing new ones?
       - maybe by refactoring existing steps to be more generic?
     - if not, are the steps we added generic and re-usable enough?
+    - if new steps are added, are they written in user centered language (e.g. `the user clicks on` vs. `I click on`)    
 - [ ] Common pitfalls:
   - proxy URLs
   - mixed content
