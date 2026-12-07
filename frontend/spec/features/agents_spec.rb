@@ -1410,6 +1410,42 @@ describe 'Agents', js: true do
             expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Agent Deleted")
           end
 
+          it 'lists agents linked in another repository in the bulk delete dialog and enables deletion only after checking a confirmation box' do
+            agent = create(:agent_person)
+
+            other_repo = create(:repo, repo_code: "agents_bulk_cross_repo_test_#{Time.now.to_i}")
+            set_repo(other_repo)
+            create(:json_accession, 'linked_agents' => [{
+                                                           'ref' => agent.uri,
+                                                           'role' => 'source'
+                                                         }])
+            set_repo($repo)
+
+            run_index_round
+
+            click_on 'Browse'
+            click_on 'Agents'
+            find('#filter-text').fill_in with: agent.names.first['primary_name']
+            find('button[title="Filter by text"]').click
+
+            find('#tabledSearchResults tbody tr', text: agent.names.first['primary_name'])
+              .find('input[type="checkbox"]').click
+            click_on 'Delete'
+
+            within '#confirmChangesModal' do
+              expect(page).to have_css('.agent-bulk-cross-repo-list li', text: agent.names.first['primary_name'])
+              confirm_button = find('#confirmButton')
+              expect(confirm_button.disabled?).to be true
+
+              check 'Delete the selected agents from all linked repositories'
+              expect(confirm_button.disabled?).to be false
+
+              confirm_button.click
+            end
+
+            expect(page).to have_text 'Agents deleted'
+          end
+
           it "shows no confirmation checkbox and still blocks deletion for a user who lacks the 'delete agent record linked elsewhere' permission" do
             repository = create(:repo, repo_code: "agents_cross_repo_manager_test_#{Time.now.to_i}")
             manager_user = create_user(repository => ['repository-managers'])

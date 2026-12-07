@@ -228,7 +228,7 @@ module ApplicationHelper
   end
 
 
-  def button_delete_multiple_action(target_action)
+  def button_delete_multiple_action(target_action, opts = {})
     button_delete_action(url_for(:controller => :batch_delete, :action => target_action), {
       :class => "btn btn-sm btn-danger multiselect-enabled",
       :"data-multiselect" => "#tabledSearchResults",
@@ -236,7 +236,7 @@ module ApplicationHelper
       :"data-message" => I18n.t("actions.delete_multiple_confirm_message"),
       :"data-confirm-btn-label" => "#{I18n.t("actions.delete_multiple")}",
       :disabled => "disabled"
-    })
+    }.merge(opts))
   end
 
   def button_edit_multiple_action(target_controller, target_action = :batch, opts = {} )

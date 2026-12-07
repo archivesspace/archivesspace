@@ -143,6 +143,9 @@ uk:
       відв'яже його від записів у всіх репозиторіях.</p>
     delete_agent_cross_repo_confirm_checkbox_label: Видалити цього агента з
       усіх пов'язаних репозиторіїв
+    delete_agents_cross_repo_confirm_message_html: "<strong>Наступні агенти пов'язані із записами принаймні в одному іншому репозиторії.</strong> Видалення відв'яже їх від записів у всіх репозиторіях."
+    delete_agents_cross_repo_confirm_checkbox_label: "Видалити вибраних агентів з усіх пов'язаних репозиторіїв"
+    delete_agents_cross_repo_check_failed_message_html: "<strong>Не вдалося перевірити, чи пов'язані вибрані агенти із записами в інших репозиторіях.</strong> Видалення агента, пов'язаного з іншим репозиторієм, відв'яже його від записів у всіх репозиторіях."
     delete_multiple: Видалити записи
     delete_multiple_confirm_title: Видалити записи?
     delete_multiple_confirm_message: <p>Зверніть увагу, що <strong>цю дію не 
