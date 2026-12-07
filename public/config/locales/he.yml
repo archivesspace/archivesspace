@@ -19,10 +19,8 @@ he:
     login_please: אנא היכנס
     login: היכנס
     logout: התנתק
-    username_placeholder: שם משתמש
-    password_placeholder: סִיסמָה
-    username_aria_label: שם משתמש
-    password_aria_label: סיסמת משתמש
+    username_label: שם משתמש
+    password_label: סִיסמָה
     required: דָרוּשׁ
     pui_permission_denied: "למשתמש `%{username}` אין הרשאה לצפות בממשק הציבורי."
     login_failed: "ההתחברות נכשלה. אנא בדוק את שם המשתמש והסיסמה שלך."

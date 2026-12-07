@@ -1187,15 +1187,13 @@ it:
     login_expired_link: Per favore <a href ='%{link}'>accedi di nuovo</a>.
     login_fail: Tentativo di accesso non riuscito
     login_success: Accesso effettuato con successo. Reindirizzamento in corso...
-    username_placeholder: Nome utente
-    password_placeholder: Password
+    username_label: Nome utente
+    password_label: Password
     confirm_password: Conferma password
-    username_aria_label: Nome utente
-    password_aria_label: Password utente
     lost_password: Ha dimenticato la password?
     reset_password: Reimposta password
     recover_password: Recupera password
-    email_placeholder: Indirizzo e-mail
+    email_label: Indirizzo e-mail
     reset_form_instructions: Inserisci l'indirizzo email associato al tuo 
       account utente. Se esiste già un account con quell'indirizzo email, 
       riceverai un link per reimpostare la password.

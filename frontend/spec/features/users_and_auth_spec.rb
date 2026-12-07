@@ -8,12 +8,50 @@ describe 'Users and Authentication', js: true do
     clear_cookies
   end
 
-  it 'provides persistent labels for login fields' do
-    visit '/'
+  shared_examples 'labeling form fields visibly' do |path, form_selector, fields|
+    subject(:form) { find(form_selector) }
 
-    within 'form.login' do
-      expect(page).to have_css('label[for="user_username"]', text: 'User Name')
-      expect(page).to have_css('label[for="user_password"]', text: 'User Password')
+    before(:each) do
+      visit path
+    end
+
+    it 'shows a visible label for each field, with no placeholders or aria-labels' do
+      aggregate_failures do
+        fields.each do |field|
+          expect(form).to have_css("label[for=\"#{field[:id]}\"]", exact_text: field[:label])
+          expect(form).to have_field(field[:label], id: field[:id], type: field[:type])
+          expect(form).to have_css("##{field[:id]}[autocomplete=\"#{field[:autocomplete]}\"]")
+        end
+
+        expect(form).not_to have_css('input[aria-label]')
+        expect(form).not_to have_css('input[placeholder]')
+      end
+    end
+  end
+
+  context 'on the login page' do
+    it_behaves_like 'labeling form fields visibly', '/', 'form.login', [
+      { label: 'Username', id: 'user_username', type: 'text', autocomplete: 'username' },
+      { label: 'Password', id: 'user_password', type: 'password', autocomplete: 'current-password' }
+    ]
+  end
+
+  context 'on the password reset page' do
+    context 'when signed out' do
+      it_behaves_like 'labeling form fields visibly', '/users/edit_password', '#login-form-wrapper form', [
+        { label: 'Email Address', id: 'user_email', type: 'text', autocomplete: 'email' }
+      ]
+    end
+
+    context 'when signed in' do
+      before(:each) do
+        login_admin
+      end
+
+      it_behaves_like 'labeling form fields visibly', '/users/edit_password', '#login-form-wrapper form', [
+        { label: 'Password', id: 'user_password', type: 'password', autocomplete: 'new-password' },
+        { label: 'Confirm Password', id: 'user_confirm_password', type: 'password', autocomplete: 'new-password' }
+      ]
     end
   end
 
