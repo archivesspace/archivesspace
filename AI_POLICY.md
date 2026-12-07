@@ -2,7 +2,7 @@
 
 # **Purpose and scope**
 
-This AI Contribution Policy serves to augment our existing guidelines ([Code of Conduct.md](CODE_OF_CONDUCT.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [Contributor License Agreements](contribution_files/), and Code Review Guidelines). It does not supersede our current practices; rather, it provides specific guardrails for the use of Large Language Models (LLMs) and generative AI tools in the development process.
+This AI Contribution Policy serves to augment our existing guidelines ([Code of Conduct.md](CODE_OF_CONDUCT.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [Contributor License Agreements](contribution_files/), and [Code Review Guidelines](CODE_REVIEW_GUIDELINES.md)). It does not supersede our current practices; rather, it provides specific guardrails for the use of Large Language Models (LLMs) and generative AI tools in the development process.
 
 This is an evolving policy and may be updated as technologies and practices mature.
 

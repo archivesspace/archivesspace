@@ -12,7 +12,7 @@ in this file, unless you are proposing updates to the code review process guidel
 - [ ] Does documentation need to be updated, if so what?
   - Add the "user documentation needed" tag on the Jira ticket if User Manual changes are needed.
   - Add the "metadata documentation needed" tag on the Jira ticket if Metadata Documentation changes are needed.
-  - If tech docs updates are needed the PR creator should also create a corresponding PR on tech-docs
+  - If tech docs updates are needed, the PR creator should also create a corresponding PR on tech-docs.
 - [ ] Code style:
   - descriptive and compact naming of methods, classes, files, etc.
   - level of abstraction of the implementation
@@ -29,13 +29,12 @@ in this file, unless you are proposing updates to the code review process guidel
     - could we reuse existing steps instead of introducing new ones?
       - maybe by refactoring existing steps to be more generic?
     - if not, are the steps we added generic and re-usable enough?
-    - if new steps are added, are they written in user centered language (e.g. `the user clicks on` vs. `I click on`)    
+    - if new steps are added, are they written in user centered language (e.g. `the user clicks on` vs. `I click on`)
 - [ ] Common pitfalls:
   - proxy URLs
   - mixed content
   - changes to the AppConfig
   - changes to the backend API
-  - db migrations
   - changes in the build release-notes process
   - differences in prod / dev environment
     - asset pipeline
