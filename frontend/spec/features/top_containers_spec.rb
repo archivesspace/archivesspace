@@ -2,6 +2,8 @@ require 'spec_helper'
 require 'rails_helper'
 
 describe 'Top Containers and Instances', js: true do
+  include EmbeddedSearchHeadingHelpers
+
   before :all do
     @repo = create :repo, repo_code: "containers_test_#{Time.now.to_i}"
     set_repo @repo
@@ -42,6 +44,12 @@ describe 'Top Containers and Instances', js: true do
 
   before :each do
     login_admin_and_select_repository(@repo)
+  end
+
+  it 'keeps the search results link out of the container contents heading' do
+    visit @container.uri.sub(%r{/repositories/\d+}, '')
+
+    expect_embedded_search_heading('container_contents', heading: 'Linked Records')
   end
 
   it 'abides by search and browse column preferences' do

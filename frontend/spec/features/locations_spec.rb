@@ -4,6 +4,8 @@ require 'spec_helper'
 require 'rails_helper'
 
 describe 'Locations', js: true do
+  include EmbeddedSearchHeadingHelpers
+
   before(:all) do
     now = Time.now.to_i
     @repository = create(:repo, repo_code: "locations_test_#{now}")
@@ -226,6 +228,7 @@ describe 'Locations', js: true do
 
     element = find('h2')
     expect(element.text).to eq "Location Building #{now}, 1, 1 [Label 1 #{now}: Indicator 1 #{now}] Location"
+    expect_embedded_search_heading('location_containers', heading: 'Linked Records')
   end
 
   it 'allows creation of a location with plus one stickies' do

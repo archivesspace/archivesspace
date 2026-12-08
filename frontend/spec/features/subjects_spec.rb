@@ -4,6 +4,8 @@ require 'spec_helper'
 require 'rails_helper'
 
 describe 'Subjects', js: true do
+  include EmbeddedSearchHeadingHelpers
+
   before(:all) do
     @repository = create(:repo, repo_code: "subjects_#{Time.now.to_i}")
     @archivist_user = create_user(@repository => ['repository-archivists'])
@@ -108,6 +110,14 @@ describe 'Subjects', js: true do
 
     element = all('#tabledSearchResults tbody tr').first
     expect(element).to have_text subject.title
+  end
+
+  it 'keeps the search results link out of the linked records heading' do
+    subject = create(:subject, terms: [build(:term, {term: 'Subject Term', term_type: 'temporal'})])
+
+    visit "subjects/#{subject.id}"
+
+    expect_embedded_search_heading('linked_records', heading: 'Linked Records')
   end
 
   it 'can reorder the terms and have them maintain order' do

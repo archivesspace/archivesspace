@@ -5,6 +5,8 @@ require 'rails_helper'
 require 'csv'
 
 describe 'Resources', js: true do
+  include EmbeddedSearchHeadingHelpers
+
   before(:all) do
     @repository = create(:repo, repo_code: "resources_test_#{Time.now.to_i}")
     set_repo @repository
@@ -614,6 +616,16 @@ describe 'Resources', js: true do
     within '#form_messages' do
       expect(page).to have_selector('.alert.alert-danger.with-hide-alert', visible: true, text: 'Title - Property is required but was missing')
     end
+  end
+
+  it 'keeps search results links out of the related accessions and assessments headings' do
+    accession = create(:accession)
+    resource = create(:resource, related_accessions: [{ 'ref' => accession.uri }])
+
+    visit "resources/#{resource.id}"
+
+    expect_embedded_search_heading('resource_related_accessions_', heading: 'Related Accessions')
+    expect_embedded_search_heading('linked_assessments', heading: 'Assessments')
   end
 
   it 'keeps a linked accession token when a save fails validation' do

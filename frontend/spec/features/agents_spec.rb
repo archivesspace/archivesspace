@@ -4,6 +4,8 @@ require 'spec_helper'
 require 'rails_helper'
 
 describe 'Agents', js: true do
+  include EmbeddedSearchHeadingHelpers
+
   before(:all) do
     @admin = BackendClientMethods::ASpaceUser.new('admin', 'admin')
   end
@@ -330,6 +332,18 @@ describe 'Agents', js: true do
         expect(elements.length).to eq 1
         expect(elements[0]).to have_text "External Document Title #{now}"
         expect(elements[0]).to have_text "External Document Location #{now}"
+      end
+
+      it 'keeps search results links out of linked record headings' do
+        agent = create(:agent_person)
+
+        visit "agents/agent_person/#{agent.id}"
+
+        expect_embedded_search_heading('linked_agents', heading: 'Linked Records')
+        expect_embedded_search_heading('linked_via_rights_statements', heading: 'Linked Records via Rights Statement')
+        expect_embedded_search_heading('events', heading: 'Events')
+        expect_embedded_search_heading('linked_assessments_surveyed_by', heading: 'Assessments - Surveyed By')
+        expect_embedded_search_heading('linked_assessments_reviewer', heading: 'Assessments - Reviewer')
       end
 
       it 'can add a date of existence to an Agent' do
