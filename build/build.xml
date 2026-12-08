@@ -530,6 +530,8 @@
       <zipfileset dir="../launcher/plugin_gems" includes="initialize-plugin.bat" prefix="archivesspace/scripts" filemode="644" />
       <zipfileset dir="../launcher/password_reset" includes="password-reset.sh" prefix="archivesspace/scripts" filemode="755" />
       <zipfileset dir="../launcher/password_reset" includes="password-reset.bat" prefix="archivesspace/scripts" filemode="644" />
+      <zipfileset dir="../launcher/restore_agent_dates" includes="restore-agent-dates.sh" prefix="archivesspace/scripts" filemode="755" />
+      <zipfileset dir="../launcher/restore_agent_dates" includes="restore-agent-dates.bat" prefix="archivesspace/scripts" filemode="644" />
       <zipfileset dir="../launcher/backup" includes="backup.sh" prefix="archivesspace/scripts" filemode="755" />
       <zipfileset dir="../launcher/backup" includes="backup.bat" prefix="archivesspace/scripts" filemode="644" />
       <zipfileset dir="../launcher/ead_export" includes="ead_export.sh" prefix="archivesspace/scripts" filemode="755" />
@@ -718,6 +720,22 @@
       <env key="BUNDLE_PATH" value="${gem_home}" />
       <env key="APPCONFIG_DB_URL" value="${env.APPCONFIG_DB_URL}" />
       <arg line="-Iapp/lib ../launcher/password_reset/lib/password-reset.rb ${username} ${password}" />
+    </java>
+  </target>
+
+  <target name="db:restore_agent_dates" depends="set-classpath" description="Restore agent dates migration 143 skipped, from a restored pre-upgrade database, e.g. ./build/run db:restore_agent_dates -Ddump_db_url='jdbc:mysql://...' -Ddry_run=true">
+    <condition property="restore_agent_dates_dry_run" value="--dry-run" else="">
+      <istrue value="${dry_run}" />
+    </condition>
+    <java classpath="${jruby_classpath}" classname="org.jruby.Main" fork="true" failonerror="true">
+      <jvmarg line="${default_java_options} ${env.JAVA_OPTS}"/>
+      <env key="GEM_HOME" value="${gem_home}" />
+      <env key="GEM_PATH" value="" />
+      <env key="BUNDLE_PATH" value="${gem_home}" />
+      <env key="APPCONFIG_DB_URL" value="${env.APPCONFIG_DB_URL}" />
+      <arg line="-Iapp/lib ../launcher/restore_agent_dates/lib/restore_agent_dates.rb" />
+      <arg value="--dump-db-url=${dump_db_url}" />
+      <arg line="${restore_agent_dates_dry_run}" />
     </java>
   </target>
 
