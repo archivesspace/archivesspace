@@ -1893,6 +1893,8 @@ describe 'Resources', js: true do
         fill_in 'top_container[indicator]', with: new_indicator
         find("button[type='submit']").click
       end
+      expect(page).not_to have_css('#accessTopContainerSubModal')
+      run_index_round
 
       within '#accessTopContainersModal' do
         wait_for_ajax
