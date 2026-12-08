@@ -49,12 +49,34 @@ $(document).on('click', '.access-top-containers-btn', function () {
   loadAccessTopContainersModal($modal, recordUri, recordType, recordTitle);
 });
 
+// After an inline save the search index lags behind; refetch until the saved row catches up.
+const ACCESS_TC_INDEX_WAIT_ATTEMPTS = 20;
+const ACCESS_TC_INDEX_WAIT_MS = 1000;
+
+function savedTopContainerRowIsStale(html, savedRecord) {
+  if (!savedRecord) {
+    return false;
+  }
+  const $editBtn = $('<div>')
+    .append($.parseHTML(html))
+    .find('.inline-tc-edit-btn')
+    .filter(function () {
+      return $(this).data('tc-uri') === savedRecord.uri;
+    });
+  return (
+    $editBtn.length > 0 &&
+    Number($editBtn.data('tc-lock-version')) < savedRecord.lock_version
+  );
+}
+
 function loadAccessTopContainersModal(
   $modal,
   recordUri,
   recordType,
   recordTitle,
-  saved = false
+  saved = false,
+  savedRecord = null,
+  attempt = 1
 ) {
   if (saved) {
     accessTopContainersChangesMade = true;
@@ -69,6 +91,25 @@ function loadAccessTopContainersModal(
     },
     type: 'GET',
     success: function (html) {
+      if (
+        attempt < ACCESS_TC_INDEX_WAIT_ATTEMPTS &&
+        savedTopContainerRowIsStale(html, savedRecord)
+      ) {
+        setTimeout(function () {
+          if ($modal.hasClass('show')) {
+            loadAccessTopContainersModal(
+              $modal,
+              recordUri,
+              recordType,
+              recordTitle,
+              saved,
+              savedRecord,
+              attempt + 1
+            );
+          }
+        }, ACCESS_TC_INDEX_WAIT_MS);
+        return;
+      }
       $modal.find('.modal-body').html(html);
       $('.linker:not(.initialised)', $modal).linker();
       AS.initBulkContainerOperations(
@@ -186,7 +227,8 @@ $(document).on(
             recordUri,
             recordType,
             recordTitle,
-            true
+            true,
+            response
           );
         } else {
           $subModal.find('.modal-body').html(response);

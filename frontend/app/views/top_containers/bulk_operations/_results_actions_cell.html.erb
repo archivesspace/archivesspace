@@ -8,7 +8,8 @@
       <%= link_to I18n.t("actions.edit"),
           {:controller => :resolver, :action => :resolve_edit, :uri => container_json["uri"]},
           :class => "btn btn-sm btn-primary #{'inline-tc-edit-btn' if inline_actions}",
-          :"data-tc-uri" => (inline_actions ? container_json["uri"] : nil) %>
+          :"data-tc-uri" => (inline_actions ? container_json["uri"] : nil),
+          :"data-tc-lock-version" => (inline_actions ? container_json["lock_version"] : nil) %>
     <% end %>
   </div>
 </td>
