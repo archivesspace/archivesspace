@@ -115,8 +115,8 @@
   </target>
 
   <target name="backend:devserver" depends="set-classpath, backend:copy:templates" description="Start an instance of the ArchivesSpace backend development server">
-    <delete dir="${java.io.tmpdir}/jettyrunner.${user.name}" />
-    <mkdir dir="${java.io.tmpdir}/jettyrunner.${user.name}" />
+    <delete dir="${java.io.tmpdir}/archivesspace-devserver.${user.name}" />
+    <mkdir dir="${java.io.tmpdir}/archivesspace-devserver.${user.name}" />
     <parallel>
       <java classpath="${jruby_classpath}" classname="org.jruby.Main" fork="true" failonerror="true" dir="../backend">
         <jvmarg line="-Daspace.service=backend -Daspace.config.backend_url=http://localhost:${aspace.backend.port} -Daspace.config.ignore_schema_info_check=true ${default_java_options} ${env.JAVA_OPTS} -Djruby.debug.fullTrace=true"/>
@@ -136,8 +136,8 @@
   </target>
 
   <target name="oai:devserver" depends="set-classpath" description="Start an instance of the OAI development server">
-    <delete dir="${java.io.tmpdir}/jettyrunner.${user.name}" />
-    <mkdir dir="${java.io.tmpdir}/jettyrunner.${user.name}" />
+    <delete dir="${java.io.tmpdir}/archivesspace-devserver.${user.name}" />
+    <mkdir dir="${java.io.tmpdir}/archivesspace-devserver.${user.name}" />
     <java classpath="${jruby_classpath}" classname="org.jruby.Main" fork="true" failonerror="true" dir="../oai">
       <jvmarg line="-Daspace.service=oai -Daspace.config.backend_url=http://localhost:${aspace.backend.port} -Daspace.config.oai_url=http://localhost:${aspace.oai.port} ${default_java_options} ${env.JAVA_OPTS} -Djruby.debug.fullTrace=true"/>
       <env key="GEM_HOME" value="${gem_home}" />
