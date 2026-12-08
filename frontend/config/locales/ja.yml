@@ -2211,12 +2211,16 @@ ja:
     _frontend:
       action:
         add: 範囲の日付を追加
-  structured_date_label_common_fields:
+  structured_date_label_common_fields: &structured_date_label_attributes
     date_label: ラベル
     date_type_structured: 日付の種類
     date_certainty: 確実性
     date_era: 年代区分
     date_calendar: カレンダー
+  structured_date_label_existence:
+    <<: *structured_date_label_attributes
+  structured_date_label_usage:
+    <<: *structured_date_label_attributes
   structured_date_single_fields:
     date_role: 日付の役割
     date_expression: 日付表現
@@ -2234,7 +2238,7 @@ ja:
     single: 単一
     range: 範囲
 
-  agent_record_control:
+  agent_record_control: &agent_record_control_attributes
     _plural: 記録情報
     _singular: 記録情報
     _frontend:
@@ -2256,14 +2260,14 @@ ja:
     script: 文字体系
     language_note: 言語注記
   agent_record_controls:
-    _frontend: {}
+    <<: *agent_record_control_attributes
   agent_record_control_required:
-    _frontend: {}
+    <<: *agent_record_control_attributes
   agent_record_control_merge_destination:
-    _frontend: {}
+    <<: *agent_record_control_attributes
   agent_record_control_merge_candidate:
-    _frontend: {}
-  agent_gender:
+    <<: *agent_record_control_attributes
+  agent_gender: &agent_gender_attributes
     _plural: 性別
     _singular: 性別
     _frontend:
@@ -2273,14 +2277,14 @@ ja:
     note: 注記
     dates: 日付
   agent_genders:
-    _frontend: {}
+    <<: *agent_gender_attributes
   agent_gender_required:
-    _frontend: {}
+    <<: *agent_gender_attributes
   agent_gender_merge_destination:
-    _frontend: {}
+    <<: *agent_gender_attributes
   agent_gender_merge_candidate:
-    _frontend: {}
-  used_language:
+    <<: *agent_gender_attributes
+  used_language: &used_language_attributes
     _plural: 使用される言語
     _singular: 使用言語
     _frontend:
@@ -2289,14 +2293,14 @@ ja:
     language: 言語
     script: 文字体系
   used_language_required:
-    _frontend: {}
+    <<: *used_language_attributes
   used_languages:
-    _frontend: {}
+    <<: *used_language_attributes
   used_language_merge_candidate:
-    _frontend: {}
+    <<: *used_language_attributes
   used_language_merge_destination:
-    _frontend: {}
-  agent_identifier:
+    <<: *used_language_attributes
+  agent_identifier: &agent_identifier_attributes
     _plural: エンティティID
     _singular: 識別子
     _frontend:
@@ -2305,14 +2309,14 @@ ja:
     identifier_type: 識別子の種類
     entity_identifier: エンティティID
   agent_identifiers:
-    _frontend: {}
+    <<: *agent_identifier_attributes
   agent_identifier_required:
-    _frontend: {}
+    <<: *agent_identifier_attributes
   agent_identifier_merge_destination:
-    _frontend: {}
+    <<: *agent_identifier_attributes
   agent_identifier_merge_candidate:
-    _frontend: {}
-  agent_place:
+    <<: *agent_identifier_attributes
+  agent_place: &agent_place_attributes
     _frontend:
       action:
         add: 場所を追加
@@ -2326,14 +2330,14 @@ ja:
     subjects: 場所
     publish: 公開済み
   agent_place_required:
-    _frontend: {}
+    <<: *agent_place_attributes
   agent_places:
-    _frontend: {}
+    <<: *agent_place_attributes
   agent_place_merge_destination:
-    _frontend: {}
+    <<: *agent_place_attributes
   agent_place_merge_candidate:
-    _frontend: {}
-  agent_occupation:
+    <<: *agent_place_attributes
+  agent_occupation: &agent_occupation_attributes
     _frontend:
       action:
         add: 職業を追加する
@@ -2347,14 +2351,14 @@ ja:
     places: 場所
     publish: 公開済み
   agent_occupation_required:
-    _frontend: {}
+    <<: *agent_occupation_attributes
   agent_occupations:
-    _frontend: {}
+    <<: *agent_occupation_attributes
   agent_occupation_merge_destination:
-    _frontend: {}
+    <<: *agent_occupation_attributes
   agent_occupation_merge_candidate:
-    _frontend: {}
-  agent_function:
+    <<: *agent_occupation_attributes
+  agent_function: &agent_function_attributes
     _frontend:
       action:
         add: 機能を追加
@@ -2368,14 +2372,14 @@ ja:
     places: 場所
     publish: 公開済み
   agent_function_required:
-    _frontend: {}
+    <<: *agent_function_attributes
   agent_functions:
-    _frontend: {}
+    <<: *agent_function_attributes
   agent_function_merge_destination:
-    _frontend: {}
+    <<: *agent_function_attributes
   agent_function_merge_candidate:
-    _frontend: {}
-  agent_topic:
+    <<: *agent_function_attributes
+  agent_topic: &agent_topic_attributes
     _frontend:
       action:
         add: トピックを追加
@@ -2389,19 +2393,19 @@ ja:
     places: 場所
     publish: 公開済み
   agent_topic_required:
-    _frontend: {}
+    <<: *agent_topic_attributes
   agent_topics:
-    _frontend: {}
+    <<: *agent_topic_attributes
   agent_topic_merge_destination:
-    _frontend: {}
+    <<: *agent_topic_attributes
   agent_topic_merge_candidate:
-    _frontend: {}
+    <<: *agent_topic_attributes
   place:
     _plural: 場所
     _frontend:
       action:
         add: 場所を追加
-  agent_alternate_set:
+  agent_alternate_set: &agent_alternate_set_attributes
     _plural: 代替セット
     _singular: 代替セット
     _frontend:
@@ -2417,14 +2421,14 @@ ja:
     file_version_xlink_show_attribute: Xlink Show 属性
     last_verified_date: 最終確認日
   agent_alternate_sets:
-    _frontend: {}
+    <<: *agent_alternate_set_attributes
   agent_alternate_set_required:
-    _frontend: {}
+    <<: *agent_alternate_set_attributes
   agent_alternate_set_merge_destination:
-    _frontend: {}
+    <<: *agent_alternate_set_attributes
   agent_alternate_set_merge_candidate:
-    _frontend: {}
-  agent_conventions_declaration:
+    <<: *agent_alternate_set_attributes
+  agent_conventions_declaration: &agent_conventions_declaration_attributes
     _plural: 準拠規則の宣言
     _singular: 準拠規則の宣言
     _frontend:
@@ -2441,14 +2445,14 @@ ja:
     file_version_xlink_show_attribute: Xlink Show 属性
     last_verified_date: 最終確認日
   agent_conventions_declarations:
-    _frontend: {}
+    <<: *agent_conventions_declaration_attributes
   agent_conventions_declaration_required:
-    _frontend: {}
+    <<: *agent_conventions_declaration_attributes
   agent_conventions_declaration_merge_destination:
-    _frontend: {}
+    <<: *agent_conventions_declaration_attributes
   agent_conventions_declaration_merge_candidate:
-    _frontend: {}
-  agent_other_agency_code:
+    <<: *agent_conventions_declaration_attributes
+  agent_other_agency_code: &agent_other_agency_code_attributes
     _plural: その他の機関コード
     _singular: その他の機関コード
     _frontend:
@@ -2457,14 +2461,14 @@ ja:
     agency_code_type: レコード管理機関のコードの種類
     maintenance_agency: 維持管理機関
   agent_other_agency_codes:
-    _frontend: {}
+    <<: *agent_other_agency_code_attributes
   agent_other_agency_code_required:
-    _frontend: {}
+    <<: *agent_other_agency_code_attributes
   agent_other_agency_code_merge_destination:
-    _frontend: {}
+    <<: *agent_other_agency_code_attributes
   agent_other_agency_code_merge_candidate:
-    _frontend: {}
-  agent_maintenance_history:
+    <<: *agent_other_agency_code_attributes
+  agent_maintenance_history: &agent_maintenance_history_attributes
     _plural: メンテナンス履歴
     _singular: エージェントのメンテナンス履歴
     _frontend:
@@ -2476,14 +2480,14 @@ ja:
     descriptive_note: 注記
     event_date: イベントの日付
   agent_maintenance_histories:
-    _frontend: {}
+    <<: *agent_maintenance_history_attributes
   agent_maintenance_history_required:
-    _frontend: {}
+    <<: *agent_maintenance_history_attributes
   agent_maintenance_history_merge_destination:
-    _frontend: {}
+    <<: *agent_maintenance_history_attributes
   agent_maintenance_history_merge_candidate:
-    _frontend: {}
-  agent_record_identifier:
+    <<: *agent_maintenance_history_attributes
+  agent_record_identifier: &agent_record_identifier_attributes
     _plural: レコードID
     _singular: レコードID
     _frontend:
@@ -2495,14 +2499,14 @@ ja:
     primary: 主
     record_identifier: レコード識別子
   agent_record_identifiers:
-    _frontend: {}
+    <<: *agent_record_identifier_attributes
   agent_record_identifier_required:
-    _frontend: {}
+    <<: *agent_record_identifier_attributes
   agent_record_identifier_merge_destination:
-    _frontend: {}
+    <<: *agent_record_identifier_attributes
   agent_record_identifier_merge_candidate:
-    _frontend: {}
-  agent_source:
+    <<: *agent_record_identifier_attributes
+  agent_source: &agent_source_attributes
     _plural: ソース
     _singular: エージェントソース
     _frontend:
@@ -2518,19 +2522,19 @@ ja:
     file_version_xlink_show_attribute: Xlink Show 属性
     last_verified_date: 最終確認日
   agent_sources:
-    _frontend: {}
+    <<: *agent_source_attributes
   agent_source_required:
-    _frontend: {}
+    <<: *agent_source_attributes
   agent_source_merge_destination:
-    _frontend: {}
+    <<: *agent_source_attributes
   agent_source_merge_candidate:
-    _frontend: {}
+    <<: *agent_source_attributes
   agent_parallel_name:
     _plural: 並列名
     use_dates: 使用日
   agent_name:
     use_dates: 使用日
-  agent_resource:
+  agent_resource: &agent_resource_attributes
     _frontend:
       action:
         add: 関連する外部リソースを追加する
@@ -2553,13 +2557,13 @@ ja:
     file_version_xlink_show_attribute: Xlink Show 属性
     last_verified_date: 最終確認日
   agent_resources:
-    _frontend: {}
+    <<: *agent_resource_attributes
   agent_resource_required:
-    _frontend: {}
+    <<: *agent_resource_attributes
   agent_resource_merge_candidate:
-    _frontend: {}
+    <<: *agent_resource_attributes
   agent_resource_merge_destination:
-    _frontend: {}
+    <<: *agent_resource_attributes
   subsections:
     notes: 注記
     dates: 日付
