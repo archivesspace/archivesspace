@@ -207,17 +207,31 @@ class RestoreAgentDates
   end
 
 
+  def self.write_report(io, results)
+    io.puts 'date_id,status,reason'
+    results.sort_by(&:date_id).each { |r| io.puts [r.date_id, r.status, r.reason].map { |v| %("#{v.to_s.gsub('"', '""')}") }.join(',') }
+  end
+
   def self.main(argv)
     options = {:dry_run => false}
     parser = OptionParser.new do |opts|
-      opts.banner = "Usage: restore-agent-dates --dump-db-url JDBC_URL [--dry-run]\n\n" \
+      opts.banner = "Usage: restore-agent-dates --dump-db-url JDBC_URL [--dry-run] [--report FILE]\n\n" \
                     "Restores agent dates that migration 143 left unlinked in the date table, using a restored\n" \
                     "copy of the database taken before the upgrade. Writes to the database in config.rb."
       opts.on('--dump-db-url URL', 'JDBC URL of the restored pre-upgrade database') { |url| options[:dump_db_url] = url }
       opts.on('--dry-run', 'Report what would be restored, write nothing') { options[:dry_run] = true }
+      opts.on('--report FILE', 'Write the CSV report to FILE instead of standard output') { |file| options[:report] = file }
     end
     parser.parse!(argv.reject(&:empty?))
     abort(parser.help) if options[:dump_db_url].to_s.empty? || options[:dump_db_url].start_with?('${')
+
+    # Opened first, so a bad path stops the run before any change; relative to the caller, the wrappers cd
+    report_path = options[:report] && File.expand_path(options[:report], ENV['RESTORE_AGENT_DATES_CWD'] || Dir.pwd)
+    begin
+      report = report_path ? File.open(report_path, 'w') : $stdout
+    rescue SystemCallError => e
+      abort("Cannot write the report: #{e.message}")
+    end
 
     if AppConfig[:db_url] =~ /jdbc:mysql/
       # Keeps its connector message out of the CSV report on stdout
@@ -239,9 +253,11 @@ class RestoreAgentDates
       error = e
     end
 
-    results = restorer ? restorer.results.sort_by(&:date_id) : []
-    puts 'date_id,status,reason'
-    results.each { |r| puts [r.date_id, r.status, r.reason].map { |v| %("#{v.to_s.gsub('"', '""')}") }.join(',') }
+    write_report(report, restorer ? restorer.results : [])
+    if report_path
+      report.close
+      $stderr.puts("Report: #{report_path}")
+    end
     $stderr.puts("#{options[:dry_run] ? 'Dry run, nothing written. ' : ''}#{restorer&.summary&.map { |s, n| "#{s}: #{n}" }&.join(', ')}")
     abort("Stopped early, the dates above were processed: #{error.class}: #{error.message.lines.first&.strip}") if error
     exit(restorer.summary['failed'] ? 1 : 0)
@@ -249,6 +265,9 @@ class RestoreAgentDates
 end
 
 if File.expand_path($PROGRAM_NAME) == File.expand_path(__FILE__)
-  require 'config/config-distribution'
+  # Config loading prints to stdout, which carries the CSV report
+  stdout, $stdout = $stdout, $stderr
+  ENV['ASPACE_LAUNCHER_BASE'] ? require_relative('../../launcher_init') : require('config/config-distribution')
+  $stdout = stdout
   RestoreAgentDates.main(ARGV)
 end

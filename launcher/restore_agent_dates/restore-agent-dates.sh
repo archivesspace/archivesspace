@@ -1,5 +1,6 @@
 #!/bin/bash
 
+export RESTORE_AGENT_DATES_CWD="$PWD"
 export ASPACE_LAUNCHER_BASE="$("`dirname $0`"/find-base.sh)"
 
 cd "$ASPACE_LAUNCHER_BASE/scripts"
@@ -13,4 +14,4 @@ for dir in ../gems/gems/jruby-*; do
 done
 
 
-java $JAVA_OPTS -cp "../lib/*$JRUBY" org.jruby.Main -r../launcher/launcher_init ../launcher/restore_agent_dates/lib/restore_agent_dates.rb ${1+"$@"}
+java $JAVA_OPTS -cp "../lib/*$JRUBY" org.jruby.Main ../launcher/restore_agent_dates/lib/restore_agent_dates.rb ${1+"$@"}

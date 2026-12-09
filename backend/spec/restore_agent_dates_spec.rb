@@ -214,4 +214,16 @@ describe 'Restoring agent dates skipped by migration 143', :disable_database_tra
       expect { RestoreAgentDates.new(db, db[:date]).run }.to raise_error(ArgumentError, /agent_person_id/)
     end
   end
+
+  it 'writes the report as CSV sorted by date id' do
+    report = StringIO.new
+    RestoreAgentDates.write_report(report, [RestoreAgentDates::Result.new(12, 'skipped', 'expression "x" differs'),
+                                            RestoreAgentDates::Result.new(3, 'restored', 'agent_person_id 1')])
+
+    expect(report.string).to eq(<<~CSV)
+      date_id,status,reason
+      "3","restored","agent_person_id 1"
+      "12","skipped","expression ""x"" differs"
+    CSV
+  end
 end
