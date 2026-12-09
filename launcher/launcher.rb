@@ -61,7 +61,9 @@ def start_server(port, *webapps)
       # EE8 contexts are nested-API handlers; the server tree takes their core handler.
       context.get
     elsif webapp[:static_dirs]
-      handlers = Array(webapp[:static_dirs]).map do |static_dir|
+      # Every enabled plugin is listed, with or without an assets directory; skip the
+      # missing ones so Jetty doesn't warn about each one and check it on every request.
+      handlers = Array(webapp[:static_dirs]).select { |dir| File.directory?(dir) }.map do |static_dir|
         handler = org.eclipse.jetty.server.handler.ResourceHandler.new
         handler.base_resource_as_string = static_dir
         handler.dir_allowed = false
