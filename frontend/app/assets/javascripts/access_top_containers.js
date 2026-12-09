@@ -49,7 +49,7 @@ $(document).on('click', '.access-top-containers-btn', function () {
   loadAccessTopContainersModal($modal, recordUri, recordType, recordTitle);
 });
 
-// After an inline save the search index lags behind; refetch until the saved row catches up.
+// After an inline save the search index lags behind: show the list, then refetch until the saved row catches up.
 const ACCESS_TC_INDEX_WAIT_ATTEMPTS = 20;
 const ACCESS_TC_INDEX_WAIT_MS = 1000;
 
@@ -91,10 +91,8 @@ function loadAccessTopContainersModal(
     },
     type: 'GET',
     success: function (html) {
-      if (
-        attempt < ACCESS_TC_INDEX_WAIT_ATTEMPTS &&
-        savedTopContainerRowIsStale(html, savedRecord)
-      ) {
+      const stale = savedTopContainerRowIsStale(html, savedRecord);
+      if (stale && attempt < ACCESS_TC_INDEX_WAIT_ATTEMPTS) {
         setTimeout(function () {
           if ($modal.hasClass('show')) {
             loadAccessTopContainersModal(
@@ -108,6 +106,8 @@ function loadAccessTopContainersModal(
             );
           }
         }, ACCESS_TC_INDEX_WAIT_MS);
+      }
+      if (stale && attempt > 1) {
         return;
       }
       $modal.find('.modal-body').html(html);

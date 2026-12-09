@@ -25,7 +25,7 @@ end
 
 Then 'the updated barcode is reflected in the top container management view' do
   within '#accessTopContainersModal' do
-    expect(page).to have_css('#bulk_operation_results tbody td.top-container-barcode', text: @new_barcode, wait: 30)
+    expect(page).to have_css('#bulk_operation_results tbody td.top-container-barcode', text: @new_barcode, wait: 60)
   end
 end
 
