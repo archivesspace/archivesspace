@@ -13,7 +13,7 @@
   <property name="jruby_build_bin_path" value="./gems/jruby/${jruby_build_version}/bin" />
   <!-- jruby-rack (and the rack it vendors) come from the jruby-rack gem pinned in backend/Gemfile -->
   <property name="bundler_version" value="2.6.9" />
-  <property name="jetty_version" value="12.1.15" />
+  <property name="jetty_version" value="12.1.16" />
 
   <property name="jruby_url" value="https://repo1.maven.org/maven2/org/jruby/jruby-complete/${jruby_version}/jruby-complete-${jruby_version}.jar" />
   <property name="jruby_file" value="jruby-complete-${jruby_version}.jar" />
