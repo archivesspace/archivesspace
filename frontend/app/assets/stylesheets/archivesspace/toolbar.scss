@@ -87,6 +87,32 @@
     // toolbar + sticky record title + form messages, set by sticky_record_toolbar.js
     scroll-padding-top: var(--sticky-record-scroll-padding, 7rem);
 
+    // Without this, dropdowns in the page header, repository header, and tree
+    // toolbar open behind the sticky toolbar and form messages. Raising those
+    // bars brings their menus to the front. They're stacked top to bottom so
+    // each bar's menus also cover the bars beneath it.
+    .global-header,
+    .repository-header,
+    #tree-toolbar {
+      position: relative;
+    }
+
+    .global-header {
+      z-index: $zindex-fixed + 2;
+    }
+
+    .repository-header {
+      z-index: $zindex-fixed + 1;
+    }
+
+    #tree-toolbar {
+      z-index: $zindex-fixed;
+    }
+
+    #tree-record-pane.blocked::before {
+      z-index: $zindex-sticky + 1;
+    }
+
     .record-pane > .form-messages {
       position: sticky;
       top: var(--sticky-record-offset);

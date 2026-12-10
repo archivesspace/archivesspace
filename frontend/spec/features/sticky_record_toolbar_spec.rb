@@ -14,10 +14,11 @@ describe 'Sticky record toolbar', js: true do
   before(:each) do
     set_repo(@repo)
     login_admin_and_select_repository(@repo)
+    @original_window_size = page.current_window.size
     page.current_window.resize_to(1200, 600)
   end
 
-  after(:each) { page.current_window.resize_to(1400, 1000) }
+  after(:each) { page.current_window.resize_to(*@original_window_size) }
 
   let(:accession) { create(:accession, title: title) }
   let(:resource) { create(:resource, title: title) }
@@ -27,6 +28,10 @@ describe 'Sticky record toolbar', js: true do
   let(:digital_object) { create(:digital_object, title: title) }
   let(:digital_object_component) do
     create(:digital_object_component, title: title, digital_object: { ref: digital_object.uri })
+  end
+  let(:classification) { create(:classification, title: title) }
+  let(:classification_term) do
+    create(:classification_term, title: title, classification: { ref: classification.uri })
   end
 
   def toolbar_rect(selector = '.sticky-record-toolbar')
@@ -50,12 +55,40 @@ describe 'Sticky record toolbar', js: true do
     '.sticky-record-toolbar.is-stuck .sticky-record-toolbar__title'
   end
 
+  def expect_open_menu_on_top_of(target)
+    expect(page).to have_css('.dropdown-menu.show')
+
+    items = page.evaluate_script(<<~JS)
+      (() => {
+        const target = document.querySelector('#{target}').getBoundingClientRect();
+        return Array.from(document.querySelectorAll('.dropdown-menu.show > li > a'))
+          .map(el => {
+            const r = el.getBoundingClientRect();
+            const x = r.left + r.width / 2;
+            const y = r.top + r.height / 2;
+            return {
+              overTarget: x >= target.left && x <= target.right && y >= target.top && y <= target.bottom,
+              onTop: el.contains(document.elementFromPoint(x, y))
+            };
+          })
+          .filter(item => item.overTarget);
+      })()
+    JS
+
+    aggregate_failures do
+      expect(items).not_to be_empty
+      expect(items.map { |item| item['onTop'] }).to all(be(true))
+    end
+  end
+
   {
     'accession' => -> { "/accessions/#{accession.id}/edit" },
     'resource' => -> { "/resources/#{resource.id}/edit" },
     'archival object' => -> { "/resources/#{resource.id}/edit#tree::archival_object_#{archival_object.id}" },
     'digital object' => -> { "/digital_objects/#{digital_object.id}/edit" },
-    'digital object component' => -> { "/digital_objects/#{digital_object.id}/edit#tree::digital_object_component_#{digital_object_component.id}" }
+    'digital object component' => -> { "/digital_objects/#{digital_object.id}/edit#tree::digital_object_component_#{digital_object_component.id}" },
+    'classification' => -> { "/classifications/#{classification.id}/edit" },
+    'classification term' => -> { "/classifications/#{classification.id}/edit#tree::classification_term_#{classification_term.id}" }
   }.each do |label, path|
     describe "on the #{label} edit page" do
       before do
@@ -174,6 +207,23 @@ describe 'Sticky record toolbar', js: true do
       end
     end
 
+    it 'keeps the toolbar under the tree record pane loading blocker' do
+      page.execute_script("document.getElementById('tree-record-pane').classList.add('blocked')")
+      covered = page.evaluate_script(<<~JS)
+        (() => {
+          const save = document.querySelector('.record-toolbar button[type=submit]');
+          const r = save.getBoundingClientRect();
+          return !save.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+        })()
+      JS
+      expect(covered).to be(true)
+    end
+
+    it 'opens repository header menus above the tree toolbar' do
+      find('.repository-header .dropdown-toggle', text: 'Browse').click
+      expect_open_menu_on_top_of('#tree-toolbar')
+    end
+
     context 'when jumping to a sidebar anchor' do
       it 'lands below the toolbar and sticky record title, and highlights that section in the sidebar' do
         scroll_to_y(0)
@@ -204,6 +254,11 @@ describe 'Sticky record toolbar', js: true do
       fill_in 'accession_title_', with: "#{title} saved"
       within('.record-toolbar') { click_button 'Save' }
       expect(page).to have_css('h2', text: "#{title} saved")
+    end
+
+    it 'opens header menus above the toolbar' do
+      find('.repository-header button.dropdown-toggle[aria-label="Repository settings"]').click
+      expect_open_menu_on_top_of('.sticky-record-toolbar')
     end
 
     it 'cancels from the toolbar without an unsaved-changes prompt' do
@@ -314,6 +369,23 @@ describe 'Sticky record toolbar', js: true do
       visit '/accessions/new'
       expect(page).to have_css('.form-actions .btn-cancel')
       expect(page).to have_css('.form-actions button[type=submit]')
+    end
+  end
+
+  describe 'on the archival object edit page' do
+    before do
+      visit "/resources/#{resource.id}/edit#tree::archival_object_#{archival_object.id}"
+      expect(page).to have_css('.record-pane h2', text: title)
+    end
+
+    it 'keeps form section headers below the sticky area' do
+      z_indexes = page.evaluate_script(<<~JS)
+        Array.from(document.querySelectorAll('.record-pane header')).map(el => getComputedStyle(el).zIndex)
+      JS
+      aggregate_failures do
+        expect(z_indexes).not_to be_empty
+        expect(z_indexes).to all(eq('auto'))
+      end
     end
   end
 

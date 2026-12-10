@@ -1,5 +1,5 @@
 <% if user_can?('update_classification_record') %>
-  <section class="d-flex flex-column">
+  <section class="d-flex flex-column sticky-record-toolbar">
     <div class="record-toolbar d-flex align-items-center gap-x-2" role="toolbar">
       <% if !['edit', 'update', 'create'].include?(controller.action_name) %>
         <div class="btn-group">
@@ -14,6 +14,9 @@
       <% if ['edit', 'update'].include?(controller.action_name) %>
         <div class="revert-changes">
           <%= link_to t("actions.revert"), {:controller => :classifications, :action => :edit, :id => @classification.id}, :class => "btn btn-sm btn-default" %>
+        </div>
+        <div>
+          <%= link_to t("actions.cancel"), :back, :class => "btn btn-sm btn-default btn-cancel" %>
         </div>
       <% end %>
       <% if user_can?('delete_classification_record') %>
