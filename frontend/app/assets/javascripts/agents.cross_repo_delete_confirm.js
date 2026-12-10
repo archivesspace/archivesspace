@@ -1,3 +1,10 @@
+AS.gateAgentCrossRepoDelete = function (confirmButton, checkbox) {
+  confirmButton.disabled = true;
+  checkbox.addEventListener('change', function () {
+    confirmButton.disabled = !checkbox.checked;
+  });
+};
+
 $(document).on('shown.bs.modal', function () {
   const confirmButton = document.querySelector(
     '#confirmButton.agent-cross-repo-delete'
@@ -8,8 +15,5 @@ $(document).on('shown.bs.modal', function () {
     return;
   }
 
-  confirmButton.disabled = true;
-  checkbox.addEventListener('change', function () {
-    confirmButton.disabled = !checkbox.checked;
-  });
+  AS.gateAgentCrossRepoDelete(confirmButton, checkbox);
 });

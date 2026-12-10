@@ -100,6 +100,9 @@ en:
     delete_repository_confirm_message: "<p>Please be aware <strong>you cannot undo this action</strong>.</p><p>This action will remove the <strong>repository</strong> and all associated records from the database, including any references it has to other records.</p><p>To continue please enter '%{repository}' below:</p><p><input id='deleteRepoConfim' data-confirm-answer='%{repository}'></input></p>"
     delete_agent_cross_repo_confirm_message: "<p>Please be aware <strong>you cannot undo this action</strong>.</p><p>This action will remove the record from the database, including any references it has to other records.</p><p><strong>This agent is linked to records in at least one other repository.</strong> Deleting it will unlink it from records in all repositories.</p>"
     delete_agent_cross_repo_confirm_checkbox_label: Delete this agent from all linked repositories
+    delete_agents_cross_repo_confirm_message_html: "<strong>The following agents are linked to records in at least one other repository.</strong> Deleting them will unlink them from records in all repositories."
+    delete_agents_cross_repo_confirm_checkbox_label: Delete the selected agents from all linked repositories
+    delete_agents_cross_repo_check_failed_message_html: "<strong>Unable to check whether the selected agents are linked to records in other repositories.</strong> Deleting an agent that is linked elsewhere will unlink it from records in all repositories."
     delete_multiple: Delete Records
     delete_multiple_confirm_title: Delete Records?
     delete_multiple_confirm_message: "<p>Please be aware <strong>you cannot undo this action</strong>.</p><p>This action will remove these records from the database, including any references they have to other records.</p>"

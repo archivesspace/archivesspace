@@ -4,6 +4,7 @@ class AgentsController < ApplicationController
   set_access_control  'view_repository' => [:index, :show],
                       'update_agent_record' => [:new, :edit, :create, :update, :publish, :merge, :merge_selector, :merge_detail, :merge_preview],
                       'delete_agent_record' => [:delete],
+                      'delete_agent_record_linked_elsewhere' => [:bulk_delete_cross_repo_check],
                       'manage_repository' => [:defaults, :update_defaults, :required, :update_required]
 
   before_action :assign_types
@@ -136,6 +137,23 @@ class AgentsController < ApplicationController
 
     flash[:success] = t('agent._frontend.messages.deleted')
     redirect_to(controller: :agents, action: :index, deleted_uri: agent.uri)
+  end
+
+  def bulk_delete_cross_repo_check
+    uris = Array(params[:record_uris]).grep(String)
+    return head(:bad_request) if uris.length > AppConfig[:max_page_size].to_i
+
+    flagged = uris.filter_map do |uri|
+      parsed = JSONModel.parse_reference(uri)
+      next unless parsed && parsed[:type].to_s.start_with?('agent_')
+
+      agent = JSONModel(parsed[:type].intern).find(parsed[:id], 'current_repo_id' => session[:repo_id])
+      { 'uri' => uri, 'title' => agent['title'] } if agent['linked_in_other_repository']
+    rescue RecordNotFound
+      nil
+    end
+
+    render json: flagged
   end
 
   def publish

@@ -196,6 +196,9 @@ de:
       Aufzeichnungen in allen Aufbewahrungsorten aufgehoben.</p>
     delete_agent_cross_repo_confirm_checkbox_label: Diesen Akteur aus allen
       verknüpften Aufbewahrungsorten löschen
+    delete_agents_cross_repo_confirm_message_html: "<strong>Die folgenden Akteure sind mit Aufzeichnungen in mindestens einem anderen Aufbewahrungsort verknüpft.</strong> Durch das Löschen werden ihre Verknüpfungen zu Aufzeichnungen in allen Aufbewahrungsorten aufgehoben."
+    delete_agents_cross_repo_confirm_checkbox_label: "Die ausgewählten Akteure aus allen verknüpften Aufbewahrungsorten löschen"
+    delete_agents_cross_repo_check_failed_message_html: "<strong>Es konnte nicht geprüft werden, ob die ausgewählten Akteure mit Aufzeichnungen in anderen Aufbewahrungsorten verknüpft sind.</strong> Durch das Löschen eines Akteurs, der anderweitig verknüpft ist, werden seine Verknüpfungen zu Aufzeichnungen in allen Aufbewahrungsorten aufgehoben."
     delete_multiple_confirm_message: <p>Bitte seien Sie sich bewusst, dass Sie
       <strong>diese Aktion nicht rückgängig machen können</strong>.</p><p>Damit
       werden diese Aufzeichnungen inklusive aller Verweise zu anderen 

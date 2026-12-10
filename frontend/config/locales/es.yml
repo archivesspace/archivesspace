@@ -133,6 +133,9 @@ es:
       en todos los repositorios.</p>"
     delete_agent_cross_repo_confirm_checkbox_label: Eliminar este agente de 
       todos los repositorios vinculados
+    delete_agents_cross_repo_confirm_message_html: "<strong>Los siguientes agentes están vinculados a registros en al menos otro repositorio.</strong> Al eliminarlos, se desvincularán de los registros en todos los repositorios."
+    delete_agents_cross_repo_confirm_checkbox_label: "Eliminar los agentes seleccionados de todos los repositorios vinculados"
+    delete_agents_cross_repo_check_failed_message_html: "<strong>No se pudo comprobar si los agentes seleccionados están vinculados a registros en otros repositorios.</strong> Al eliminar un agente vinculado en otro repositorio, se desvinculará de los registros en todos los repositorios."
     delete_multiple: Borrar registros
     delete_multiple_confirm_title: ¿Borrar registros?
     delete_multiple_confirm_message: "<p>Por favor, ser conscientes de que <strong>no
