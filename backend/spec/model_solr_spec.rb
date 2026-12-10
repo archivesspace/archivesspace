@@ -210,6 +210,44 @@ describe 'Solr model' do
 
   end
 
+  describe 'Protecting unpublished content' do
+    let(:notes_filter) {
+      {"query" => {"jsonmodel_type" => "boolean_query", "op" => "AND",
+                   "subqueries" => [{"field" => "notes", "value" => "secret", "literal" => false,
+                                     "jsonmodel_type" => "field_query", "negated" => false}]}}
+    }
+
+    def solr_params(query)
+      URI.decode_www_form(query.pagination(1, 10).to_solr_url.query)
+    end
+
+    it 'filters on published text fields and limits the fields a query can name' do
+      query = Solr::Query.create_keyword_search('title:x')
+      query.protect_unpublished!
+      params = solr_params(query.set_filter(notes_filter))
+
+      expect(params).to include(['fq', '(notes_published:("secret"))'])
+      expect(params).to include(['uf', '* -_query_ -fullrecord -notes -agents -agents_text -agent_uris -creators -creators_text -created_by -last_modified_by -json'])
+    end
+
+    it 'highlights only published fields' do
+      query = Solr::Query.create_keyword_search('x').highlighting
+      query.protect_unpublished!
+      hl_fl = solr_params(query).assoc('hl.fl')[1].split(' ')
+
+      expect(hl_fl).to include('title', 'notes_published', 'published_agents_u_stext', 'published_creators_u_stext')
+      expect(hl_fl).not_to include('*', 'notes', 'agents_text', 'creators_text')
+      expect(solr_params(Solr::Query.create_keyword_search('x').highlighting)).to include(['hl.fl', '*'])
+    end
+
+    it 'does not limit fields when unpublished content is not protected' do
+      params = solr_params(Solr::Query.create_keyword_search('title:x').set_filter(notes_filter))
+
+      expect(params).to include(['fq', '(notes:("secret"))'])
+      expect(params.map(&:first)).not_to include('uf')
+    end
+  end
+
   describe 'Checksums' do
     let(:response) { instance_double(Net::HTTPResponse) }
 

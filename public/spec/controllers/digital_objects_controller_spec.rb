@@ -8,6 +8,9 @@ describe DigitalObjectsController, type: :controller do
 
     @do = create(:digital_object, publish: true)
     @unpublished_do = create(:digital_object)
+    @unpublished_tree_do = create(:digital_object, publish: false)
+    @unpublished_do_child = create(:digital_object_component,
+                                   publish: true, digital_object: { ref: @unpublished_tree_do.uri })
     @doc1 = create(:digital_object_component,
                    publish: true, digital_object: { ref: @do.uri })
     @doc2 = create(:digital_object_component,
@@ -15,11 +18,12 @@ describe DigitalObjectsController, type: :controller do
     @doc3 = create(:digital_object_component,
                    publish: true, digital_object: { ref: @do.uri })
 
-    @grandchildren = (0..10).map do
+    # Every component needs children: only those get a tree node document
+    @grandchildren = (0..10).map do |i|
       create(:digital_object_component,
              publish: true,
              digital_object: { ref: @do.uri },
-             parent: { ref: [@doc1, @doc2, @doc3].sample.uri })
+             parent: { ref: [@doc1, @doc2, @doc3][i % 3].uri })
     end
 
     @great_grandchildren = @grandchildren.map do |gc|
@@ -81,6 +85,18 @@ describe DigitalObjectsController, type: :controller do
                                           node_ids: ['notaId'] })
       expect(response.status).to eq(404)
     end
+
+    it 'should return a 404 for the tree of an unpublished digital object' do
+      params = { rid: @repo.id, id: @unpublished_tree_do.id }
+      get(:tree_root, params: params)
+      expect(response.status).to eq(404)
+      get(:tree_waypoint, params: params.merge(node: nil, offset: 0))
+      expect(response.status).to eq(404)
+      get(:tree_node, params: params.merge(node: @unpublished_do_child.uri))
+      expect(response.status).to eq(404)
+      get(:tree_node_from_root, params: params.merge(node_ids: [@unpublished_do_child.id]))
+      expect(response.status).to eq(404)
+    end
   end
 
   describe "Digital Object" do
@@ -92,7 +108,7 @@ describe DigitalObjectsController, type: :controller do
       @do2 = create(:digital_object, publish: true, :file_versions => [
         build(:file_version, {
           :publish => true,
-          :is_representative => true,
+          :is_display_thumbnail => true,
           :file_uri => img_uri,
           :use_statement => 'image-service'
         })
@@ -101,7 +117,7 @@ describe DigitalObjectsController, type: :controller do
       run_indexers
     end
 
-    it 'should render the representative file version image when one is set' do
+    it 'should render the display thumbnail file version image when one is set' do
       get(:tree_root, params: { rid: @repo.id, id: @do2.id })
 
       expect(response.body).to match(img_uri)

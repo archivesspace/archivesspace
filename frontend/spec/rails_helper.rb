@@ -94,8 +94,8 @@ RSpec.configure do |config|
   config.filter_rails_from_backtrace!
   config.include Capybara::DSL
   config.include ASpaceHelpers
-  config.include InfiniteTreeInteractionHelpers, type: :feature
-  config.include InfiniteTreeRequestSpies, type: :feature
+  config.include TreeInteractionHelpers, type: :feature
+  config.include TreeRequestSpies, type: :feature
 
   if Capybara.current_driver == :chrome
     log_files = {}
@@ -129,6 +129,11 @@ RSpec.configure do |config|
   end
 
   config.append_after(:each, js: true) do
+    begin
+      page.driver.browser.navigate.to('about:blank')
+    rescue Selenium::WebDriver::Error::WebDriverError, Net::ReadTimeout
+      nil
+    end
     Capybara.reset_sessions!
 
     # Make sure all browser windows except one are closed
@@ -160,6 +165,8 @@ Capybara.register_server :as_puma do |app, port, host|
   $puma.run.join
 end
 Capybara.server = :as_puma
+# The update monitor redirects here when a poll fails, e.g. after Capybara's reset deletes the session cookie
+Capybara.server_port = URI.parse(AppConfig[:frontend_proxy_url]).port
 
 Capybara.default_max_wait_time = ENV.fetch('CAPYBARA_DEFAULT_MAX_WAIT_TIME', 20).to_i
 ActionController::Base.logger.level = Logger::ERROR

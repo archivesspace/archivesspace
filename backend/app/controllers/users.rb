@@ -120,35 +120,71 @@ class ArchivesSpaceService < Sinatra::Base
 
   Endpoint.post('/users/:id/groups')
     .description("Update a user's groups")
+    .example("shell") do
+      <<~SHELL
+        curl -s -F password="admin" "http://localhost:8089/users/admin/login"
+        # Replace "admin" with your password and "http://localhost:8089" with your ASpace API URL followed by
+        # "/users/{your_username}/login"
+
+        set SESSION="session_id"
+        # If using a unix-like shell, replace set with export
+
+        curl -H "X-ArchivesSpace-Session: $SESSION" \\
+        "http://localhost:8089/users/:user_id:/groups?repo_id=:repo_id:&remove_groups=false" \\
+        --data-urlencode 'groups[]=/repositories/:repo_id:/groups/:user_group_id:' \\
+        --data-urlencode 'groups[]=/repositories/:repo_id:/groups/:user_group_id:'
+        # Replace http://localhost:8089 with your ArchivesSpace API URL, :user_id: with the ArchivesSpace generated ID
+        # for the user you want to update, and :repo_id: with the repository ID number. remove_groups sets the user's
+        # groups for this repository (existing groups in the repo are replaced).
+
+        # Output:
+        # {"status":"OK"}
+      SHELL
+    end
+    .example("python") do
+      <<~PYTHON
+        from asnake.client import ASnakeClient  # import the ArchivesSnake client
+
+        client = ASnakeClient(baseurl="http://localhost:8089", username="admin", password="admin")
+        # replace http://localhost:8089 with your ArchivesSpace API URL and admin for your username and password
+
+        client.authorize()  # authorizes the client
+
+        update_groups = {"groups[]": ["/repositories/:repo_id:/groups/:user_group_id:",
+                                      "/repositories/:repo_id:/groups/:user_group_id:"]}
+
+        user_group_update = client.post("users/:user_id:/groups?repo_id=:repo_id:&remove_groups=false",
+                                        data=update_groups)
+        # Post the data from the user who's group(s) you are trying to update. Replace :user_id: with the ArchivesSpace
+        # generated ID for the user you want to update, :repo_id: with the repository ID number, and
+        # :user_group_id: with the group ID number you want to update. remove_groups sets the user's groups for this
+        # repository (existing groups in the repo are replaced).
+
+        print(user_group_update.json())
+        # Output:
+        # {"status": "OK"}
+      PYTHON
+    end
     .params(["id", :id],
             ["groups", [String], "Array of groups URIs to assign the user to", :optional => true],
             ["remove_groups", BooleanParam, "Remove all groups from the user for the current repo_id if true"],
-            ["repo_id", Integer, "The Repository groups to clear"])
-    .permissions([]) # permissions are enforced in the body for this one
+            ["repo_id", :repo_id])
+    .permissions([:manage_repository])
     .no_data(true)
     .returns([200, :updated],
              [400, :error]) \
   do
-    user = User.get_or_die(params[:id])
-
-    # Low security: if a repo_id is provided, we're just running in "set
-    # groups for this repo" mode.
     groups = Array(params[:groups]).map {|uri|
-      group_ref = JSONModel.parse_reference(uri)
-      repo_id = JSONModel.parse_reference(group_ref[:repository])[:id]
+      id = JSONModel(:group).id_for(uri, {}, true)
 
-      next if repo_id != params[:repo_id]
-
-      RequestContext.open(:repo_id => repo_id) do
-        if current_user.can?(:manage_repository)
-          Group.get_or_die(group_ref[:id])
-        else
-          raise AccessDeniedException.new
-        end
+      unless id && uri == JSONModel(:group).uri_for(id, :repo_id => params[:repo_id])
+        raise BadParamsException.new(:groups => ["Not a group of repository #{params[:repo_id]}: #{uri}"])
       end
+
+      Group.get_or_die(id)
     }
 
-    user.add_to_groups(groups, params[:repo_id])
+    User.get_or_die(params[:id]).add_to_groups(groups, params[:repo_id])
 
     json_response(:status => "OK")
   end
@@ -246,7 +282,7 @@ class ArchivesSpaceService < Sinatra::Base
 
     if user
       if params[:pui] && !user.can?(:view_pui)
-        halt 403, {"Content-Type" => "application/json"}, [{"error" => "User does not have permission to view the PUI"}.to_json]
+        halt 403, {"Content-Type" => "application/json"}, [{"error" => "User does not have permission to view the PUI", "code" => "PUI_PERMISSION_DENIED"}.to_json]
       end
 
       session = create_session_for(username, params[:expiring], pui_only: params[:pui])

@@ -15,14 +15,13 @@ describe 'Resource Tree', js: true do
   end
 
   before(:each) do
-    login_admin
-    select_repository(@repo)
+    login_admin_and_select_repository(@repo)
     allow(AppConfig).to receive(:[]).and_call_original
   end
 
   context 'when configured to display identifiers in largetree container' do
     before :each do
-      allow(AppConfig).to receive(:[]).with(:display_identifiers_in_largetree_container) { true }
+      allow(AppConfig).to receive(:[]).with(:display_identifiers_in_tree_container) { true }
     end
 
     it "shows the record id in the tree if configured to do so" do
@@ -35,7 +34,7 @@ describe 'Resource Tree', js: true do
 
   context 'when configured not to display identifiers in largetree container' do
     before :each do
-      allow(AppConfig).to receive(:[]).with(:display_identifiers_in_largetree_container) { false }
+      allow(AppConfig).to receive(:[]).with(:display_identifiers_in_tree_container) { false }
     end
 
     it "does not show the record id in the tree if not configured to do so" do

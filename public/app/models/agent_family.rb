@@ -15,7 +15,7 @@ class AgentFamily < Record
       md['dissolutionDate'] = dates['end'] if dates['end']
     end
 
-    md['description'] = json['notes'].select {|n| n['jsonmodel_type'] == 'note_bioghist'}.map {|note|
+    md['description'] = published_notes.select {|n| n['jsonmodel_type'] == 'note_bioghist'}.map {|note|
                           strip_mixed_content(note['subnotes'].map {|s| s['content']}.join(' '))
                         }
     md['description'] = md['description'][0] if md['description'].length == 1

@@ -4,51 +4,65 @@ describe ResourcesController, type: :controller do
   render_views
 
   before(:all) do
-    @fv_uri = 'https://www.archivesspace.org/demos/Congreave%20E-4/ms292_008.jpg'
-    @fv_caption = 'digital_object_with_rep_file_ver caption'
+    @fv_thumbnail_uri = 'https://www.archivesspace.org/demos/Congreave%20E-4/ms292_008.jpg'
+    @fv_master_uri = 'https://www.archivesspace.org/demos/Congreave%20E-4/ms292_008.jpg'
+    @fv_caption = 'digital_object_with_thumbnail caption'
 
     @repo = create(:repo, repo_code: "resources_test_#{Time.now.to_i}",
-                          publish: true)
+                   publish: true)
     set_repo @repo
     @accession = create(:accession,
                         collection_management: build(:collection_management))
     @digital_object = create(:digital_object)
-    @digital_object_with_rep_file_ver = create(:digital_object,
-      publish: true,
-      title: 'Digital object with representative file version',
-      :file_versions => [build(:file_version, {
-        :publish => true,
-        :is_representative => true,
-        :file_uri => @fv_uri,
-        :caption => @fv_caption,
-        :use_statement => 'image-service'
-      })]
+    @digital_object_with_thumbnail = create(:digital_object,
+                                            publish: true,
+                                            title: 'Digital object with representative file version',
+                                            :file_versions => [
+                                              build(:file_version, {
+                                                :publish => true,
+                                                :is_display_thumbnail => true,
+                                                :file_format_name => 'jpeg',
+                                                :file_uri => @fv_thumbnail_uri,
+                                                :use_statement => 'image-thumbnail',
+                                                :xlink_show_attribute => 'embed',
+                                              }),
+                                              build(:file_version, {
+                                                :publish => true,
+                                                :is_display_link => true,
+                                                :file_uri => @fv_master_uri,
+                                                :caption => @fv_caption,
+                                                :use_statement => 'image-service'
+                                              })
+                                            ]
     )
     @resource = create(:resource, publish: true,
                        instances: [build(:instance_digital, digital_object: { ref: @digital_object.uri })])
+
     @resource_with_rep_instance = create(:resource,
-      publish: true,
-      title: "Resource with representative file version",
-      instances: [build(:instance_digital,
-        digital_object: {'ref' => @digital_object_with_rep_file_ver.uri},
-        is_representative: true
-      )]
+                                         publish: true,
+                                         title: "Resource with representative file version",
+                                         instances: [build(:instance_digital,
+                                                           digital_object: {'ref' => @digital_object_with_thumbnail.uri},
+                                                           is_representative: true
+                                                     )]
     )
     @resource_with_rep_instance_2 = create(:resource,
-      publish: true,
-      title: "Yet another Resource with representative file version",
-      instances: [build(:instance_digital,
-        digital_object: {'ref' => @digital_object_with_rep_file_ver.uri},
-        is_representative: true
-      )]
+                                           publish: true,
+                                           title: "Yet another Resource with representative file version",
+                                           instances: [build(:instance_digital,
+                                                             digital_object: {'ref' => @digital_object_with_thumbnail.uri},
+                                                             is_representative: true
+                                                       )]
     )
     @unpublished_resource = create(:resource)
+    @unpublished_resource_child = create(:archival_object,
+                                         publish: true, resource: { ref: @unpublished_resource.uri })
 
     subject = create(:subject, terms: [build(:term, {term: 'Term 1', term_type: 'temporal'}), build(:term, term: 'Term 2')])
     @resource_with_subj = create(:resource, title: "Resource with Subject from Controller",
-                    publish: true,
-                    instances: [build(:instance_digital)],
-                    subjects: [{'ref' => subject.uri}])
+                                 publish: true,
+                                 instances: [build(:instance_digital)],
+                                 subjects: [{'ref' => subject.uri}])
 
     @a1 = create(:archival_object,
                  publish: true, resource: { ref: @resource.uri })
@@ -121,7 +135,7 @@ describe ResourcesController, type: :controller do
 
     it 'should return a 404 when it cannot find the tree waypoint' do
       get(:tree_waypoint, params: { rid: @repo.id, id: @resource.id,
-                                node: @resource.uri, offset: 100 })
+                                    node: @resource.uri, offset: 100 })
       expect(response.status).to eq(404)
     end
 
@@ -136,25 +150,52 @@ describe ResourcesController, type: :controller do
                                           node_ids: ['notaId'] })
       expect(response.status).to eq(404)
     end
+
+    it 'should return a 404 for the tree of an unpublished resource' do
+      params = { rid: @repo.id, id: @unpublished_resource.id }
+      get(:tree_root, params: params)
+      expect(response.status).to eq(404)
+      get(:tree_waypoint, params: params.merge(node: nil, offset: 0))
+      expect(response.status).to eq(404)
+      get(:tree_node, params: params.merge(node: @unpublished_resource_child.uri))
+      expect(response.status).to eq(404)
+      get(:tree_node_from_root, params: params.merge(node_ids: [@unpublished_resource_child.id]))
+      expect(response.status).to eq(404)
+    end
+
+    it 'should get the waypoint records' do
+      get(:waypoints, params: { rid: @repo.id, id: @resource.id, urls: [@a1.uri, @a2.uri] })
+      expect(response.status).to eq(200)
+      expect(JSON.parse(response.body).keys).to contain_exactly(@a1.uri, @a2.uri)
+    end
+
+    it 'should return a 400 for waypoint URIs other than resources and archival objects' do
+      get(:waypoints, params: { rid: @repo.id, id: @resource.id, urls: [@a1.uri, "#{@resource.uri}/tree/root"] })
+      expect(response.status).to eq(400)
+    end
   end
 
   describe "show action" do
-    it "passes digital object instance data to the view" do
-      get(:show, params: { rid: @repo.id, id: @resource.id })
-      instance_data = controller.instance_variable_get(:@dig)
-      expect(instance_data[0]['caption']).to eq(@digital_object.title)
-    end
-
-    it 'displays a representative file version image, caption and link to view all digital objects when set' do
+    it 'displays a thumbnail' do
       get(:show, params: {rid: @repo.id, id: @resource_with_rep_instance.id})
 
-      expect(response).to render_template("shared/_representative_file_version_record")
+      expect(response).to render_template("shared/_thumbnail")
       page = Capybara.string(response.body)
-      expect(page).to have_css("figure[data-rep-file-version-wrapper] img[src='#{@fv_uri}']")
-      page.find(:css, 'figure[data-rep-file-version-wrapper] figcaption') do |fc|
+
+      expect(page).to have_css(".pui-thumbnail img[src='#{@fv_thumbnail_uri}']")
+      # links to the digital object record, not to a file version
+      expect(page).to have_css(".pui-thumbnail a[href$='#{@digital_object_with_thumbnail.uri}']")
+      # the display link's caption, as the display thumbnail has none
+      page.find(:css, '.pui-thumbnail .pui-thumbnail-caption') do |fc|
         expect(fc.text).to have_content(@fv_caption)
       end
-      expect(response.body).to have_css(".objectimage a[data-view-all-digital-objects]")
+    end
+  end
+
+  describe 'infinite action' do
+    it 'should return a 404 when it cannot find the resource' do
+      get(:infinite, params: { rid: @repo.id, id: 'notaId' })
+      expect(response.status).to eq(404)
     end
   end
 
@@ -203,13 +244,43 @@ describe ResourcesController, type: :controller do
 
       page = Capybara.string(response.body)
 
-      page.find(:css, ".recordrow[data-uri='#{@digital_object_with_rep_file_ver.uri}'] ol.result_linked_instances_tree li:first-of-type span.resource_name") do |span|
+      page.find(:css, ".recordrow[data-uri='#{@digital_object_with_thumbnail.uri}'] ol.result_linked_instances_tree li:first-of-type span.resource_name") do |span|
         expect(span).to have_content @resource_with_rep_instance.title
       end
 
-      page.find(:css, ".recordrow[data-uri='#{@digital_object_with_rep_file_ver.uri}'] ol.result_linked_instances_tree li:last-of-type span.resource_name") do |span|
+      page.find(:css, ".recordrow[data-uri='#{@digital_object_with_thumbnail.uri}'] ol.result_linked_instances_tree li:last-of-type span.resource_name") do |span|
         expect(span).to have_content @resource_with_rep_instance_2.title
       end
+    end
+  end
+
+  describe 'page parameter validation' do
+    it 'responds 400 to a non-integer page instead of raising' do
+      get(:index, params: {page: '2zzSearch'})
+
+      expect(response).to have_http_status(:bad_request)
+    end
+
+    it 'responds 400 to a zero or negative page' do
+      get(:index, params: {page: '0'})
+      expect(response).to have_http_status(:bad_request)
+
+      get(:index, params: {page: '-1'})
+      expect(response).to have_http_status(:bad_request)
+    end
+
+    it 'responds 400 to a page key without a value' do
+      # params: {page: nil} would send "page=", not a bare key
+      request.query_string = 'page'
+      get(:index)
+
+      expect(response).to have_http_status(:bad_request)
+    end
+
+    it 'does not reject a valid page' do
+      get(:index, params: {page: '1'})
+
+      expect(response).not_to have_http_status(:bad_request)
     end
   end
 end

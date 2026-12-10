@@ -7,10 +7,10 @@
 %>
 
 <section id="<%= section_id %>" class="subrecord-form-dummy">
-  <h3 class="subrecord-form-heading d-flex align-items-center">
-    <%= heading_text %>
-    <%= link_to I18n.t("actions.view_search_results"), html_search_url, :class => "btn btn-sm btn-default ml-auto" %>
-  </h3>
+  <%= render_aspace_partial :partial => "search/embedded_heading", :locals => {
+        :heading_text => heading_text,
+        :section_id => section_id,
+        :html_search_url => html_search_url } %>
   <div class="subrecord-form-container">
     <div class="subrecord-form-fields embedded-search" data-url="<%= ajax_search_url %>">
       <div class="alert alert-info">Loading...</div>

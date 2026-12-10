@@ -193,50 +193,52 @@ describe 'Mixed Content in title fields', js: true do
       end
 
       describe 'from an index view' do
+        # Filter by @now so the record is on page 1 regardless of how many
+        # records other specs have left in the shared test database
         it 'for resources' do
-          visit '/repositories/resources'
+          visit "/repositories/resources?filter_q[]=#{@now}"
           expect(page).to have_css ".search-results .record-title > span#{@title_selector}", text: "Resource #{@now}"
         end
 
         it 'for accessions' do
-          visit '/accessions'
+          visit "/accessions?filter_q[]=#{@now}"
           expect(page).to have_css ".search-results .record-title > span#{@emph_selector}", text: "Accession #{@now}"
         end
 
         it 'for subjects' do
-          visit '/subjects'
+          visit "/subjects?filter_q[]=#{@now}"
           expect(page).to have_css ".search-results .record-title > span#{@emph_selector}", text: "Subject #{@now}"
         end
 
         it 'for agents' do
-          visit '/agents'
+          visit "/agents?filter_q[]=#{@now}"
           expect(page).to have_css ".search-results .record-title > span#{@title_selector}", text: "Agent Person #{@now}"
         end
 
         it 'for classifications' do
-          visit '/classifications'
+          visit "/classifications?filter_q[]=#{@now}"
           expect(page).to have_css ".search-results .record-title > span#{@emph_selector}", text: "Classification #{@now}"
         end
       end
     end
 
-    context 'in the largetree' do
+    context 'in the record show page tree' do
       it 'for resources and archival objects' do
         visit @resource.uri
-        expect(page).to have_css "#tree-container .record-title > span#{@frontend_title_selector}", text: "Resource #{@now}"
-        expect(page).to have_css "#tree-container .record-title > span#{@frontend_emph_selector}", text: "Archival Object #{@now}"
+        expect(page).to have_css "#record-tree-container .node-title > span#{@frontend_title_selector}", text: "Resource #{@now}"
+        expect(page).to have_css "#record-tree-container .node-title > span#{@frontend_emph_selector}", text: "Archival Object #{@now}"
       end
 
       it 'for digital objects and digital object components' do
         visit @do.uri
-        expect(page).to have_css "#tree-container .record-title > span#{@frontend_title_selector}", text: "Digital Object #{@now}"
-        expect(page).to have_css "#tree-container .record-title > span#{@frontend_emph_italic_selector}", text: "Digital Object Component #{@now}"
+        expect(page).to have_css "#record-tree-container .node-title > span#{@frontend_title_selector}", text: "Digital Object #{@now}"
+        expect(page).to have_css "#record-tree-container .node-title > span#{@frontend_emph_italic_selector}", text: "Digital Object Component #{@now}"
       end
 
       it 'for classifications and classification terms' do
         visit @classification.uri
-        expect(page).to have_css "#tree-container .record-title > span#{@frontend_emph_selector}", text: "Classification #{@now}"
-        expect(page).to have_css "#tree-container .record-title > span#{@frontend_title_selector}", text: "Classification Term #{@now}"
+        expect(page).to have_css "#record-tree-container .node-title > span#{@frontend_emph_selector}", text: "Classification #{@now}"
+        expect(page).to have_css "#record-tree-container .node-title > span#{@frontend_title_selector}", text: "Classification Term #{@now}"
       end
     end
 
@@ -245,9 +247,9 @@ describe 'Mixed Content in title fields', js: true do
         visit "#{@resource.uri}/collection_organization"
       end
 
-      it 'infinite tree sidebar' do
-        expect(page).to have_css ".infinite-tree .node-title > span#{@frontend_title_selector}", text: "Resource #{@now}"
-        expect(page).to have_css ".infinite-tree .node-title > span#{@frontend_emph_selector}", text: "Archival Object #{@now}"
+      it 'tree sidebar' do
+        expect(page).to have_css ".tree .node-title > span#{@frontend_title_selector}", text: "Resource #{@now}"
+        expect(page).to have_css ".tree .node-title > span#{@frontend_emph_selector}", text: "Archival Object #{@now}"
       end
 
       it 'infinite records section' do

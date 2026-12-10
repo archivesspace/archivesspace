@@ -2,10 +2,13 @@
 require "spec_helper"
 require_relative "../app/lib/bulk_import/import_digital_objects.rb"
 require_relative "mlc_spec_helper"
+require_relative "lib_bulk_import_import_digital_objects_shared_context"
 
 require 'rubyXL/convenience_methods/cell'
 
 describe "Import Digital Objects" do
+  include_context "digital object importer harness"
+
   BULK_FIXTURES_DIR = File.join(File.dirname(__FILE__), "fixtures", "bulk_import")
   # Templates are canonical in frontend/public/bulk_import_templates/; pointing there directly so specs always use the current version
   TEMPLATES_DIR = File.join(File.dirname(__FILE__), "../", "../", "frontend", "public", "bulk_import_templates")
@@ -16,16 +19,6 @@ describe "Import Digital Objects" do
     cols = columns.dup.insert(at, *fv1.map { |i| columns[i].sub(/\Afile_version_1_/, "file_version_2_") })
     expl = explanations.dup.insert(at, *fv1.map { |i| explanations[i].to_s.sub("(1)", "(2)") })
     [cols, expl]
-  end
-
-  # Rewrite a family's maintained index-1 headers to another structural index.
-  # Grouping tests and the header-guard table derive synthetic groups from the
-  # CSV instead of keeping a second canonical-leaf inventory in the spec.
-  def family_headers_at(columns, namespace, index)
-    index_1 = columns.select { |column| column.to_s.start_with?("#{namespace}_1_") }
-    return index_1 if index.to_s == "1"
-
-    index_1.map { |column| column.sub(/\A#{Regexp.escape(namespace)}_1_/, "#{namespace}_#{index}_") }
   end
 
   def linked_agent_summaries(digital_object)
@@ -52,60 +45,6 @@ describe "Import Digital Objects" do
     cols = columns.dup.insert(at, *lm1.map { |i| columns[i].sub(/\Alang_material_1_/, "lang_material_2_") })
     expl = explanations.dup.insert(at, *lm1.map { |i| explanations[i].to_s.sub("(1)", "(2)") })
     [cols, expl]
-  end
-
-  def import_digital_object_csv(columns, column_explanations, row, validate_only: false)
-    csv_string = CSV.generate(col_sep: ',') do |csv|
-      csv << columns
-      csv << column_explanations
-      csv << row.values
-    end
-    csv_filename = "bulk_import_DO_template_#{@now}_#{SecureRandom.uuid}.csv"
-    csv_path = File.join(Dir.tmpdir, csv_filename)
-    File.write(csv_path, csv_string)
-    opts = { :repo_id => @resource[:repo_id], :rid => @resource[:id], :type => "resource",
-             :filename => csv_filename, :filepath => csv_path, :load_type => "digital_object",
-             :validate => validate_only }
-
-    ImportDigitalObjects.new(opts[:filepath], "csv", @current_user, opts).run
-  end
-
-  before(:each) do
-    @now = Time.now.to_i
-
-    @current_user = User.find(:username => "admin")
-
-    resource = JSONModel(:resource).from_hash("id" => 12,
-                                              "title" => "Resource Title #{@now}",
-                                              "dates" => [{
-                                                "date_type" => "single",
-                                                "label" => "creation",
-                                                "expression" => "1901",
-                                              }],
-                                              "id_0" => "abc123",
-                                              "level" => "collection",
-                                              "lang_materials" => [{
-                                                "language_and_script" => {
-                                                  "language" => "eng",
-                                                  "script" => "Latn",
-                                                },
-                                              }],
-                                              "finding_aid_language" => "eng",
-                                              "finding_aid_script" => "Latn",
-                                              "ead_id" => "VFIRST01",
-                                              "extents" => [{
-                                                "portion" => "whole",
-                                                "number" => "5 or so",
-                                                "extent_type" => "reels",
-                                              }])
-
-    id = resource.save
-    @resource = Resource.get_or_die(id)
-    @archival_object = create(
-      :json_archival_object,
-      title: "Archival Object Title #{@now}",
-      :resource => { :ref => @resource.uri }
-    )
   end
 
   it 'successfully creates and assigns a digital object to an existing archival object with extents' do
@@ -299,8 +238,9 @@ describe "Import Digital Objects" do
     csv_template_path = TEMPLATES_DIR + "/bulk_import_DO_template.csv"
     csv_data = CSV.read(csv_template_path)
     expect(csv_data.count).to eq 2
-    columns = csv_data[0] # CSV headers
-    column_explanations = csv_data[1] # CSV header explanations
+    agent_2_headers = family_headers_at(csv_data[0], "agent", 2)
+    columns = csv_data[0] + agent_2_headers # CSV headers
+    column_explanations = csv_data[1] + agent_2_headers.map { "Agent(2)" } # CSV header explanations
 
     agent_person = nil
     expect do
@@ -316,10 +256,10 @@ describe "Import Digital Objects" do
     digital_object_row['digital_object_publish'] = 'TRUE'
     digital_object_row['digital_object_title'] = "Digital Object Title #{@now}"
 
-    digital_object_row['agent_1_agent_type'] = 'agent_person'
+    digital_object_row['agent_1_agent_type'] = 'person'
     digital_object_row['agent_1_record_id'] = agent_person.id
 
-    digital_object_row['agent_2_agent_type'] = 'agent_person'
+    digital_object_row['agent_2_agent_type'] = 'person'
     digital_object_row['agent_2_header'] = "Agent Person Title 1 #{@now}"
     digital_object_row['agent_2_role'] = "Creator"
 
@@ -569,28 +509,6 @@ describe "Import Digital Objects" do
     expect(ud['integer_1']).to eq '42'
     expect(ud['real_1']).to eq '3.14159'
     expect(ud['date_1']).to eq '2024-01-01'
-  end
-
-  it 'reads User Defined booleans from the row hash after normalization' do
-    importer = ImportDigitalObjects.new(nil, 'csv', @current_user, {}, nil)
-    importer.instance_variable_set(:@row_hash, { 'user_defined_boolean_1' => 'true' })
-    allow(importer).to receive(:normalize_boolean_column) do |row_hash, column|
-      row_hash[column] = true
-      nil
-    end
-
-    expect(importer.send(:create_user_defined)['boolean_1']).to eq(true)
-  end
-
-  it 'reads Collection Management booleans from the row hash after normalization' do
-    importer = ImportDigitalObjects.new(nil, 'csv', @current_user, {}, nil)
-    importer.instance_variable_set(:@row_hash, { 'collection_management_rights_determined' => 'true' })
-    allow(importer).to receive(:normalize_boolean_column) do |row_hash, column|
-      row_hash[column] = true
-      nil
-    end
-
-    expect(importer.send(:create_collection_management)['rights_determined']).to eq(true)
   end
 
   it 'normalizes User Defined whole-number representations without truncating fractions' do
@@ -913,8 +831,8 @@ describe "Import Digital Objects" do
         digital_object_row['res_uri'] = @resource.uri
         digital_object_row['ao_uri'] = @archival_object.uri
         digital_object_row['digital_object_title'] = "Digital Object Title #{@now}"
-        digital_object_row['file_version_1_file_uri'] = "rep-file-uri"
-        digital_object_row['file_version_1_use_statement'] = "INVALID_REP_USE_STATEMENT"
+        digital_object_row['file_version_1_file_uri'] = "file-uri"
+        digital_object_row['file_version_1_use_statement'] = "INVALID_USE_STATEMENT"
 
         csv_string = CSV.generate(col_sep: ',') do |csv|
           csv << columns
@@ -938,8 +856,8 @@ describe "Import Digital Objects" do
 
         expect(report.terminal_error).to eq(nil)
         expect(report.row_count).to eq(1)
-        rep_use_statement_error = "Cannot create the digital object INVALID: file_version_use_statement: 'INVALID_REP_USE_STATEMENT'. Must be one of: application, application-pdf, audio-clip, audio-master, audio-master-edited, audio-service, image-master, image-master-edited, image-service, image-service-edited, image-thumbnail, test-data, text-codebook, text-data_definition, text-georeference, text-ocr-edited, text-ocr-unedited, text-tei-transcripted, text-tei-translated, video-clip, video-master, video-master-edited, video-service, video-streaming, text-json"
-        expect(report.rows[0].errors).to include(rep_use_statement_error)
+        use_statement_error = "Cannot create the digital object INVALID: file_version_use_statement: 'INVALID_USE_STATEMENT'. Must be one of: application, application-pdf, audio-clip, audio-master, audio-master-edited, audio-service, image-master, image-master-edited, image-service, image-service-edited, image-thumbnail, test-data, text-codebook, text-data_definition, text-georeference, text-ocr-edited, text-ocr-unedited, text-tei-transcripted, text-tei-translated, video-clip, video-master, video-master-edited, video-service, video-streaming, text-json"
+        expect(report.rows[0].errors).to include(use_statement_error)
         expect(report.rows[0].archival_object_id).to eq @archival_object.uri
         expect(report.rows[0].archival_object_display).to include @archival_object.title
 
@@ -978,7 +896,7 @@ describe "Import Digital Objects" do
         sheet[5][find_index].change_contents('file-uri')
 
         find_index = column_names.find_index('file_version_1_use_statement')
-        sheet[5][find_index].change_contents('INVALID_REP_USE_STATEMENT')
+        sheet[5][find_index].change_contents('INVALID_USE_STATEMENT')
 
         xlsx_filename = "bulk_import_template_#{@now}_#{SecureRandom.uuid}.xlsx"
         xlsx_path = File.join(Dir.tmpdir, xlsx_filename)
@@ -995,8 +913,8 @@ describe "Import Digital Objects" do
 
         expect(report.terminal_error).to eq(nil)
         expect(report.row_count).to eq(1)
-        rep_use_statement_error = "Cannot create the digital object INVALID: file_version_use_statement: 'INVALID_REP_USE_STATEMENT'. Must be one of: application, application-pdf, audio-clip, audio-master, audio-master-edited, audio-service, image-master, image-master-edited, image-service, image-service-edited, image-thumbnail, test-data, text-codebook, text-data_definition, text-georeference, text-ocr-edited, text-ocr-unedited, text-tei-transcripted, text-tei-translated, video-clip, video-master, video-master-edited, video-service, video-streaming, text-json"
-        expect(report.rows[0].errors).to include(rep_use_statement_error)
+        use_statement_error = "Cannot create the digital object INVALID: file_version_use_statement: 'INVALID_USE_STATEMENT'. Must be one of: application, application-pdf, audio-clip, audio-master, audio-master-edited, audio-service, image-master, image-master-edited, image-service, image-service-edited, image-thumbnail, test-data, text-codebook, text-data_definition, text-georeference, text-ocr-edited, text-ocr-unedited, text-tei-transcripted, text-tei-translated, video-clip, video-master, video-master-edited, video-service, video-streaming, text-json"
+        expect(report.rows[0].errors).to include(use_statement_error)
         expect(report.rows[0].archival_object_id).to eq @archival_object.uri
         expect(report.rows[0].archival_object_display).to include @archival_object.title
 
@@ -1154,8 +1072,8 @@ describe "Import Digital Objects" do
         digital_object_row['res_uri'] = @resource.uri
         digital_object_row['ao_uri'] = @archival_object.uri
         digital_object_row['digital_object_title'] = "Digital Object Title #{@now}"
-        digital_object_row['file_version_1_file_uri'] = "rep-file-uri"
-        digital_object_row['file_version_1_file_format_name'] = "INVALID_REP_FILE_FORMAT"
+        digital_object_row['file_version_1_file_uri'] = "file-uri"
+        digital_object_row['file_version_1_file_format_name'] = "INVALID_FILE_FORMAT"
 
         csv_string = CSV.generate(col_sep: ',') do |csv|
           csv << columns
@@ -1179,8 +1097,8 @@ describe "Import Digital Objects" do
 
         expect(report.terminal_error).to eq(nil)
         expect(report.row_count).to eq(1)
-        rep_file_format_error = "Cannot create the digital object INVALID: file_version_file_format_name: 'INVALID_REP_FILE_FORMAT'. Must be one of: aiff, avi, gif, jpeg, mp3, pdf, tiff, txt, iiif"
-        expect(report.rows[0].errors).to include(rep_file_format_error)
+        file_format_error = "Cannot create the digital object INVALID: file_version_file_format_name: 'INVALID_FILE_FORMAT'. Must be one of: aiff, avi, gif, jpeg, mp3, pdf, tiff, txt, iiif"
+        expect(report.rows[0].errors).to include(file_format_error)
         expect(report.rows[0].archival_object_id).to eq @archival_object.uri
         expect(report.rows[0].archival_object_display).to include @archival_object.title
 
@@ -1216,10 +1134,10 @@ describe "Import Digital Objects" do
         sheet[5][find_index].change_contents("Digital Object Title #{@now}")
 
         find_index = column_names.find_index('file_version_1_file_uri')
-        sheet[5][find_index].change_contents('rep-file-uri')
+        sheet[5][find_index].change_contents('file-uri')
 
         find_index = column_names.find_index('file_version_1_file_format_name')
-        sheet[5][find_index].change_contents('INVALID_REP_FILE_FORMAT')
+        sheet[5][find_index].change_contents('INVALID_FILE_FORMAT')
 
         xlsx_filename = "bulk_import_template_#{@now}_#{SecureRandom.uuid}.xlsx"
         xlsx_path = File.join(Dir.tmpdir, xlsx_filename)
@@ -1236,8 +1154,8 @@ describe "Import Digital Objects" do
 
         expect(report.terminal_error).to eq(nil)
         expect(report.row_count).to eq(1)
-        rep_file_format_error = "Cannot create the digital object INVALID: file_version_file_format_name: 'INVALID_REP_FILE_FORMAT'. Must be one of: aiff, avi, gif, jpeg, mp3, pdf, tiff, txt, iiif"
-        expect(report.rows[0].errors).to include(rep_file_format_error)
+        file_format_error = "Cannot create the digital object INVALID: file_version_file_format_name: 'INVALID_FILE_FORMAT'. Must be one of: aiff, avi, gif, jpeg, mp3, pdf, tiff, txt, iiif"
+        expect(report.rows[0].errors).to include(file_format_error)
         expect(report.rows[0].archival_object_id).to eq @archival_object.uri
         expect(report.rows[0].archival_object_display).to include @archival_object.title
 
@@ -1249,7 +1167,7 @@ describe "Import Digital Objects" do
 
   context 'create and assign digital object to an archival object with a repeatable file version' do
     context 'when provided file is CSV' do
-      it 'creates a digital object with a single representative file version' do
+      it 'creates a digital object with a single display thumbnail file version' do
         digital_object_count_before = ::DigitalObject.count
 
         csv_template_path = TEMPLATES_DIR + "/bulk_import_DO_template.csv"
@@ -1264,7 +1182,8 @@ describe "Import Digital Objects" do
         digital_object_row['ao_uri'] = @archival_object.uri
         digital_object_row['digital_object_title'] = "Digital Object Title #{@now}"
         digital_object_row['file_version_1_file_uri'] = "http://example.com/av1"
-        digital_object_row['file_version_1_is_representative'] = "true"
+        digital_object_row['file_version_1_publish'] = "true"
+        digital_object_row['file_version_1_is_display_thumbnail'] = "true"
         digital_object_row['file_version_1_use_statement'] = "image-service"
 
         csv_string = CSV.generate(col_sep: ',') do |csv|
@@ -1295,12 +1214,12 @@ describe "Import Digital Objects" do
         digital_object = ::DigitalObject.to_jsonmodel(digital_objects_created[0].id)
 
         expect(digital_object.file_versions.length).to eq 1
-        expect(digital_object.file_versions[0]['is_representative']).to be true
+        expect(digital_object.file_versions[0]['is_display_thumbnail']).to be true
         expect(digital_object.file_versions[0]['file_uri']).to eq "http://example.com/av1"
         expect(digital_object.file_versions[0]['use_statement']).to eq 'image-service'
       end
 
-      it 'creates a digital object with two file versions, one representative' do
+      it 'creates a digital object with two file versions, a display thumbnail and a display link' do
         digital_object_count_before = ::DigitalObject.count
 
         csv_data = CSV.read(TEMPLATES_DIR + "/bulk_import_DO_template.csv")
@@ -1312,10 +1231,13 @@ describe "Import Digital Objects" do
         digital_object_row['res_uri'] = @resource.uri
         digital_object_row['ao_uri'] = @archival_object.uri
         digital_object_row['digital_object_title'] = "Digital Object Title #{@now}"
-        digital_object_row['file_version_1_file_uri'] = "http://example.com/rep"
-        digital_object_row['file_version_1_is_representative'] = "true"
+        digital_object_row['file_version_1_file_uri'] = "http://example.com/display-thumbnail"
+        digital_object_row['file_version_1_publish'] = "true"
+        digital_object_row['file_version_1_is_display_thumbnail'] = "true"
         digital_object_row['file_version_1_use_statement'] = "image-service"
-        digital_object_row['file_version_2_file_uri'] = "http://example.com/nonrep"
+        digital_object_row['file_version_2_file_uri'] = "http://example.com/display-link"
+        digital_object_row['file_version_2_publish'] = "true"
+        digital_object_row['file_version_2_is_display_link'] = "true"
         digital_object_row['file_version_2_use_statement'] = "image-thumbnail"
 
         csv_string = CSV.generate(col_sep: ',') do |csv|
@@ -1346,9 +1268,89 @@ describe "Import Digital Objects" do
         digital_object = ::DigitalObject.to_jsonmodel(digital_objects_created[0].id)
 
         expect(digital_object.file_versions.length).to eq 2
-        expect(digital_object.file_versions.map { |fv| fv['is_representative'] }).to contain_exactly(true, false)
+        expect(digital_object.file_versions.map { |fv| fv['is_display_thumbnail'] }).to contain_exactly(true, false)
+        expect(digital_object.file_versions.map { |fv| fv['is_display_link'] }).to contain_exactly(false, true)
         expect(digital_object.file_versions.map { |fv| fv['file_uri'] }).to contain_exactly(
-          "http://example.com/rep", "http://example.com/nonrep")
+          "http://example.com/display-thumbnail", "http://example.com/display-link")
+      end
+
+      it 'reports an error for an unpublished display thumbnail file version and creates no digital object' do
+        digital_object_count_before = ::DigitalObject.count
+
+        csv_data = CSV.read(TEMPLATES_DIR + "/bulk_import_DO_template.csv")
+        columns = csv_data[0]
+        column_explanations = csv_data[1]
+
+        digital_object_row = {}
+        columns.each { |column| digital_object_row[column] = nil }
+
+        digital_object_row['res_uri'] = @resource.uri
+        digital_object_row['ao_uri'] = @archival_object.uri
+        digital_object_row['digital_object_title'] = "Digital Object Title #{@now}"
+        digital_object_row['file_version_1_file_uri'] = "http://example.com/unpublished-thumbnail"
+        digital_object_row['file_version_1_publish'] = "FALSE"
+        digital_object_row['file_version_1_is_display_thumbnail'] = "TRUE"
+
+        csv_string = CSV.generate(col_sep: ',') do |csv|
+          csv << columns
+          csv << column_explanations
+          csv << digital_object_row.values
+        end
+
+        csv_filename = "bulk_import_DO_template_#{@now}_#{SecureRandom.uuid}.csv"
+        csv_path = File.join(Dir.tmpdir, csv_filename)
+        File.write(csv_path, csv_string)
+
+        opts = { :repo_id => @resource[:repo_id], :rid => @resource[:id],
+                 :type => "resource", :filename => csv_filename,
+                 :filepath => csv_path, :load_type => "digital_object" }
+        importer = ImportDigitalObjects.new(opts[:filepath], "csv", @current_user, opts)
+        report = importer.run
+
+        expect(report.terminal_error).to eq(nil)
+        expect(report.row_count).to eq(1)
+        expect(report.rows[0].errors).to include(
+          "Column file_version_1_is_display_thumbnail is TRUE but file_version_1_publish is not TRUE; " \
+          "a file version must be published to be the display thumbnail or display link"
+        )
+        expect(::DigitalObject.count).to eq digital_object_count_before
+      end
+
+      describe 'two file versions marked as display thumbnail' do
+        let(:repeated) {
+          I18n.t('bulk_import.error.file_version_display_flag_repeated',
+                 :columns => 'file_version_1_is_display_thumbnail, file_version_2_is_display_thumbnail',
+                 :field => 'is_display_thumbnail')
+        }
+
+        def import_two_display_thumbnails(validate_only)
+          csv_data = CSV.read(TEMPLATES_DIR + "/bulk_import_DO_template.csv")
+          columns, column_explanations = columns_with_second_file_version(csv_data[0], csv_data[1])
+          row = columns.to_h { |column| [column, nil] }
+          row.merge!('res_uri' => @resource.uri, 'ao_uri' => @archival_object.uri,
+                     'digital_object_title' => "Digital Object Title #{@now}")
+          [1, 2].each do |index|
+            row.merge!("file_version_#{index}_file_uri" => "http://example.com/thumbnail-#{index}.jpg",
+                       "file_version_#{index}_publish" => 'TRUE',
+                       "file_version_#{index}_is_display_thumbnail" => 'TRUE')
+          end
+          import_digital_object_csv(columns, column_explanations, row, validate_only: validate_only)
+        end
+
+        it 'reports the error and saves nothing from the row' do
+          report = nil
+          expect { report = import_two_display_thumbnails(false) }.not_to change { ::DigitalObject.count }
+
+          expect(report.rows[0].errors).to eq([repeated, I18n.t('bulk_import.error.dig_row_not_saved')])
+        end
+
+        it 'reports the error in a validation run' do
+          report = import_two_display_thumbnails(true)
+
+          expect(report.rows[0].errors).to eq(
+            [repeated, I18n.t('bulk_import.object_not_created_be', :what => I18n.t('bulk_import.dig'))]
+          )
+        end
       end
 
       it 'reports an error for each invalid file version and creates no records' do
@@ -1476,6 +1478,33 @@ describe "Import Digital Objects" do
       expect(report.terminal_error).to match(/rep_file_uri/)
     end
 
+    it 'aborts the whole import with a terminal error when an Event field code is duplicated' do
+      csv_data = CSV.read(TEMPLATES_DIR + "/bulk_import_DO_template.csv")
+      columns = csv_data[0] + ['event_1_type']
+      column_explanations = csv_data[1] + ['Duplicate Event type']
+      csv_filename, csv_path = build_do_csv(columns, column_explanations)
+
+      report = run_guard_import(csv_filename, csv_path)
+
+      duplicate_message = I18n.t('bulk_import.error.duplicates', :codes => ' event_1_type,')
+      expect(duplicate_message).not_to include('translation missing')
+      expect(report.terminal_error).to include(duplicate_message)
+    end
+
+    it 'aborts the import when the removed is_representative file version column is present' do
+      csv_data = CSV.read(TEMPLATES_DIR + "/bulk_import_DO_template.csv")
+      columns = csv_data[0] + ['file_version_1_is_representative']
+      column_explanations = csv_data[1] + ['File Version(1) Is Representative']
+      csv_filename, csv_path = build_do_csv(columns, column_explanations) do |row|
+        row['file_version_1_file_uri'] = "http://example.com/legacy"
+        row['file_version_1_is_representative'] = "true"
+      end
+
+      report = run_guard_import(csv_filename, csv_path)
+
+      expect(report.terminal_error).to match(/file_version_1_is_representative/)
+    end
+
     it 'does not flag any column when the spreadsheet matches the current template' do
       csv_data = CSV.read(TEMPLATES_DIR + "/bulk_import_DO_template.csv")
       csv_filename, csv_path = build_do_csv(csv_data[0], csv_data[1])
@@ -1541,6 +1570,10 @@ describe "Import Digital Objects" do
           :namespace => "extent",
           :invented => "extent_1_bogus",
           :malformed_extra => %w[extent__portion extent_x_portion],
+        },
+        {
+          :namespace => "event",
+          :invented => "event_1_bogus",
         },
       ]
 
@@ -1992,7 +2025,7 @@ describe "Import Digital Objects" do
       columns = csv_data[0].dup
       column_explanations = csv_data[1].dup
       extra_indices.each do |idx|
-        next if %w[1 2].include?(idx)
+        next if idx == "1"
 
         columns += agent_1_headers.map { |c| c.sub(/\Aagent_1_/, "agent_#{idx}_") }
         column_explanations += agent_1_headers.map { "Agent(#{idx})" }
@@ -2008,15 +2041,15 @@ describe "Import Digital Objects" do
       import_digital_object_csv(columns, column_explanations, row)
     end
 
-    it 'imports both displayed canonical groups and all three supported Agent types' do
+    it 'imports the displayed group and renumbered groups for all three supported Agent types' do
       report = run_agent_import(
-        'agent_1_agent_type' => 'agent_person',
+        'agent_1_agent_type' => 'person',
         'agent_1_header' => "Person one #{@now}",
         'agent_1_role' => "Creator",
-        'agent_2_agent_type' => 'agent_family',
+        'agent_2_agent_type' => 'family',
         'agent_2_header' => "Family two #{@now}",
         'agent_2_role' => "Creator",
-        'agent_3_agent_type' => 'agent_corporate_entity',
+        'agent_3_agent_type' => 'corporate_entity',
         'agent_3_header' => "Corporate three #{@now}",
         'agent_3_role' => "Creator",
       )
@@ -2036,7 +2069,7 @@ describe "Import Digital Objects" do
     it 'links an existing Agent by numeric record ID' do
       linked = create(:json_agent_person)
       report = run_agent_import(
-        'agent_1_agent_type' => 'agent_person',
+        'agent_1_agent_type' => 'person',
         'agent_1_record_id' => linked.id,
       )
 
@@ -2056,10 +2089,10 @@ describe "Import Digital Objects" do
       original_count = AgentPerson.count
 
       report = run_agent_import(
-        'agent_1_agent_type' => 'agent_person',
+        'agent_1_agent_type' => 'person',
         'agent_1_header' => header,
         'agent_1_role' => "Creator",
-        'agent_2_agent_type' => 'agent_person',
+        'agent_2_agent_type' => 'person',
         'agent_2_header' => header,
         'agent_2_role' => "Creator",
       )
@@ -2081,7 +2114,7 @@ describe "Import Digital Objects" do
         'agent_1_header' => nil,
         'agent_1_role' => nil,
         'agent_1_relator' => nil,
-        'agent_5_agent_type' => 'agent_person',
+        'agent_5_agent_type' => 'person',
         'agent_5_header' => "Person five #{@now}",
         'agent_5_role' => "Creator",
         'agent_9_agent_type' => nil,
@@ -2089,7 +2122,7 @@ describe "Import Digital Objects" do
         'agent_9_header' => nil,
         'agent_9_role' => nil,
         'agent_9_relator' => nil,
-        'agent_10_agent_type' => 'agent_family',
+        'agent_10_agent_type' => 'family',
         'agent_10_header' => "Family ten #{@now}",
         'agent_10_role' => "Creator",
       )
@@ -2107,7 +2140,7 @@ describe "Import Digital Objects" do
 
     it 'groups Agent fields that share an index' do
       report = run_agent_import(
-        'agent_5_agent_type' => 'agent_corporate_entity',
+        'agent_5_agent_type' => 'corporate_entity',
         'agent_5_header' => "Corporate five #{@now}",
         'agent_5_role' => "Source",
         'agent_5_relator' => "aut",
@@ -2133,9 +2166,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to include(
         I18n.t("bulk_import.error.agent_missing_identity", :num => 1))
 
-      digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
-      expect(digital_object.linked_agents).to eq([])
+      expect(DigitalObject.where(:title => "Digital Object Title #{@now}").count).to eq(0)
     end
 
     it 'reports a relator-only Agent group instead of silently dropping it' do
@@ -2147,9 +2178,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to include(
         I18n.t("bulk_import.error.agent_missing_identity", :num => 1))
 
-      digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
-      expect(digital_object.linked_agents).to eq([])
+      expect(DigitalObject.where(:title => "Digital Object Title #{@now}").count).to eq(0)
     end
 
     it 'reports a missing Agent type instead of silently dropping the group' do
@@ -2162,25 +2191,43 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to include(
         I18n.t("bulk_import.error.agent_missing_type", :num => 1))
 
-      digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
-      expect(digital_object.linked_agents).to eq([])
+      expect(DigitalObject.where(:title => "Digital Object Title #{@now}").count).to eq(0)
     end
 
     it 'reports an unsupported Agent type instead of silently dropping the group' do
       report = run_agent_import(
-        'agent_1_agent_type' => 'agent_software',
-        'agent_1_header' => "Software one #{@now}",
+        'agent_1_agent_type' => 'xyz',
+        'agent_1_header' => "Unsupported one #{@now}",
         'agent_1_role' => "Creator",
       )
 
       expect(report.terminal_error).to be_nil
       expect(report.rows[0].errors).to include(
-        I18n.t("bulk_import.error.agent_unsupported_type", :num => 1, :agent_type => 'agent_software'))
+        I18n.t("bulk_import.error.agent_unsupported_type", :num => 1, :accepted => "family, corporate_entity, person"))
+      expect(report.rows[0].errors.join(" ")).not_to include("xyz")
+
+      expect(DigitalObject.where(:title => "Digital Object Title #{@now}").count).to eq(0)
+    end
+
+    it 'accepts uppercase and padded Agent types' do
+      report = run_agent_import(
+        'agent_1_agent_type' => ' PERSON ',
+        'agent_1_header' => "Padded person #{@now}",
+        'agent_1_role' => "Creator",
+        'agent_2_agent_type' => "\tCorporate_Entity\n",
+        'agent_2_header' => "Padded corporate #{@now}",
+        'agent_2_role' => "Creator",
+      )
+
+      expect(report.terminal_error).to be_nil
+      expect(report.rows[0].errors).to eq([])
 
       digital_object = ::DigitalObject.to_jsonmodel(
         DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
-      expect(digital_object.linked_agents).to eq([])
+      expect(linked_agent_summaries(digital_object)).to match_array([
+        { :title => "Padded person #{@now}", :jsonmodel_type => "agent_person", :role => "creator" },
+        { :title => "Padded corporate #{@now}", :jsonmodel_type => "agent_corporate_entity", :role => "creator" },
+      ])
     end
   end
 
@@ -2325,7 +2372,7 @@ describe "Import Digital Objects" do
       restrictions
       note_9_publish
       file_version_2_publish
-      file_version_2_is_representative
+      file_version_2_is_display_thumbnail
       user_defined_boolean_1
       user_defined_boolean_2
       user_defined_boolean_3
@@ -2334,6 +2381,7 @@ describe "Import Digital Objects" do
 
     def importer_for(row_hash)
       importer = ImportDigitalObjects.new(nil, "csv", @current_user, {}, nil)
+      importer.instance_variable_set(:@headers, row_hash.keys)
       importer.instance_variable_set(:@row_hash, row_hash)
       importer.instance_variable_set(:@report, BulkImportReport.new)
       importer.instance_variable_set(:@notes_handler, NotesHandler.new)
@@ -2375,8 +2423,8 @@ describe "Import Digital Objects" do
     def file_version_boolean(index, field, token)
       row = {
         "file_version_#{index}_file_uri" => "http://example.com/file-version-#{index}",
-        "file_version_#{index}_publish" => (field == :publish ? token : false),
-        "file_version_#{index}_is_representative" => (field == :is_representative ? token : false),
+        "file_version_#{index}_publish" => (field == :publish ? token : true),
+        "file_version_#{index}_is_display_thumbnail" => (field == :is_display_thumbnail ? token : false),
       }
       importer_for(row).file_versions.first[field]
     end
@@ -2408,8 +2456,8 @@ describe "Import Digital Objects" do
         note_publish(Regexp.last_match(1), token)
       when /\Afile_version_(\d+)_publish\z/
         file_version_boolean(Regexp.last_match(1), :publish, token)
-      when /\Afile_version_(\d+)_is_representative\z/
-        file_version_boolean(Regexp.last_match(1), :is_representative, token)
+      when /\Afile_version_(\d+)_is_display_thumbnail\z/
+        file_version_boolean(Regexp.last_match(1), :is_display_thumbnail, token)
       end
     end
 
@@ -2441,12 +2489,12 @@ describe "Import Digital Objects" do
         overrides["note_#{index}_type"] = "bibliography"
         overrides["note_#{index}_label"] = "Label"
         overrides["note_#{index}_content"] = "Content"
-      when /\Afile_version_(\d+)_(publish|is_representative)\z/
+      when /\Afile_version_(\d+)_(publish|is_display_thumbnail)\z/
         index = Regexp.last_match(1)
         leaf = Regexp.last_match(2)
         overrides["file_version_#{index}_file_uri"] = "http://example.com/invalid-#{index}"
         if leaf == "publish"
-          overrides["file_version_#{index}_is_representative"] = "NO"
+          overrides["file_version_#{index}_is_display_thumbnail"] = "NO"
         else
           overrides["file_version_#{index}_publish"] = "NO"
         end
@@ -2512,10 +2560,10 @@ describe "Import Digital Objects" do
         "note_9_content" => "Strict note content",
         "file_version_2_file_uri" => "http://example.com/publish",
         "file_version_2_publish" => "YES",
-        "file_version_2_is_representative" => "NO",
-        "file_version_9_file_uri" => "http://example.com/representative",
-        "file_version_9_publish" => "NO",
-        "file_version_9_is_representative" => "YES",
+        "file_version_2_is_display_thumbnail" => "NO",
+        "file_version_9_file_uri" => "http://example.com/display-thumbnail",
+        "file_version_9_publish" => "YES",
+        "file_version_9_is_display_thumbnail" => "YES",
         "user_defined_boolean_1" => "YES",
         "user_defined_boolean_2" => "YES",
         "user_defined_boolean_3" => "YES",
@@ -2529,16 +2577,16 @@ describe "Import Digital Objects" do
       expect(created.count).to eq(1)
       digital_object = ::DigitalObject.to_jsonmodel(created.first.id)
       publish_version = digital_object.file_versions.find { |fv| fv["file_uri"] == "http://example.com/publish" }
-      representative_version = digital_object.file_versions.find { |fv| fv["file_uri"] == "http://example.com/representative" }
+      display_thumbnail_version = digital_object.file_versions.find { |fv| fv["file_uri"] == "http://example.com/display-thumbnail" }
 
       aggregate_failures do
         expect(digital_object["publish"]).to eq(true)
         expect(digital_object["restrictions"]).to eq(true)
         expect(digital_object.notes.first["publish"]).to eq(true)
         expect(publish_version["publish"]).to eq(true)
-        expect(publish_version["is_representative"]).to eq(false)
-        expect(representative_version["is_representative"]).to eq(true)
-        expect(representative_version["publish"]).to eq(true)
+        expect(publish_version["is_display_thumbnail"]).to eq(false)
+        expect(display_thumbnail_version["is_display_thumbnail"]).to eq(true)
+        expect(display_thumbnail_version["publish"]).to eq(true)
         expect(digital_object.user_defined["boolean_1"]).to eq(true)
         expect(digital_object.user_defined["boolean_2"]).to eq(true)
         expect(digital_object.user_defined["boolean_3"]).to eq(true)

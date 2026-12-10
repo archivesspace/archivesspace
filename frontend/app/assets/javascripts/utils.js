@@ -115,21 +115,8 @@ $(function () {
     );
   };
 
-  var clearSelected = function () {
-    $('#archivesSpaceSidebar .as-nav-list > li:not(.sidebar-heading)').each(
-      function () {
-        $(this).attr('aria-selected', 'false');
-      }
-    );
-  };
-
   var initSidebar = function () {
     $('#archivesSpaceSidebar:not(.initialised)').each(function () {
-      $('a', $(this)).click(function (e) {
-        clearSelected();
-        $(this).parent().attr('aria-selected', 'true');
-      });
-
       $(this).addClass('initialised');
     });
     refreshSidebarSubMenus();
@@ -298,7 +285,7 @@ $(function () {
 
       var tooltipOptions = {
         container: 'body',
-        placement: 'auto',
+        placement: $this.data('placement') || 'auto',
       };
       $this.tooltip(tooltipOptions).addClass('initialised');
 
@@ -429,7 +416,7 @@ AS.renderTemplate = function (templateId, data, cb) {
     var templateNode = $('#' + templateId).get(0);
     if (templateNode) {
       var firstNode = templateNode.firstChild;
-      var template = null;
+      var template;
       // Check whether the template is wrapped in <!-- -->
       if (firstNode && (firstNode.nodeType === 8 || firstNode.nodeType === 4)) {
         template = firstNode.data.toString();
@@ -770,10 +757,6 @@ AS.initAddAsYouGoActions = function ($form, $list) {
   init();
 };
 
-// Used by all tree layouts -- sets the initial height for the tree pane... but can
-// be overridden by a user's cookie value
-AS.DEFAULT_TREE_PANE_HEIGHT = 100;
-
 AS.resetScrollSpy = function () {
   // reset the scrollspy plugin
   // so the headers update the status of the sidebar
@@ -837,8 +820,7 @@ AS.initSubRecordSorting = function ($list) {
     $list.children('li').each(function () {
       var $child = $(this);
       if (!$child.hasClass('sort-enabled')) {
-        // Duplicate shared/_grip_svg.html.erb, tweak height, width, viewbox
-        // for consistency with tree_renderers.js.erb
+        // Duplicate shared/_grip_svg.html.erb with dimensions suited to subrecords.
         const grip_svg = `
 <svg height="32" width="20" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
   <path d="M7 2a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM7 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM7 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm-3 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm-3 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>
@@ -1035,6 +1017,46 @@ $(function () {
   });
 });
 
+AS.clickRecordFormSaveButton = function () {
+  if (document.querySelector('.modal.show')) return;
+
+  const focused = document.activeElement;
+  const form =
+    (focused && focused.closest('form.aspace-record-form')) ||
+    document.querySelector('form.aspace-record-form');
+  if (!form) return;
+
+  const saveButton = form.querySelector(
+    'button[type="submit"].btn-primary:not([name="plus_one"])'
+  );
+  if (saveButton) saveButton.click();
+};
+
+AS.closeRecordForm = function () {
+  if (document.querySelector('.modal.show')) return;
+
+  const closeButton = document.querySelector('.js-tree-toolbar-finish-editing');
+  if (closeButton) {
+    // An inline "new child" form sets the hash to #new: nothing to close yet.
+    if (location.hash === '#new') return;
+
+    const disabled =
+      closeButton.classList.contains('disabled') ||
+      closeButton.getAttribute('aria-disabled') === 'true';
+    if (!disabled) closeButton.click();
+    return;
+  }
+
+  const focused = document.activeElement;
+  const form =
+    (focused && focused.closest('form.aspace-record-form')) ||
+    document.querySelector('form.aspace-record-form');
+  if (!form) return;
+
+  const target = form.dataset.readonlyPath;
+  if (target) window.location.href = target + location.hash;
+};
+
 // shortcuts
 $(function () {
   var initFormShortcuts = function () {
@@ -1078,21 +1100,12 @@ $(function () {
     switch (String.fromCharCode(event.which).toLowerCase()) {
       case 's': {
         event.preventDefault();
-        const $form = $('form.aspace-record-form');
-        if ($form.length) {
-          var input = $('<input>')
-            .attr('type', 'hidden')
-            .attr('name', 'ignorewarnings')
-            .val('true');
-          $form.append($(input));
-          $form.submit();
-        }
+        AS.clickRecordFormSaveButton();
         break;
       }
       case 'x': {
         event.preventDefault();
-        const readonlyPath = location.pathname.replace(/\/edit$/, '');
-        window.location.href = readonlyPath + location.hash;
+        AS.closeRecordForm();
         break;
       }
     }

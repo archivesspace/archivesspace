@@ -282,7 +282,10 @@ de:
     image_url_tooltip: "<p>Eine entfernte URL oder ein Pfad zu einer lokalen Datei, die ein Branding-Bild
       (wie ein Logo oder ein Siegel) enthält, das in den Online-Findmitteln des Aufbewahrungsorts verwendet
       werden soll. Dieses Bild erscheint auf den öffentlichen PDFs, den internen PDFs und auf der Seite
-      des Aufbewahrungsorts.</p>\n"
+      des Aufbewahrungsorts.</p>\n<p>Das Bild muss im Internet frei zugänglich sein und darf keine Anmeldung
+      erfordern. Einige Websites blockieren das Herunterladen ihrer Bilder durch ArchivesSpace. Wenn Ihr
+      Logo auf der Seite des Aufbewahrungsorts erscheint, aber nicht in den PDFs, verwenden Sie ein Bild,
+      das auf Ihrer eigenen Website gespeichert ist.</p>\n"
     publish_tooltip: "<p>Gibt an, ob dieser Aufbewahrungsort und jede darin enthaltene Aufzeichnung auf
       öffentlichen Besucher-Schnittstellen veröffentlicht wird.</p>\n"
     _plural: Aufbewahrungsorte
@@ -1447,10 +1450,11 @@ de:
     identifier: Signatur
     caption: Beschriftung
     is_representative: Repräsentativ
+    is_display_thumbnail: Anzeige-Vorschaubild
+    is_display_link: Anzeige-Link
     checksum_tooltip: "<p>Eine digitale Signatur zur Überwachung der Integrität und Authentizität einer
       digitalen Datei.</p>\n"
     _plural: Dateiversionen
-    file: Datei
     xlink_actuate_attribute_tooltip: "<p>Ein XLink-Attribut, das beim Export verwendet wird, um anzugeben,
       wie das digitale Objekt angezeigt werden soll (z.B. ob der Link automatisch erfolgt oder vom Benutzer
       angefordert werden muss). Es wird in Verbindung mit dem XLink Show-Attribut verwendet.</p>\n"
@@ -1964,6 +1968,11 @@ de:
     default_values_tooltip: Ob neue Eingangs- und Ressourcenaufzeichnungen mit Standardwerten 
       vorbefüllt werden sollen.
     sort_direction_tooltip: Standardrichtung zum Sortieren der Ergebnisse.
+    actions_column_position: Position der Aktionsschaltflächen (Ansehen/Bearbeiten)
+    actions_column_position_tooltip: Ob die Schaltflächen Ansehen und Bearbeiten links oder rechts in jeder Zeile einer Ergebnistabelle erscheinen.
+    actions_column_position_options:
+      start: Links
+      end: Rechts
     classification_browse_section: Spalten der Klassifizerung beim Blättern
     repositories_browse_section: Spalten des Aufbewahrungsorts beim Blättern
     locale: Sprachauswahl
@@ -1994,7 +2003,7 @@ de:
     note_order_section: Anmerkungsreihenfolge
     _singular: Standardeinstellungen
     _plural: Standardeinstellungen
-    publish_tooltip: Ob neue Datensätze standardmäßig veröffentlicht werden sollen.
+    publish_tooltip: Ob neue Datensätze standardmäßig veröffentlicht werden sollen. Dies kann durch Vorlagen für Standardwerte überschrieben werden, wenn das Kontrollkästchen „Datensätze vorbefüllen?“ aktiviert ist.
     show_suppressed_tooltip: Ob unterdrückte Aufzeichnungen, die Sie beim Blättern sehen können, 
       angezeigt werden sollen.
     default_values: Datensätze vorbefüllen?
@@ -2307,6 +2316,8 @@ de:
     mixed_content_disallowed_tag: "Nicht erlaubtes HTML-Tag erkannt. Aus Sicherheitsgründen sind Tags
       wie &lt;script&gt;, &lt;style&gt;, &lt;iframe&gt; und Formularelemente in Feldern mit gemischtem
       Inhalt nicht zulässig."
+    display_thumbnail_must_be_published: Muss veröffentlicht sein, um das Anzeige-Vorschaubild zu sein
+    display_link_must_be_published: Muss veröffentlicht sein, um der Anzeige-Link zu sein
   import_job:
     bulk_import_csv: Massenimport von AO-CSV
     bulk_import_DO_xlsx: Massenimport von DO-XLSX
@@ -2703,11 +2714,21 @@ de:
       invalid_record_id: "Die Datensatz-ID in Gruppe %{index} muss eine numerische ID oder eine vollständige Datensatz-URI sein; erhalten %{record_id}"
       unrecognized_record_uri: "Unbekannte Datensatz-URI in Gruppe %{index}: %{record_id}"
       agent_type_uri_mismatch: "Akteur-Gruppe %{index} hat den Akteur-Typ %{agent_type}, der nicht zur Datensatz-URI %{record_id} passt"
-      unrecognized_boolean: "Spalte %{column} erfordert einen booleschen Wert; erhalten '%{value}', muss einer der folgenden sein: 1, T, Y, YES, TRUE, 0, F, N, NO, FALSE, oder leer, um den Standardwert zu verwenden"
+      unrecognized_boolean: "Spalte %{column} erfordert einen booleschen Wert; erhalten '%{value}', muss einer der folgenden sein: %{accepted}, oder leer, um den Standardwert zu verwenden"
       unconfigured_headers: "Unbekannte CSV-Spaltenüberschriften: %{columns}"
       bad_headers: "Ungültige CSV-Spaltenüberschriften: %{columns}"
       duplicate_file_version_headers: "Doppelte Dateiversions-Spalten: %{columns}"
       csv_syntax_error: "CSV-Importfehler (%{type}): %{element}"
+      event_without_digital_object: "Ereignisgruppe %{index} darf nur in einer Zeile ausgefüllt werden, die ein Digitales Objekt erstellt, nicht eine Komponente des digitalen Objekts"
+      event_required_field: "Ereignisgruppe %{index}, Feld %{field}, ist erforderlich"
+      event_date_required: "Ereignisgruppe %{index} erfordert %{begin_field} oder %{expression_field}"
+      event_field_requires_date: "Ereignisgruppe %{index}, Feld %{field}, erfordert %{begin_field} oder %{expression_field}: '%{value}'"
+      event_agent_type_with_uri: "Ereignisgruppe %{index}, Feld %{field}, muss leer sein, wenn %{record_field} eine URI ist: '%{value}'"
+      event_agent_unsupported_type: "Ereignisgruppe %{index}, Feld %{field}, ist kein unterstützter Agententyp: '%{value}'; Zulässige Werte: %{accepted}"
+      event_invalid_date_begin: "Ereignisgruppe %{index}, Feld %{field}, ist kein gültiges Datum; verwenden Sie JJJJ, JJJJ-MM oder JJJJ-MM-TT: '%{value}'"
+      event_invalid_agent_record_id: "Ereignisgruppe %{index}, Feld %{field}, muss eine numerische ID oder eine vollständige Agenten-URI sein: '%{value}'"
+      event_invalid_controlled_value: "Ereignisgruppe %{index}, Feld %{field}, ist kein Wert in seiner Aufzählungs-Liste: '%{value}'"
+      event_agent_not_found: "Ereignisgruppe %{index}, Feld %{field}, entspricht keinem vorhandenen Agenten: '%{value}'"
   bulk_import:
     processing_row: Verarbeite Zeile %{row}
     max_file_info: '%{size}K und %{rows} Zeilen'
@@ -2731,6 +2752,9 @@ de:
         [%{row_uri}] überein
       title: Fehlender Titel
       title_and_date: Fehlende Definition von Titel UND Definition des Gültigkeitsdatums
+      note_text_missing: "%{note_column} ist leer, ist aber erforderlich, wenn eine dieser Spalten einen Wert enthält: %{columns}"
+      restriction_date_format: "Ungültiges Datum (%{column}: '%{value}' ist kein gültiges Datum im Format JJJJ-MM-TT)"
+      restriction_date_order: "Ungültiges Datum (%{column}: Enddatum '%{end_date}' darf nicht vor dem Anfangsdatum '%{begin_date}' liegen)"
       hier_miss: Fehlende Hierarchie -- muss eine Zahl größer als 0 sein
       hier_zero: Hierarchie muss größer als 0 sein
       hier_wrong_resource: Wollten Sie die Bearbeitung mit einem ausgewählten Archiv-Objekt starten?
@@ -2749,7 +2773,22 @@ de:
         werden: %{why}"
       bad_role: "Akteur-Verknüpfung kann nicht erstellt werden: '%{label}' ist keine gültige Rolle"
       dig_unassoc: 'Archiv-Objekt mit zugehörigem digitalen Objekt kann nicht gespeichert werden: %{msg}'
+      dig_row_not_saved: "Aus dieser Zeile wurde nichts gespeichert, da das digitale Objekt nicht erstellt werden konnte"
+      dig_representative_existing: 'Instanz des digitalen Objekts kann nicht repräsentativ gemacht werden: Das Archiv-Objekt hat bereits eine repräsentative Instanz'
+      dig_representative_earlier_row: 'Instanz des digitalen Objekts kann nicht repräsentativ gemacht werden: Zeile %{row} macht eine andere Instanz des Archiv-Objekts repräsentativ'
       dig_validation: Das digitale Objekt kann nicht erstellt werden %{err}
+      event_validation: "Ereignisgruppe %{group} (%{type}) kann nicht erstellt werden: %{err}"
+      invalid_event_type: "Ereignisgruppe %{group}, Feld %{field}, ist kein vorhandener Ereignistyp: '%{value}'"
+      invalid_event_outcome: "Ereignisgruppe %{group}, Feld %{field}, ist kein vorhandenes Ergebnis des Ereignisses: '%{value}'"
+      event_required_field: "Ereignisgruppe %{group}, Feld %{field}, ist erforderlich"
+      invalid_event_date: "Ereignisgruppe %{group}, Feld %{field}, ist kein gültiges Ereignisdatum: '%{value}'"
+      invalid_event_date_label: "Ereignisgruppe %{group}, Feld %{field}, ist keine vorhandene Datumsbezeichnung: '%{value}'"
+      event_date_label_without_date: "Ereignisgruppe %{group}, Feld %{field}, erfordert ein Datum: '%{value}'"
+      event_agent_type_with_uri: "Ereignisgruppe %{group}, Feld %{field}, muss leer sein, wenn %{record_field} eine URI ist: '%{value}'"
+      event_agent_unsupported_type: "Ereignisgruppe %{group}, Feld %{field}, ist kein unterstützter Agententyp. Zulässige Werte: %{accepted}"
+      invalid_event_agent_role: "Ereignisgruppe %{group}, Feld %{field}, ist keine vorhandene Ereignis-Agentenrolle: '%{value}'"
+      invalid_event_agent_record_id: "Ereignisgruppe %{group}, Feld %{field}, muss eine numerische ID oder eine kanonische Agenten-URI sein: '%{value}'"
+      event_agent_not_found: "Ereignisgruppe %{group}, Feld %{field}, entspricht keinem vorhandenen Agenten: '%{value}'"
       validation_error: 'Kann %{what} nicht validieren: %{err}'
       validated: '%{what} validiert'
       lang_code: Sprache (%{lang}) kann nicht validiert werden
@@ -2757,11 +2796,28 @@ de:
       subject_missing_identity: "Thema %{num} erfordert eine Datensatz-ID oder einen Begriff"
       agent_missing_identity: "Agent %{num} erfordert eine Datensatz-ID oder einen Header"
       agent_missing_type: "Agent %{num} erfordert einen Agententyp"
-      agent_unsupported_type: "Agent %{num} hat den nicht unterstützten Agententyp '%{agent_type}'"
+      agent_unsupported_type: "Agent %{num} hat einen nicht unterstützten Agententyp. Zulässige Werte: %{accepted}"
+      agent_required_field: "Agent %{num}, Feld %{field}, ist erforderlich"
+      agent_invalid_value: "Agent %{num}, Feld %{field}, ist kein vorhandener Wert: '%{value}'"
+      agent_unrecognized_boolean: "Agent %{num}, Feld %{field}, erfordert einen booleschen Wert; erhalten: '%{value}', zulässig sind: %{accepted} oder leer, um den Standardwert zu verwenden"
+      agent_incompatible_field: "Agent %{num}, Feld %{field}, ist für den Agent-Typ '%{agent_type}' nicht zulässig. Es wurde kein Agent erstellt oder verknüpft"
+      agent_mode_conflict: "Agent %{num}, Feld %{field}, kann nicht mit Feldern zur Agentenerstellung (%{creation_fields}) kombiniert werden. Es wurde kein Agent erstellt oder verknüpft"
+      agent_invalid_record_id: "Agent %{num}, Feld %{field}, erfordert eine positive numerische ID oder eine kanonische Agent-URI; erhalten: '%{value}'"
+      agent_type_with_uri: "Agent %{num}, Feld %{field}, muss leer sein, wenn die Datensatz-ID eine URI ist; erhalten: '%{value}'"
+      agent_unsupported_uri: "Agent %{num}, Feld %{field}, ist eine URI für einen Agententyp, der hier nicht verwendet werden kann. Zulässige Werte: %{accepted}"
+      agent_not_found: "Agent %{num}, Feld %{field}, entspricht keinem vorhandenen Agent: '%{value}'"
+      agent_uri_header_conflict: "Agent %{num}, Felder %{record_field} und %{header_field}, können nicht zusammen verwendet werden, wenn die Datensatz-ID eine URI ist. Es wurde kein Agent verknüpft"
+      agent_fingerprint_collision: "Agent %{num} wurde nicht erstellt: Ein vorhandener Agent hat dieselben Identifikationsdaten. Um diesen Agenten zu verwenden, verknüpfen Sie ihn über Datensatz-ID oder URI"
+      agent_match_mismatch: "Agent %{num} entspricht Agent %{name} (%{where}), aber diese Werte unterscheiden sich: %{differences}. Um diesen Agenten zu verwenden, verknüpfen Sie ihn über Datensatz-ID oder URI"
+      agent_match_mismatch_earlier_row: "Agent %{num} entspricht Agent %{name}, der in %{row} erstellt würde, aber diese Werte unterscheiden sich: %{differences}. Gleichen Sie diese Werte in beiden Zeilen an"
+      agent_match_difference: "%{field} ist hier '%{supplied}' und bei diesem Agenten '%{existing}'"
+      agent_authority_id_collision: "Agent %{num} wurde nicht erstellt: Ein vorhandener Agent verwendet diese Normdaten-ID bereits. Um diesen Agenten zu verwenden, verknüpfen Sie ihn über Datensatz-ID oder URI"
       process_error: 'Fehler bei der Verarbeitung von %{type} %{num}: %{why}'
-      unrecognized_boolean: "Spalte %{column} erfordert einen booleschen Wert; erhalten '%{value}'"
+      unrecognized_boolean: "Spalte %{column} erfordert einen booleschen Wert; erhalten '%{value}', muss einer der folgenden sein: %{accepted}, oder leer, um den Standardwert zu verwenden"
       invalid_user_defined_integer: "Ungültige benutzerdefinierte Ganzzahl: %{value}"
       invalid_file_version_size: "Spalte %{column} erfordert eine ganze Zahl von Bytes; erhalten '%{value}'"
+      file_version_display_flag_unpublished: "Spalte %{column} ist TRUE, aber %{publish_column} ist nicht TRUE; eine Dateiversion muss veröffentlicht sein, um das Anzeige-Vorschaubild oder der Anzeige-Link zu sein"
+      file_version_display_flag_repeated: "Die Spalten %{columns} sind TRUE; ein digitales Objekt kann nur eine als %{field} markierte Dateiversion haben"
       invalid_user_defined_real: "Ungültige benutzerdefinierte reelle Zahl: %{value}"
       bad_ao_uri: ' mit URI %{uri}'
       bad_accession_uri: 'Akzession mit URI %{uri} nicht gefunden'
@@ -2816,9 +2872,14 @@ de:
     templates: Vorlagen für den Massenimport
     row: Zeile %{row}
     dig_assoc: Digitales Objekt zum Archiv-Objekt hinzugefügt
+    event_created: "Ereignisgruppe %{group} erstellt: %{type}"
+    event_would_be_created: "Ereignisgruppe %{group} würde erstellt werden: %{type}"
     row_error: 'Zeile %{row} wird aufgrund von Fehlern nicht verarbeitet: %{errs}'
     created: '%{what} erstellt: %{id}'
     could_be: '%{what} würde erstellt werden'
+    agent_linked_existing: "Agent %{num} mit vorhandenem Agenten %{name} verknüpft: %{uri}"
+    agent_would_link_existing: "Agent %{num} würde mit vorhandenem Agenten %{name} verknüpft: %{uri}"
+    agent_would_link_earlier_row: "Agent %{num} würde mit Agent %{name} verknüpft, der in %{row} erstellt würde"
     updated: '%{what}: %{id}'
     clip_btn: In die Zwischenablage kopieren
     clip_created: "\t%{what} erstellt: \t%{nm} %{id} %{ref_id}"
@@ -2882,11 +2943,6 @@ de:
     only_validate: Nur validieren
   resource_component:
     _singular: Ressourcenkomponente
-  largetree:
-    reparent_error:
-      title: Verschieben kann nicht durchgeführt werden
-      message: Das Verschieben wurde nicht durchgeführt, weil ein Elternteil nicht sein eigenes Kind
-        werden kann.
   oai_config:
     oai_repository_name_tooltip: OAI-Repository-Name Tooltip
     oai_record_prefix_tooltip: OAI-Datensatz-Präfix-Tooltip

@@ -5,6 +5,8 @@ require 'rails_helper'
 require 'csv'
 
 describe 'Resources', js: true do
+  include EmbeddedSearchHeadingHelpers
+
   before(:all) do
     @repository = create(:repo, repo_code: "resources_test_#{Time.now.to_i}")
     set_repo @repository
@@ -12,36 +14,33 @@ describe 'Resources', js: true do
   end
 
   before(:each) do
-    login_user(@user)
-    ensure_repository_access
-    select_repository(@repository)
+    login_user_and_select_repository(@user, @repository)
+    visit '/'
   end
 
   describe 'accessibility' do
     before(:each) do
-      login_admin
-      ensure_repository_access
-      select_repository(@repository)
+      login_admin_and_select_repository(@repository)
     end
 
     let(:resource) { create(:resource, title: "Resource Title #{Time.now.to_i}") }
 
-    it 'sets the selected state on sidebar elements' do
+    it 'exposes the sidebar as page navigation without tab semantics' do
       visit "resources/#{resource.id}"
       wait_for_ajax
 
-      within "div#archivesSpaceSidebar" do
-        tablist = find "ul.as-nav-list"
+      within "nav#archivesSpaceSidebar[aria-label='#{I18n.t('sidebar.aria_label')}']" do
+        nav_list = find "ul.as-nav-list"
 
-        expect(tablist).to have_xpath "self::ul[@role='tablist']"
-        expect(tablist).not_to have_xpath "li[@role='tab'][@aria-selected='true']"
+        expect(nav_list).to have_no_xpath "self::ul[@role='tablist']"
+        expect(nav_list).to have_no_xpath "li[@role='tab']"
+        expect(nav_list).to have_no_xpath "li[@aria-selected]"
 
         find("li.sidebar-entry-resource_extents_ a").click
-        expect(tablist).to have_xpath("li[@role='tab'][@aria-selected='true']/a[@href='#resource_extents_']")
+        expect(nav_list).to have_css("a.nav-link[href='#resource_extents_']")
 
         find("li.sidebar-entry-resource_dates_ a").click
-        expect(tablist).to have_xpath("li[@role='tab'][@aria-selected='true']/a[@href='#resource_dates_']")
-        expect(tablist).to have_no_xpath("li[@role='tab'][@aria-selected='true']/a[@href='#resource_extents_']")
+        expect(nav_list).to have_css("a.nav-link[href='#resource_dates_']")
       end
     end
 
@@ -176,7 +175,7 @@ describe 'Resources', js: true do
       it "has role and aria attributes for the merge dropdown combobox" do
         visit "resources/#{resource.id}"
         second_resource = create(:resource, title: "Resource 2 Title #{Time.now.to_i}")
-        run_periodic_index
+        run_index_round
         wait_for_ajax
 
         expect(page).to have_selector('div#merge-dropdown', visible: true)
@@ -247,7 +246,7 @@ describe 'Resources', js: true do
       # 523686, 523750, 523684,523683
       it "has acceptable color contrast in the linkers" do
         agent = create(:agent_person)
-        run_periodic_index
+        run_index_round
 
         visit "resources/#{resource.id}/edit"
         wait_for_ajax
@@ -289,8 +288,7 @@ describe 'Resources', js: true do
   end
 
   it 'can duplicate a resource from another resource with all the archival objects' do
-    login_admin
-    select_repository(@repository)
+    login_admin_and_select_repository(@repository)
 
     now = Time.now.to_i
     resource = create(:resource, title: "Resource Title #{now}")
@@ -493,8 +491,6 @@ describe 'Resources', js: true do
     # Click on save
     find('button', text: 'Save Resource', match: :first).click
 
-    run_index_round
-
     expect(page).to have_text "Resource #{resource.title} updated"
 
     run_periodic_index
@@ -514,7 +510,7 @@ describe 'Resources', js: true do
     now = Time.now.to_i
     resource = create(:resource, title: "Resource Title #{now}")
     agent = create(:agent_person)
-    run_periodic_index
+    run_index_round
 
     visit "resources/#{resource.id}/edit"
 
@@ -600,7 +596,7 @@ describe 'Resources', js: true do
 
     expect(page).to have_text "Resource Resource Title #{now} created"
 
-    element = find('#infinite-tree-container')
+    element = find('#tree-container')
     expect(element).to have_text "Resource Title #{now}"
   end
 
@@ -620,6 +616,16 @@ describe 'Resources', js: true do
     within '#form_messages' do
       expect(page).to have_selector('.alert.alert-danger.with-hide-alert', visible: true, text: 'Title - Property is required but was missing')
     end
+  end
+
+  it 'keeps search results links out of the related accessions and assessments headings' do
+    accession = create(:accession)
+    resource = create(:resource, related_accessions: [{ 'ref' => accession.uri }])
+
+    visit "resources/#{resource.id}"
+
+    expect_embedded_search_heading('resource_related_accessions_', heading: 'Related Accessions')
+    expect_embedded_search_heading('linked_assessments', heading: 'Assessments')
   end
 
   it 'keeps a linked accession token when a save fails validation' do
@@ -664,7 +670,6 @@ describe 'Resources', js: true do
 
     click_on 'Add Child'
 
-    # Click on save (+1)
     find('#createPlusOne').click
 
     within '#form_messages' do
@@ -684,7 +689,6 @@ describe 'Resources', js: true do
 
     select 'Item', from: 'archival_object_level_'
 
-    # Click on save (+1)
     find('#createPlusOne').click
 
     within '#form_messages' do
@@ -1347,8 +1351,7 @@ describe 'Resources', js: true do
 
     before do
       set_repo @repository
-      login_admin
-      select_repository(@repository)
+      login_admin_and_select_repository(@repository)
     end
 
     it_behaves_like 'supporting is_primary on top-level linked agents'
@@ -2094,9 +2097,7 @@ describe 'Resources', js: true do
     end
 
     before(:each) do
-      login_user(@view_only_user)
-      ensure_repository_access
-      select_repository(@view_only_repo)
+      login_user_and_select_repository(@view_only_user, @view_only_repo)
     end
 
     it 'sees only the View Published button on resource show page' do

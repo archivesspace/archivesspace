@@ -8,7 +8,9 @@
 
     <div class="record-pane">
       <% define_template "digital_object", jsonmodel_definition(:digital_object) do |readonly, digital_object| %>
+        <%= render_aspace_partial :partial => "shared/content_and_thumbnail", :locals => {:record => digital_object, content: capture { %>
         <h2><%= clean_mixed_content(digital_object.title) %> <span class="label label-info badge"><%= t("digital_object._singular") %></span></h2>
+        <% }} %>
 
         <%= render_aspace_partial :partial => "shared/form_messages", :locals => {:form => readonly} %>
 
@@ -39,7 +41,7 @@
         </section>
 
         <% if digital_object.file_versions.length > 0 %>
-          <%= render_aspace_partial :partial => "file_versions/show", :locals => { :file_versions => digital_object.file_versions, :section_id => "digital_object_file_versions_", :title => digital_object.title } %>
+          <%= render_aspace_partial :partial => "file_versions/show", :locals => { :file_versions => digital_object.file_versions, :section_id => "digital_object_file_versions_" } %>
         <% end %>
 
         <% if digital_object.lang_descriptions.length > 0 %>

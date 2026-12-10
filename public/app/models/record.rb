@@ -14,6 +14,8 @@ class Record
 
   attr_accessor :criteria, :highlights
 
+  HIGHLIGHT_LABEL_FIELDS = {'published_agents_u_stext' => 'agents_text', 'published_creators_u_stext' => 'creators_text'}.freeze
+
   ABSTRACT = %w(abstract scopecontent)
 
   def initialize(solr_result, full = false)
@@ -57,7 +59,7 @@ class Record
       @display_string = highlights['title'][0]
     end
 
-    @highlights = highlights
+    @highlights = highlights.transform_keys { |field| HIGHLIGHT_LABEL_FIELDS.fetch(field, field) }
   end
 
   def [](k)
@@ -102,6 +104,28 @@ class Record
 
     @iiif_embed = fetch_candidate_file_versions.detect do |fv|
       IIIF.manifest?(fv)
+    end
+  end
+
+  def has_thumbnail?
+    !!json['thumbnail']
+  end
+
+  def thumbnail
+    json['thumbnail']
+  end
+
+
+  def published_notes
+    ASUtils.wrap(json['notes']).select { |note| note['publish'] }.map do |note|
+      next note unless note['subnotes']
+      note.merge('subnotes' => note['subnotes'].reject { |sub| sub['publish'] == false })
+    end
+  end
+
+  def published_linked_agents
+    ASUtils.wrap(json['linked_agents']).select do |link|
+      link['_resolved'].is_a?(Hash) && link['_resolved']['publish']
     end
   end
 
@@ -392,6 +416,7 @@ class Record
   def parse_sub_container_display_string(sub_container, inst, opts = {})
     summary = opts.fetch(:summary, false)
     citation = opts.fetch(:citation, false)
+    show_barcodes = opts.fetch(:barcode, AppConfig[:pui_display_barcodes] && !citation)
     parts = []
 
     instance_type = I18n.t("enumerations.instance_instance_type.#{inst.fetch('instance_type')}", :default => inst.fetch('instance_type'))
@@ -399,10 +424,16 @@ class Record
     # add the top container type and indicator
     if sub_container.has_key?('top_container')
       top_container_solr = top_container_for_uri(sub_container['top_container']['ref'])
-      if top_container_solr
-        # We have a top container from Solr
+      top_container_json = if top_container_solr
+                             # We have a top container from Solr
+                             ASUtils.json_parse(top_container_solr.fetch('json'))
+                           else
+                             # Fall back to the resolved top container, but not its display_string,
+                             # which includes the barcode and series label
+                             sub_container['top_container']['_resolved']
+                           end
+      if top_container_json
         top_container_display_string = ""
-        top_container_json = ASUtils.json_parse(top_container_solr.fetch('json'))
         if top_container_json['type']
           top_container_type = I18n.t("enumerations.container_type.#{top_container_json.fetch('type')}", :default => top_container_json.fetch('type'))
           top_container_display_string << "#{top_container_type}: "
@@ -410,10 +441,10 @@ class Record
           top_container_display_string << "#{I18n.t('enumerations.container_type.container')}: "
         end
         top_container_display_string << top_container_json.fetch('indicator')
+        if show_barcodes && top_container_json['barcode'].present?
+          top_container_display_string << " #{barcode_display_string(top_container_json['barcode'])}"
+        end
         parts << top_container_display_string
-      elsif sub_container['top_container']['_resolved'] && sub_container['top_container']['_resolved']['display_string']
-        # We have a resolved top container with a display string
-        parts << sub_container['top_container']['_resolved']['display_string']
       end
     end
 
@@ -421,7 +452,11 @@ class Record
     # add the child type and indicator
     if sub_container['type_2'] && sub_container['indicator_2']
       type = I18n.t("enumerations.container_type.#{sub_container.fetch('type_2')}", :default => sub_container.fetch('type_2'))
-      parts << "#{type}: #{sub_container.fetch('indicator_2')}"
+      child_display_string = "#{type}: #{sub_container.fetch('indicator_2')}"
+      if show_barcodes && sub_container['barcode_2'].present?
+        child_display_string << " #{barcode_display_string(sub_container['barcode_2'])}"
+      end
+      parts << child_display_string
     end
 
     # add the grandchild type and indicator
@@ -431,6 +466,10 @@ class Record
     end
 
     (summary || citation) ? parts.join(", ") : "#{parts.join(", ")} (#{instance_type})"
+  end
+
+  def barcode_display_string(barcode)
+    "[#{I18n.t('instance_container.barcode')}: #{barcode}]"
   end
 
   def parse_digital_object_instances
@@ -480,7 +519,7 @@ class Record
         next if container_info.fetch(:top_container_url).include?(top_container_uri)
 
         hsh = {
-          :container => parse_sub_container_display_string(sub_container, instance),
+          :container => parse_sub_container_display_string(sub_container, instance, :barcode => false),
           :top_container_url => top_container_uri,
         }
 
@@ -512,18 +551,11 @@ class Record
     file_version_candidates = []
 
     if ['resource', 'archival_object', 'accession'].include?(@primary_type)
-      Array(json['instances']).each do |instance|
-        if (digital_object = instance.dig('digital_object', '_resolved'))
-          # skip unpublished digital objects
-          next unless digital_object['publish']
+      representative = Array(json['instances']).find { |instance| instance['is_representative'] }
+      digital_object = representative&.dig('digital_object', '_resolved')
 
-          if instance['is_representative']
-            file_version_candidates = Array(digital_object['file_versions'])
-            break
-          else
-            file_version_candidates += Array(digital_object['file_versions'])
-          end
-        end
+      if digital_object && digital_object['publish'] && !digital_object['suppressed']
+        file_version_candidates = Array(digital_object['file_versions'])
       end
     else
       file_version_candidates = Array(json['file_versions'])
