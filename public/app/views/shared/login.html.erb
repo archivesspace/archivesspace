@@ -10,7 +10,7 @@
 
         <%= form_tag(app_prefix("/login"), method: "post", class: "login mb-0") do %>
           <div class="mb-2">
-            <%= label_tag :user_name, t('login.username_label'), class: 'mb-05' %>
+            <%= label_tag :user_name, t('login.username_label'), class: 'form-label mb-2px' %>
             <%= text_field_tag :user_name, nil,
                   class: 'form-control',
                   autocomplete: 'username',
@@ -19,7 +19,7 @@
           </div>
 
           <div class="mb-4">
-            <%= label_tag :password, t('login.password_label'), class: 'mb-05' %>
+            <%= label_tag :password, t('login.password_label'), class: 'form-label mb-2px' %>
             <%= password_field_tag :password, nil,
                   class: 'form-control',
                   autocomplete: 'current-password',

@@ -16,8 +16,6 @@
 }
 
 form.login {
-  margin-bottom: 0.75rem;
-
   .form-group.username-container {
     margin: 0.5rem 0 0.5rem 0 !important;
     padding: 0;
@@ -27,10 +25,6 @@ form.login {
     margin: 0 0 1.5rem 0 !important;
     padding: 0;
   }
-}
-
-form.password-action #submit {
-  margin-top: 0.75rem;
 }
 
 .inline-login-modal {
