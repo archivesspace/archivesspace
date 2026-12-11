@@ -434,12 +434,10 @@ def add_lang_description(record_type, language:, script:)
 
     within all('li.sort-enabled.initialised').last do
       fill_in 'Language', with: language
-      wait_for_ajax
       find('.typeahead.typeahead-long.dropdown-menu li.dropdown-item', exact_text: language, match: :first).click
       expect(page).to have_css("##{record_type}_lang_descriptions_ .dropdown-item.active[data-value='#{language}']", visible: false)
 
       fill_in 'Script', with: script
-      wait_for_ajax
       find('.typeahead.typeahead-long.dropdown-menu .dropdown-item', exact_text: script, match: :first).click
       expect(page).to have_css("##{record_type}_lang_descriptions_ .dropdown-item.active[data-value='#{script}']", visible: false)
     end
