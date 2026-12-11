@@ -26,9 +26,28 @@ $(function () {
 
     $(document).trigger('clearupdatemonitorintervals.aspace');
 
+    // Leaves an unchanged message alone so it isn't re-announced every poll
+    var showFormMessage = function (html) {
+      const container = $form[0].querySelector('#form_messages');
+      if (!container) return;
+
+      const template = document.createElement('template');
+      template.innerHTML = html.trim();
+      const message = template.content.firstElementChild;
+      const text = AS.normalizedText(message);
+
+      const existing = container.querySelector('.update-monitor-error');
+      if (existing && AS.normalizedText(existing) === text) return;
+
+      existing?.remove();
+      container.prepend(message);
+      AS.announce(text, { assertive: true });
+    };
+
     var insertErrorAndHighlightSidebar = function (status_data) {
-      // insert the error
-      $('.record-pane .update-monitor-error', $form).remove(); // remove any existing errors
+      $form[0]
+        .querySelectorAll('.record-pane .form-actions .update-monitor-error')
+        .forEach(el => el.remove());
 
       var message;
 
@@ -38,7 +57,7 @@ $(function () {
             ? 'update_monitor_save_failed_with_stale_record_template'
             : 'update_monitor_stale_record_message_template'
         );
-        $('#form_messages', $form).prepend(message);
+        showFormMessage(message);
         $('.record-pane .form-actions', $form).prepend(message);
         $('.btn-primary, .btn-toolbar .btn', $form)
           .attr('disabled', 'disabled')
@@ -53,13 +72,13 @@ $(function () {
           'update_monitor_other_editors_message_template',
           { user_ids: user_ids.join(', ') }
         );
-        $('#form_messages', $form).prepend(message);
+        showFormMessage(message);
         $('.record-pane .form-actions', $form).prepend(message);
       } else if (status_data.status === STATUS_REPO_CHANGED) {
         message = AS.renderTemplate(
           'update_monitor_repository_changed_message_template'
         );
-        $('#form_messages', $form).prepend(message);
+        showFormMessage(message);
         $('.record-pane .form-actions', $form).prepend(message);
       }
 

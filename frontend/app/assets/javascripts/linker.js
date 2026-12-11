@@ -360,9 +360,10 @@ $(function () {
           // If we are on a resource or archival object edit page, and open a top_container modal with a
           // collection_resource linker then we prepopulate the collection_resource field with resource
           // data necessary to perform the search
-          let onResource = $('.label.label-info').text() === 'Resource';
+          let onResource =
+            $('.record-pane h2 .label.label-info').text() === 'Resource';
           let onArchivalObject =
-            $('.label.label-info').text() === 'Archival Object';
+            $('.record-pane h2 .label.label-info').text() === 'Archival Object';
           let modalHasResource =
             $('.modal-dialog').find('#collection_resource').length > 0;
           let idMatches = $this[0].id === 'collection_resource';
@@ -606,9 +607,10 @@ $(function () {
           // If this setTimeout is for the last linker in the modal, only then is it safe to execute the search
           let lastLinker = $('.modal-dialog').find('.linker').last();
           let isLastLinker = lastLinker.attr('id') === $this.attr('id');
-          let onResource = $('.label.label-info').text() === 'Resource';
+          let onResource =
+            $('.record-pane h2 .label.label-info').text() === 'Resource';
           let onArchivalObject =
-            $('.label.label-info').text() === 'Archival Object';
+            $('.record-pane h2 .label.label-info').text() === 'Archival Object';
           let modalHasResource =
             $('.modal-dialog').find('#collection_resource').length > 0;
           let resultsEmpty =

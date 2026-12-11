@@ -19,6 +19,8 @@
 //= require jquery.scrollto
 //= require jquery.hotkeys
 //= require utils
+//= require announcer
+//= require form_messages
 //= require header
 //= require linker
 //= require bootstrap.bundle.min.js
@@ -26,3 +28,4 @@
 //= require bootstrap3-typeahead
 //= require jquery.matchHeight
 //= require iiif_embed
+//= require sticky_record_toolbar

@@ -11,7 +11,7 @@
 }
 
 .record-toolbar {
-  margin-right: -15px;
+  margin-right: -($grid-gutter-width / 2);
   padding: 4px 5px;
   position: relative;
   background-color: #f3f3f3;
@@ -45,8 +45,85 @@
   }
 }
 
+.sticky-record-toolbar__title {
+  display: none;
+}
+
+@include media-breakpoint-up(md) {
+  .sticky-record-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: $zindex-sticky;
+  }
+
+  // An overflowing toolbar widens the page past a tablet's screen, which
+  // detaches sticky elements from the visible area, so wrap instead
+  .sticky-record-toolbar .record-toolbar,
+  .sticky-record-toolbar .record-toolbar > .btn-group {
+    flex-wrap: wrap;
+  }
+
+  .sticky-record-toolbar .record-toolbar > .btn-group {
+    justify-content: flex-end;
+
+    > * {
+      flex: 0 0 auto;
+    }
+  }
+
+  .sticky-record-toolbar__title {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: -($grid-gutter-width / 2); // match .record-toolbar
+    border-top: $border-width solid $grayLighter;
+  }
+
+  .sticky-record-toolbar.is-stuck .sticky-record-toolbar__title {
+    display: block;
+  }
+
+  html:has(.sticky-record-toolbar) {
+    // toolbar + sticky record title + form messages, set by sticky_record_toolbar.js
+    scroll-padding-top: var(--sticky-record-scroll-padding, 7rem);
+
+    // Without this, dropdowns in the page header, repository header, and tree
+    // toolbar open behind the sticky toolbar and form messages. Raising those
+    // bars brings their menus to the front. They're stacked top to bottom so
+    // each bar's menus also cover the bars beneath it.
+    .global-header,
+    .repository-header,
+    #tree-toolbar {
+      position: relative;
+    }
+
+    .global-header {
+      z-index: $zindex-fixed + 2;
+    }
+
+    .repository-header {
+      z-index: $zindex-fixed + 1;
+    }
+
+    #tree-toolbar {
+      z-index: $zindex-fixed;
+    }
+
+    #tree-record-pane.blocked::before {
+      z-index: $zindex-sticky + 1;
+    }
+
+    .record-pane > .form-messages {
+      position: sticky;
+      top: var(--sticky-record-offset);
+      z-index: $zindex-sticky - 1;
+      background-color: $white;
+    }
+  }
+}
+
 #record-toolbar-alert {
-  margin-right: -15px; // because Bootstrap
+  margin-right: -($grid-gutter-width / 2); // match .record-toolbar
   display: none;
   background-color: #f3f3f3;
   box-shadow: -1px -1px 2px rgba(0, 0, 0, 0.2);
