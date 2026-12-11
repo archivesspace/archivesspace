@@ -15,6 +15,18 @@
   display: none;
 }
 
+form.login {
+  .form-group.username-container {
+    margin: 0.5rem 0 0.5rem 0 !important;
+    padding: 0;
+  }
+
+  .form-group.password-container {
+    margin: 0 0 1.5rem 0 !important;
+    padding: 0;
+  }
+}
+
 .inline-login-modal {
   width: 300px;
   margin-left: -150px;

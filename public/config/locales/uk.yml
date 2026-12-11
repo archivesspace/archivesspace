@@ -538,10 +538,8 @@ uk:
     login_please: Будь ласка, увійдіть
     login: Увійти
     logout: Вийти
-    username_placeholder: Ім'я користувача
-    password_placeholder: Пароль
-    username_aria_label: Ім'я користувача
-    password_aria_label: Пароль користувача
+    username_label: Ім'я користувача
+    password_label: Пароль
     required: потрібно
     pui_permission_denied: "Користувач `%{username}` не має дозволу переглядати публічний інтерфейс."
     login_failed: "Помилка входу. Перевірте своє ім'я користувача та пароль."

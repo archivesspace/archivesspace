@@ -184,10 +184,8 @@ pt:
     login_please: Por favor, entre
     login: Entrar
     logout: Sair
-    username_placeholder: Nome de usuário
-    password_placeholder: Senha
-    username_aria_label: Nome de usuário
-    password_aria_label: Senha do usuário
+    username_label: Nome de usuário
+    password_label: Senha
     required: obrigatório
     pui_permission_denied: "O usuário `%{username}` não tem permissão para visualizar a interface pública."
     login_failed: "Falha no login. Verifique seu nome de usuário e senha."

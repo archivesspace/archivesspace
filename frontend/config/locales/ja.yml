@@ -722,15 +722,13 @@ ja:
     login_fail: ログイン試行に失敗しました
     login_success: ログイン成功。リダイレクト中...
 
-    password_aria_label: ユーザーのパスワード
-    username_placeholder: ユーザー名
-    password_placeholder: パスワード
+    username_label: ユーザー名
+    password_label: パスワード
     confirm_password: パスワード（確認）
-    username_aria_label: ユーザー名
     lost_password: パスワードをお忘れですか？
     reset_password: パスワードをリセット
     recover_password: パスワードを再設定
-    email_placeholder: メールアドレス
+    email_label: メールアドレス
     reset_form_instructions: 
       ユーザーアカウントに登録されているメールアドレスを入力してください。そのメールアドレスのアカウントがある場合、パスワードをリセットするためのリンクをそのアドレスに送信します。
     new_password: 新しいパスワード

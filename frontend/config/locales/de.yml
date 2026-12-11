@@ -842,15 +842,13 @@ de:
     login_expired_link: Bitte <a href ='%{link}'>melden Sie sich erneut an</a>.
     login_fail: Anmeldeversuch ist fehlgeschlagen
     login_success: Anmeldung erfolgreich. Weiterleitung...
-    username_placeholder: Benutzername
-    password_placeholder: Passwort
-    username_aria_label: Benutzername des Benutzers
-    password_aria_label: Passwort des Benutzers
+    username_label: Benutzername
+    password_label: Passwort
     confirm_password: Passwort bestätigen
     lost_password: Passwort vergessen?
     reset_password: Passwort zurücksetzen
     recover_password: Passwort wiederherstellen
-    email_placeholder: E-Mail-Adresse
+    email_label: E-Mail-Adresse
     reset_form_instructions: Geben Sie die E-Mail-Adresse für Ihr Benutzerkonto 
       ein. Wenn ein Konto zu dieser E-Mail-Adresse existiert, bekommen Sie einen
       Link zum Rücksetzen Ihres Passworts an Ihre E-Mail-Adresse zugeschickt.

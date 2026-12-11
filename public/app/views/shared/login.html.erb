@@ -10,23 +10,19 @@
 
         <%= form_tag(app_prefix("/login"), method: "post", class: "login mb-0") do %>
           <div class="mb-2">
-            <%= label_tag :user_name, t('login.username_placeholder'), class: 'visually-hidden' %>
+            <%= label_tag :user_name, t('login.username_label'), class: 'form-label mb-2px' %>
             <%= text_field_tag :user_name, nil,
-                  placeholder: t('login.username_placeholder'),
                   class: 'form-control',
                   autocomplete: 'username',
                   autofocus: true,
-                  'aria-label': t('login.username_aria_label'),
                   required: true %>
           </div>
 
-          <div class="mb-3">
-            <%= label_tag :password, t('login.password_placeholder'), class: 'visually-hidden' %>
+          <div class="mb-4">
+            <%= label_tag :password, t('login.password_label'), class: 'form-label mb-2px' %>
             <%= password_field_tag :password, nil,
-                  placeholder: t('login.password_placeholder'),
                   class: 'form-control',
                   autocomplete: 'current-password',
-                  'aria-label': t('login.password_aria_label'),
                   required: true %>
           </div>
 

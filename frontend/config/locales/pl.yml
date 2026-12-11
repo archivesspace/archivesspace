@@ -708,18 +708,16 @@ pl:
       target='_blank'>Opinie lub pytania</a>
   login:
     login: Zalogować się
-    username_placeholder: Nazwa użytkownika
-    username_aria_label: Nazwa użytkownika
-    password_aria_label: Hasło użytkownika
+    username_label: Nazwa użytkownika
     reset_password: Nie pamiętasz hasła?
     recover_password: Odzyskaj hasło
-    email_placeholder: Adres e-mail
+    email_label: Adres e-mail
     new_password: Nowe hasło
     login_please: Proszę się zalogować.
     login_expired_link: Proszę <a href ='%{link}'>zalogować się ponownie</a>.
     login_fail: Próba logowania nie powiodła się.
     login_success: Logowanie zakończone sukcesem. Przekierowywanie...
-    password_placeholder: Hasło
+    password_label: Hasło
     confirm_password: Potwierdź hasło
     lost_password: Nie pamiętasz hasła?
     reset_form_instructions: Wprowadź adres e-mail powiązany z Twoim kontem 
