@@ -11,22 +11,16 @@ on:
         required: true
         type: choice
         options:
-          - '11'
-          - '17'
-        default: '17'
+          - '21'
+          - '25'
+        default: '21'
       group-choice:
         description: Which group of specs to run
         required: true
         type: choice
         options:
           - 'all'
-          - 'aa-af'
-          - 'ag-az'
-          - 'b-h'
-          - 'i'
-          - 'j-q'
-          - 'r'
-          - 's-z'
+          - 'features'
           - 'models-controllers'
           - 'helpers'
         default: 'all'
@@ -45,7 +39,7 @@ on:
         description: Java version to run specs on
         required: true
         type: string
-        default: '17'
+        default: '21'
       group-choice:
         required: true
         type: string
@@ -57,85 +51,36 @@ on:
         default: 'firefox'
 
 jobs:
-  frontend_features_aa-af:
-    if: ${{ inputs.group-choice == 'all' || inputs.group-choice == 'aa-af' || inputs.group-choice == '' }}
-    name: aa-af
-    uses: ./.github/workflows/common-frontend.yml
-    secrets: inherit
-    with:
-      run-cmd: |
-        ./build/run frontend:test -Dpattern="spec/features/a[a-f]*_spec.rb"
-      name: aa-af
-      java-version: ${{ inputs.java-version || 17 }}
-      browser: ${{ inputs.browser || 'firefox' }}
-  frontend_features_ag-az:
-    if: ${{ inputs.group-choice == 'all' || inputs.group-choice == 'ag-az' || inputs.group-choice == '' }}
-    name: ag-az
-    uses: ./.github/workflows/common-frontend.yml
-    secrets: inherit
-    with:
-      run-cmd: |
-        ./build/run frontend:test -Dpattern="spec/features/a[g-z]*_spec.rb"
-      name: ag-az
-      java-version: ${{ inputs.java-version || 17 }}
-      browser: ${{ inputs.browser || 'firefox' }}
-  frontend_features_b-h:
-    if: ${{ inputs.group-choice == 'all' || inputs.group-choice == 'b-h' || inputs.group-choice == '' }}
-    name: b-h
-    uses: ./.github/workflows/common-frontend.yml
-    secrets: inherit
-    with:
-      run-cmd: |
-        ./build/run frontend:test -Dpattern="spec/features/[b-h]*_spec.rb"
-      name: b-h
-      java-version: ${{ inputs.java-version || 17 }}
-      browser: ${{ inputs.browser || 'firefox' }}
-  frontend_features_i:
-    if: ${{ inputs.group-choice == 'all' || inputs.group-choice == 'i' || inputs.group-choice == '' }}
-    name: i
-    uses: ./.github/workflows/common-frontend.yml
-    secrets: inherit
-    with:
-      run-cmd: |
-        ./build/run frontend:test -Dpattern="spec/features/i*_spec.rb"
-      name: i
-      java-version: ${{ inputs.java-version || 17 }}
-      browser: ${{ inputs.browser || 'firefox' }}
+  setup:
+    name: setup feature shards
+    if: ${{ inputs.group-choice == 'all' || inputs.group-choice == 'features' || inputs.group-choice == '' }}
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.set-matrix.outputs.shards }}
+    steps:
+      - id: set-matrix
+        run: |
+          # Use repository variable FRONTEND_FEATURE_SHARD_COUNT, default to 10 if not set
+          SHARD_COUNT=${{ vars.FRONTEND_FEATURE_SHARD_COUNT || 10 }}
+          echo "shards=$(seq 1 $SHARD_COUNT | jq -c --slurp)" >> $GITHUB_OUTPUT
 
-  frontend_features_j-q:
-    if: ${{ inputs.group-choice == 'all' || inputs.group-choice == 'j-q' || inputs.group-choice == '' }}
-    name: j-q
+  frontend_features:
+    needs: setup
+    name: features ${{ matrix.shard }} of ${{ strategy.job-total }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.setup.outputs.shards) }}
     uses: ./.github/workflows/common-frontend.yml
     secrets: inherit
     with:
+      # Feature spec files balanced across shards by frontend/spec/feature_durations.json
       run-cmd: |
-        ./build/run frontend:test -Dpattern="spec/features/[j-q]*_spec.rb"
-      name: j-q
-      java-version: ${{ inputs.java-version || 17 }}
-      browser: ${{ inputs.browser || 'firefox' }}
-
-  frontend_features_r:
-    if: ${{ inputs.group-choice == 'all' || inputs.group-choice == 'r' || inputs.group-choice == '' }}
-    name: r
-    uses: ./.github/workflows/common-frontend.yml
-    secrets: inherit
-    with:
-      run-cmd: |
-        ./build/run frontend:test -Dpattern="spec/features/r*_spec.rb"
-      name: r
-      java-version: ${{ inputs.java-version || 17 }}
-      browser: ${{ inputs.browser || 'firefox' }}
-
-  frontend_features_s-z:
-    if: ${{ inputs.group-choice == 'all' || inputs.group-choice == 's-z' || inputs.group-choice == '' }}
-    name: s-z
-    uses: ./.github/workflows/common-frontend.yml
-    secrets: inherit
-    with:
-      run-cmd: |
-        ./build/run frontend:test -Dpattern="spec/features/[s-z]*_spec.rb"
-      name: s-z
-      java-version: ${{ inputs.java-version || 17 }}
+        ./build/run frontend:test \
+          -Dpattern="$(ruby build/scripts/spec_shards.rb files frontend ${{ strategy.job-total }} ${{ matrix.shard }})" \
+          -Ddurations-report="$GITHUB_WORKSPACE/ci_logs/feature_durations.json"
+      name: frontend-features-${{ matrix.shard }}
+      java-version: ${{ inputs.java-version || 21 }}
       browser: ${{ inputs.browser || 'firefox' }}
 
   frontend_models_and_controllers:
@@ -147,7 +92,7 @@ jobs:
       run-cmd: |
         ./build/run frontend:test -Dpattern="spec/models/*_spec.rb,spec/controllers/*_spec.rb"
       name: models_and_controllers
-      java-version: ${{ inputs.java-version || 17 }}
+      java-version: ${{ inputs.java-version || 21 }}
       browser: ${{ inputs.browser || 'firefox' }}
 
   # ANW-2997: Temporarily moving to own group (and out of models/controllers) until resolved.
@@ -160,5 +105,5 @@ jobs:
       run-cmd: |
         ./build/run frontend:test -Dpattern="spec/helpers/*_spec.rb"
       name: helpers
-      java-version: ${{ inputs.java-version || 17 }}
+      java-version: ${{ inputs.java-version || 21 }}
       browser: ${{ inputs.browser || 'firefox' }}

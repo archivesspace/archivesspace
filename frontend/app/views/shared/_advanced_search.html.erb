@@ -127,9 +127,8 @@
 <%# herb:formatter ignore %>
 <div id="template_advanced_search_row"><!--
   <fieldset class="d-flex align-items-center p-3">
-    <div class="col-md-1">
-      <legend class="mb-0 h6 font-weight-normal"><%= t "advanced_search.search_terms", :number => "${field_data.index + 1}" %></legend>
-    </div>
+    <%# float-left keeps it in the flex row as a column. %>
+    <legend class="col-md-1 float-left mb-0 h6 font-weight-normal"><%= t "advanced_search.search_terms", :number => "${field_data.index + 1}" %></legend>
     <div class="col-md-2">
       <%= hidden_field_tag "t${field_data.index}", "${field_data.type}" %>
       ${AS.renderTemplate("template_advanced_search_op_select", field_data)}
@@ -168,7 +167,7 @@
     </select>
   </div>
   <div class="col-md-5">
-    <div class="input-group search-group gap-x-2 border border-dark rounded p-2">
+    <div class="input-group search-group gap-x-2">
       <div class="form-group search-comparator flex-shrink-0">
         <label for="top${index}"><%= t "advanced_search.text_operator.comparator" %></label>
         <select name="top${index}" id="top${index}" class="form-control">
@@ -194,7 +193,7 @@
     </select>
   </div>
   <div class="col-md-5 advanced-search-date-fields">
-    <div class="input-group search-group gap-x-2 border border-dark rounded p-2">
+    <div class="input-group search-group gap-x-2">
       <div class="form-group search-comparator flex-shrink-0">
         <label for="dop${index}"><%= t "advanced_search.date_operator.comparator" %></label>
         <select name="dop${index}" id="dop${index}" class="form-control">

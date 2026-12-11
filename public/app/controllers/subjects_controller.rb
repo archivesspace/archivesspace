@@ -122,7 +122,7 @@ class SubjectsController < ApplicationController
 
   def fetch_subject_results(title, uri, params)
     @results = []
-    qry = "subjects:\"#{title}\" AND types:pui"
+    qry = "subjects:\"#{title.to_s.gsub(/["\\]/) { |c| "\\#{c}" }}\" AND types:pui"
     @base_search = "#{uri}?"
     search_opts =  default_search_opts(DEFAULT_SUBJ_SEARCH_OPTS)
     search_opts['fq']=[qry]

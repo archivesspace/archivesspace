@@ -255,6 +255,15 @@ a img {
   --bs-gradient: none;
 }
 
+@include media-breakpoint-down(lg) {
+  .user-container {
+    width: 100%;
+    margin-top: rem-calc(8);
+    padding-top: rem-calc(8);
+    border-top: 1px solid $border;
+  }
+}
+
 #welcome {
   padding-left: rem-calc(60);
   padding-right: rem-calc(130);
@@ -750,9 +759,8 @@ ul.no-bullets {
   .classification-subgroups {
     margin-top: 5px;
 
-    .classification-subgroups-tree.largetree-container {
-      max-height: 200px;
-      overflow: auto;
+    .classification-subgroups-tree {
+      margin-top: 5px;
     }
   }
 }
@@ -774,14 +782,6 @@ ul.no-bullets {
 }
 
 /* / search results */
-
-/* hierarchy tree */
-
-.tree li {
-  margin-left: -2rem;
-  padding-bottom: 0.5rem;
-  display: block;
-}
 
 /*  THIS CAME FROM BRIAN */
 .contentsarrangement ul {
@@ -993,7 +993,7 @@ span.head {
 }
 
 .has_digital_instance {
-  margin-right: 0.5rem;
+  margin-right: 0.5rem !important;
 }
 
 @media (min-width: 992px) {

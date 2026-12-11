@@ -24,13 +24,13 @@ describe 'Advanced Search', js: true do
   end
 
   before(:each) do
-    login_user(@viewer_user)
-    select_repository(@repository)
+    login_user_and_select_repository(@viewer_user, @repository)
+    visit '/'
   end
 
   describe 'Accessibility' do
     before(:each) do
-      login_admin
+      login_admin_and_select_repository(@repository)
     end
 
     it 'sets the expanded state on advanced search dropdown' do
@@ -83,6 +83,48 @@ describe 'Advanced Search', js: true do
         wait_for_ajax
 
         expect(page).to be_axe_clean.checking_only :'label-title-only'
+      end
+    end
+
+    it 'names each advanced search row fieldset with its legend' do
+      visit '/'
+      page.has_css? "div.repository-header"
+
+      within "div.repository-header" do
+        find("button.search-switcher").click
+        wait_for_ajax
+
+        find('.advanced-search-add-row-dropdown').click
+        find('.advanced-search-add-date-row').click
+
+        aggregate_failures do
+          expect(page).to have_selector(:fieldset, 'Advanced Search Fields 1')
+          expect(page).to have_selector(:fieldset, 'Advanced Search Fields 2')
+        end
+      end
+    end
+
+    it 'does not visually group the comparator and value fields' do
+      visit '/'
+      page.has_css? "div.repository-header"
+
+      within "div.repository-header" do
+        find("button.search-switcher").click
+        wait_for_ajax
+
+        find('.advanced-search-add-row-dropdown').click
+        find('.advanced-search-add-date-row').click
+
+        aggregate_failures do
+          expect(page).to have_css('#dop1')
+
+          border_styles = page.evaluate_script(<<~JS)
+            Array.from(document.querySelectorAll('div.repository-header form.advanced-search .search-group')).map(el => getComputedStyle(el).borderStyle)
+          JS
+
+          expect(border_styles.length).to eq(2)
+          expect(border_styles.uniq).to eq(['none'])
+        end
       end
     end
 

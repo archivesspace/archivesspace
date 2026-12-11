@@ -1,5 +1,6 @@
 module ASpaceHelpers
   include Capybara::DSL
+  include TestUtils::SpecBatchCreate
 
   def apply_session_to_controller(controller, username, password)
     session = User.login(username, password)
@@ -19,8 +20,56 @@ module ASpaceHelpers
     login_user(OpenStruct.new(username: 'admin', password: 'admin'))
   end
 
+  # Capybara resets the browser session after every JS example, so the login
+  # form and the Select Repository modal would be repeated for every example.
+  # This logs in once per repository, saves the session cookie (the frontend
+  # keeps the backend session and the selected repository in it) and restores
+  # it on later calls instead.
+  def login_user_and_select_repository(user, repo)
+    key = [user.username, repo.repo_code]
+    cookies = ASpaceHelpers.saved_session_cookies[key]
+
+    clear_cookies
+
+    if cookies
+      cookies.each { |cookie| page.driver.browser.manage.add_cookie(cookie) }
+    else
+      visit '/'
+      submit_login_form(user)
+      select_repository(repo)
+      expect(page).to have_css('.current-repository-id', exact_text: repo.repo_code)
+
+      ASpaceHelpers.saved_session_cookies[key] =
+        page.driver.browser.manage.all_cookies.map { |cookie| cookie.slice(:name, :value, :path) }
+    end
+  end
+
+  # Capybara's reset runs on about:blank, where the app's cookies can't be deleted
+  def clear_cookies
+    visit '/robots.txt'
+    page.driver.browser.manage.delete_all_cookies
+  end
+
+  def login_admin_and_select_repository(repo)
+    login_user_and_select_repository(OpenStruct.new(username: 'admin', password: 'admin'), repo)
+  end
+
+  def self.saved_session_cookies
+    @saved_session_cookies ||= {}
+  end
+
+  # Logging out expires the backend session that saved cookies refer to.
+  def logout
+    ASpaceHelpers.saved_session_cookies.clear
+    visit '/logout'
+  end
+
   def login_user(user)
-    visit '/logout' # ensure we are logged out before trying to login
+    logout # ensure we are logged out before trying to login
+    submit_login_form(user)
+  end
+
+  def submit_login_form(user)
     page.has_xpath? '//input[@id="login"]'
 
     within "form.login" do
@@ -67,16 +116,13 @@ module ASpaceHelpers
 
   def wait_for_ajax
     Timeout.timeout(Capybara.default_max_wait_time) do
-      sleep 1
-      loop until finished_all_ajax_requests?
+      sleep 0.4
+      sleep 0.1 until finished_all_ajax_requests?
     end
   end
 
   def finished_all_ajax_requests?
-    page.evaluate_script("typeof window.jQuery != 'undefined'") &&
-      page.evaluate_script('window.jQuery !== undefined') &&
-      page.evaluate_script('jQuery.active !== undefined') &&
-      page.evaluate_script('jQuery.active')&.zero?
+    page.evaluate_script("typeof window.jQuery !== 'undefined' && jQuery.active === 0")
   rescue Selenium::WebDriver::Error::JavascriptError
     false
   end
@@ -125,12 +171,6 @@ module ASpaceHelpers
 
       sleep 1
     end
-  end
-
-  def skip_if_infinite_tree_toolbar_active
-    return unless page.has_css?('#infinite-tree-toolbar', wait: 1)
-
-    skip('Resource edit view is using InfiniteTree toolbar on this branch')
   end
 
 end

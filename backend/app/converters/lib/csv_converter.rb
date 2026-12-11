@@ -84,6 +84,20 @@ module ASpaceImport
       end
 
 
+      def repeatable_record_fields(namespace, definition)
+        (@repeatable_record_fields ||= {})[namespace] ||=
+          if definition[:fields].respond_to?(:call)
+            definition[:fields].call
+          elsif definition[:fields]
+            definition[:fields]
+          else
+            ASpaceImport::JSONModel(definition[:record_type]).schema['properties'].reject do |property, property_definition|
+              property_definition['readonly'] || ['jsonmodel_type', 'lock_version'].include?(property)
+            end.keys
+          end
+      end
+
+
       private
 
       def repeatable_record_value_filter(repeatable)
@@ -120,16 +134,6 @@ module ASpaceImport
       def repeatable_record_key_regexp(namespace)
         (@repeatable_record_key_regexps ||= {})[namespace] ||=
           /\A#{Regexp.escape(namespace)}_(\d+)\z/
-      end
-
-
-      def repeatable_record_fields(namespace, definition)
-        return definition[:fields] if definition[:fields]
-
-        (@repeatable_record_fields ||= {})[namespace] ||=
-          ASpaceImport::JSONModel(definition[:record_type]).schema['properties'].reject do |property, property_definition|
-            property_definition['readonly'] || ['jsonmodel_type', 'lock_version'].include?(property)
-          end.keys
       end
 
 
@@ -381,7 +385,7 @@ module ASpaceImport
           I18n.t('importer.error.bad_headers', :columns => columns)
         when :unrecognized_boolean
           column, value = Array(@element)
-          I18n.t('importer.error.unrecognized_boolean', :column => column, :value => value)
+          I18n.t('importer.error.unrecognized_boolean', :column => column, :value => value, :accepted => ASpaceImport::Utils::ACCEPTED_BOOLEAN_VALUES)
         when :duplicate_file_version_headers
           I18n.t('importer.error.duplicate_file_version_headers', :columns => columns)
         else

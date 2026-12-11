@@ -11,8 +11,8 @@ describe 'Archival objects', js: true do
   end
 
   before(:each) do
-    login_user(@user)
-    select_repository(@repository)
+    login_user_and_select_repository(@user, @repository)
+    visit '/'
   end
 
   it 'can have a lot of associated records that do not show in the field but are not lost' do
@@ -47,8 +47,6 @@ describe 'Archival objects', js: true do
                       related_accessions: accessions.map { |a| { ref: a.uri } },
                       instances: instances,
                       classifications: classifications.map { |c| { ref: c.uri } })
-
-    run_index_round
 
     visit "resources/#{resource.id}/edit"
 
@@ -93,12 +91,11 @@ describe 'Archival objects', js: true do
   it 'can populate the archival object tree' do
     now = Time.now.to_i
     resource = create(:resource, title: "Resource Title #{now}")
-    run_index_round
     visit "resources/#{resource.id}/edit"
 
     aggregate_failures do
-      expect(page).to have_css('.infinite-tree .root.node')
-      expect(page).to have_css('#infinite-tree-record-pane h2', text: "Resource Title #{now}")
+      expect(page).to have_css('.tree .root.node')
+      expect(page).to have_css('#tree-record-pane h2', text: "Resource Title #{now}")
     end
 
     click_on 'Add Child'
@@ -114,8 +111,7 @@ describe 'Archival objects', js: true do
     expect(page).to have_text "Archival Object Archival Object Title #{now} on Resource Resource Title #{now} created"
 
     %w[January February December].each do |month|
-      expect(page).to have_css '#archival_object_form'
-      wait_for_ajax
+      expect(page).to have_field('Title', with: '')
 
       fill_in 'Title', with: "Archival Object Title #{month} #{now}"
       select 'Item', from: 'archival_object_level_'
@@ -125,7 +121,7 @@ describe 'Archival objects', js: true do
       expect(page).to have_text "Archival Object Archival Object Title #{month} #{now} on Resource Resource Title #{now} created"
     end
 
-    elements = all('#infinite-tree-container .node.indent-level-1').map { |li| li.text.strip }
+    elements = all('#tree-container .node.indent-level-1').map { |li| li.text.strip }
 
     %w[January February December].each do |month|
       expect(elements.any? { |element| element =~ /#{month}/ }).to be_truthy
@@ -136,20 +132,19 @@ describe 'Archival objects', js: true do
     now = Time.now.to_i
     resource = create(:resource, title: "Resource Title #{now}")
     archival_object = create(:archival_object, title: "Archival Object Title #{now}", component_id: 'component-id', resource: { 'ref' => resource.uri })
-    run_index_round
 
     visit "resources/#{resource.id}/edit#tree::archival_object_#{archival_object.id}"
 
-    within '#infinite-tree-container' do
+    within '#tree-container' do
       click_on archival_object.title
     end
 
-    expect(page).to have_css '#infinite-tree-resizer > .resize-handle'
+    expect(page).to have_css '#tree-resizer > .resize-handle'
 
     fill_in 'archival_object_component_id_', with: 'unimportant change'
 
 
-    within '#infinite-tree-container' do
+    within '#tree-container' do
       click_on resource.title
     end
 
@@ -165,7 +160,6 @@ describe 'Archival objects', js: true do
     now = Time.now.to_i
     resource = create(:resource, title: "Resource Title #{now}")
     archival_object = create(:archival_object, title: "Archival Object Title #{now}", component_id: 'component-id', resource: { 'ref' => resource.uri })
-    run_index_round
 
     visit "resources/#{resource.id}/edit#tree::archival_object_#{archival_object.id}"
 
@@ -188,7 +182,6 @@ describe 'Archival objects', js: true do
     now = Time.now.to_i
     resource = create(:resource, title: "Resource Title #{now}")
     archival_object = create(:archival_object, title: "Archival Object Title #{now}", component_id: 'component-id', resource: { 'ref' => resource.uri })
-    run_index_round
 
     visit "resources/#{resource.id}/edit#tree::archival_object_#{archival_object.id}"
 
@@ -213,7 +206,6 @@ describe 'Archival objects', js: true do
     now = Time.now.to_i
     resource = create(:resource, title: "Resource Title #{now}")
     archival_object = create(:archival_object, title: "Archival Object Title #{now}", resource: { 'ref' => resource.uri })
-    run_index_round
 
     visit "resources/#{resource.id}/edit#tree::archival_object_#{archival_object.id}"
 
@@ -237,13 +229,13 @@ describe 'Archival objects', js: true do
       click_on 'Create and Link'
     end
 
+    expect(page).to have_css('#archival_object_subjects__0__ref__combobox .token-input-token', text: "Test Term 1 #{now}")
+
     run_index_round
 
     within '#archival_object_subjects__0__ref__combobox' do
       find('.token-input-delete-token').click
     end
-
-    run_index_round
 
     fill_in 'token-input-archival_object_subjects__0__ref_', with: "Test Term 1 #{now}"
     find('li.token-input-dropdown-item2').click
@@ -298,7 +290,6 @@ describe 'Archival objects', js: true do
     now = Time.now.to_i
     resource = create(:resource, title: "Resource Title #{now}")
     archival_object = create(:archival_object, title: "Archival Object Title #{now}", resource: { 'ref' => resource.uri })
-    run_index_round
 
     visit "resources/#{resource.id}/edit#tree::archival_object_#{archival_object.id}"
 
@@ -328,7 +319,7 @@ describe 'Archival objects', js: true do
 
     row = find('tr', text: archival_object.component_id)
     within row do
-      elements = all('td')
+      elements = all('td:not(.table-record-actions)')
       expect(elements[1].text).to eq 'Archival Object'
       expect(elements[3].text).to eq "Component Id #{now}"
     end
@@ -359,7 +350,7 @@ describe 'Archival objects', js: true do
 
     row = find('tr', text: archival_object.component_id)
     within row do
-      elements = all('td')
+      elements = all('td:not(.table-record-actions)')
       expect(elements[0].text).to eq archival_object.title
       expect(elements[2].text).to eq "Component Id #{now}"
     end
@@ -376,7 +367,6 @@ describe 'Archival objects', js: true do
       component_id: "Component Id #{now}",
       resource: { 'ref' => resource.uri }
     )
-    run_index_round
 
     visit "resources/#{resource.id}/edit"
 

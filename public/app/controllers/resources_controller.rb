@@ -8,6 +8,8 @@ class ResourcesController < ApplicationController
 
   json_response_for :waypoints, :tree_root, :tree_node, :tree_waypoint, :tree_node_from_root
 
+  WAYPOINT_URI = %r{\A/repositories/\d+/(?:resources|archival_objects)/\d+\z}
+
   before_action(:only => [:show]) {
     process_slug_or_id(params)
   }
@@ -161,7 +163,6 @@ class ResourcesController < ApplicationController
       ]
 
       fill_request_info
-      @dig = process_digital_instance(@result['json']['instances'])
       process_extents(@result['json'])
 
       @n_digital_objects = get_digital_object_count
@@ -173,7 +174,15 @@ class ResourcesController < ApplicationController
 
   def resolve
     uri = "/repositories/#{params[:rid]}/resources/#{params[:id]}"
-    results = archivesspace.search("ref_id:#{params[:ref_id]} AND resource:\"#{uri}\"", 1, 'type[]' => 'pui')
+    criteria = {
+      'aq' => AdvancedQueryBuilder.new
+                .and('ref_id', params[:ref_id], 'text', true)
+                .and('resource', uri, 'text', true)
+                .build
+                .to_json,
+      'type[]' => 'pui'
+    }
+    results = archivesspace.advanced_search('/search', 1, criteria)
     if results['results'].length == 1
       redirect_to results['results'][0]['uri']
     else
@@ -198,11 +207,15 @@ class ResourcesController < ApplicationController
       fill_request_info
       @ordered_records = archivesspace.get_record(@root_uri + '/ordered_records').json.fetch('uris')
     rescue RecordNotFound
-      record_not_found(uri, 'resource')
+      record_not_found(@root_uri, 'resource')
     end
   end
 
   def waypoints
+    unless ASUtils.wrap(params[:urls]).all? { |u| u.is_a?(String) && u.match?(WAYPOINT_URI) }
+      return render(json: {}, status: 400)
+    end
+
     search_opts = {
       'resolve[]' => ['top_container_uri_u_sstr:id']
     }
