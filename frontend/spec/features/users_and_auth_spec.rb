@@ -39,7 +39,7 @@ describe 'Users and Authentication', js: true do
   context 'on the password reset page' do
     context 'when signed out' do
       it_behaves_like 'labeling form fields visibly', '/users/edit_password', '#login-form-wrapper form', [
-        { label: 'Email Address', id: 'user_email', type: 'text', autocomplete: 'email' }
+        { label: 'Email Address', id: 'user_email', type: 'email', autocomplete: 'email' }
       ]
     end
 
