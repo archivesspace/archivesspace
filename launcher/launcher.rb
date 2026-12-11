@@ -35,6 +35,12 @@ def start_server(port, *webapps)
   configuration = org.eclipse.jetty.server.HttpConfiguration.new
   configuration.request_header_size = AppConfig[:jetty_request_buffer_size_bytes] || 64 * 1024
   configuration.response_header_size = AppConfig[:jetty_response_buffer_size_bytes] || 64 * 1024
+  # The JSONModel client escapes "/" inside IDs (e.g. POST /users/admin%2Flogin
+  # from the staff UI). Jetty 10's default URI compliance allowed encoded path
+  # separators; Jetty 12's rejects them with "400: Ambiguous URI path separator".
+  # Allow only that violation, on top of Jetty 12's default.
+  configuration.uri_compliance = org.eclipse.jetty.http.UriCompliance::DEFAULT.with(
+    "ARCHIVESSPACE", org.eclipse.jetty.http.UriCompliance::Violation::AMBIGUOUS_PATH_SEPARATOR)
   configuration.send_date_header
   configuration.send_server_version
   configuration.send_xpowered_by
@@ -46,25 +52,27 @@ def start_server(port, *webapps)
 
   contexts = webapps.map do |webapp|
     if webapp[:war]
-      context = org.eclipse.jetty.webapp.WebAppContext.new
+      # Jetty 12 EE8 environment (javax.servlet 4, needed by jruby-rack).
+      context = org.eclipse.jetty.ee8.webapp.WebAppContext.new
       context.server = server
       context.context_path = webapp[:path]
       context.war = webapp[:war]
-      context.class_loader = org.eclipse.jetty.webapp.WebAppClassLoader.new(JRuby.runtime.jruby_class_loader, context)
 
-      context
+      # EE8 contexts are nested-API handlers; the server tree takes their core handler.
+      context.get
     elsif webapp[:static_dirs]
-      handlers = org.eclipse.jetty.server.handler.HandlerList.new
-
-      Array(webapp[:static_dirs]).each do |static_dir|
+      # Every enabled plugin is listed, with or without an assets directory; skip the
+      # missing ones so Jetty doesn't warn about each one and check it on every request.
+      handlers = Array(webapp[:static_dirs]).select { |dir| File.directory?(dir) }.map do |static_dir|
         handler = org.eclipse.jetty.server.handler.ResourceHandler.new
-        handler.set_resource_base(static_dir)
+        handler.base_resource_as_string = static_dir
+        handler.dir_allowed = false
 
-        handlers.add_handler(handler)
+        handler
       end
 
       ctx = org.eclipse.jetty.server.handler.ContextHandler.new(webapp[:path])
-      ctx.set_handler(handlers)
+      ctx.handler = org.eclipse.jetty.server.Handler::Sequence.new(handlers)
 
       ctx
     else
@@ -72,23 +80,37 @@ def start_server(port, *webapps)
     end
   end
 
-  # this establishes a shutdown port on jetty. use the context xkcd so there is
-  # little change of this overlapping on a server
-  # posting to /xkcd/shutdown?password= will stop that jetty instance
-  if AppConfig[:use_jetty_shutdown_handler]
-    shtctx = org.eclipse.jetty.server.handler.ContextHandler.new(AppConfig[:jetty_shutdown_path])
-    shtctx.set_handler(org.eclipse.jetty.server.handler.ShutdownHandler.new(server, generate_secret_for("jetty_shutdown")))
-    contexts << shtctx
-  end
   collection = org.eclipse.jetty.server.handler.ContextHandlerCollection.new
   collection.handlers = contexts
   server.handler = collection
+
+  # this establishes a shutdown port on jetty. use the context xkcd so there is
+  # little change of this overlapping on a server
+  # posting to /xkcd/shutdown?token= will stop that jetty instance
+  if AppConfig[:use_jetty_shutdown_handler]
+    server.handler = org.eclipse.jetty.server.handler.ShutdownHandler.new(collection,
+                                                                          "#{AppConfig[:jetty_shutdown_path]}/shutdown",
+                                                                          generate_secret_for("jetty_shutdown"),
+                                                                          false)
+  end
 
   $server_prepare_hooks.each do |hook|
     hook.call(server, port, webapps)
   end
 
-  server.start
+  # Each WAR gets a WebAppClassLoader whose parent is JRuby's class loader.
+  # Jetty 12 creates that loader during startup, with the thread's context
+  # class loader as its parent, so set that for the duration of the start.
+  # (Passing our own WebAppClassLoader in up front, as under Jetty 10, makes
+  # Jetty 12 look up its own classes through it, where they are hidden.)
+  thread = java.lang.Thread.current_thread
+  original_loader = thread.context_class_loader
+  begin
+    thread.context_class_loader = JRuby.runtime.jruby_class_loader
+    server.start
+  ensure
+    thread.context_class_loader = original_loader
+  end
 
   server
 end
@@ -119,8 +141,12 @@ end
 
 
 def main
-  java.lang.System.set_property("org.eclipse.jetty.webapp.LEVEL", "WARN")
-  java.lang.System.set_property("org.eclipse.jetty.server.handler.LEVEL", "WARN")
+  # Jetty logs through slf4j-jdk14 (common/lib) to java.util.logging. Keep the
+  # logger references: java.util.logging only holds loggers weakly, and a
+  # collected logger loses its level.
+  $quiet_jetty_loggers = ["org.eclipse.jetty.ee8.webapp", "org.eclipse.jetty.server.handler"].map do |name|
+    java.util.logging.Logger.get_logger(name).tap { |logger| logger.level = java.util.logging.Level::WARNING }
+  end
 
 
   String tempdir = File.join(AppConfig[:data_directory], "tmp")
