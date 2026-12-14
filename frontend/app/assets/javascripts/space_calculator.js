@@ -14,6 +14,7 @@ SpaceCalculatorForContainerLocation.prototype.setupEvents = function () {
 
   self.$btn.on('click', function (event) {
     new SpaceCalculatorModal({
+      initiatedBy: this,
       modalInitialContent: self.$btn.data('modal-content'),
       url: self.$btn.data('calculator-url'),
       selectable: true,
@@ -52,6 +53,7 @@ function SpaceCalculatorForButton($btn) {
     event.preventDefault();
 
     new SpaceCalculatorModal({
+      initiatedBy: this,
       modalInitialContent: $btn.data('modal-content'),
       url: $btn.data('calculator-url'),
       selectable: $btn.data('selectable'),
@@ -60,6 +62,15 @@ function SpaceCalculatorForButton($btn) {
   });
 }
 
+/**
+ * @param {Object} options
+ * @param {Element} [options.initiatedBy] - control that opened the modal
+ * @param {string} options.modalInitialContent - placeholder shown while results load
+ * @param {string} options.url - space calculator URL
+ * @param {boolean} [options.selectable] - whether locations can be selected
+ * @param {string} [options.containerProfile] - container profile URI
+ * @param {function(jQuery): void} [options.onSelect] - called with the selected results
+ */
 function SpaceCalculatorModal(options) {
   var self = this;
 
@@ -73,7 +84,7 @@ function SpaceCalculatorModal(options) {
       '</div>',
     'full',
     {},
-    this
+    options.initiatedBy
   );
 
   $.ajax({
@@ -89,7 +100,7 @@ function SpaceCalculatorModal(options) {
       self.setupForm(self.$modal.find('form'));
       $(window).trigger('resize');
     },
-    error: function (jqXHR, textStatus, errorThrown) {
+    error: function (jqXHR) {
       $('.alert', self.$modal).replaceWith(
         AS.renderTemplate('modal_quick_template', {
           message: jqXHR.responseText,

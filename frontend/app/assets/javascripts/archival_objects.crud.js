@@ -20,6 +20,7 @@
  * @param {function((string|undefined), number): void} config.onLink - Called
  * on confirm with the parent URI, undefined when the Resource is the parent,
  * and the position among the parent's children
+ * @param {Element} [config.initiatedBy] - control that opened the modal
  */
 function TreeLinkingModal(config) {
   var self = this;
@@ -31,7 +32,7 @@ function TreeLinkingModal(config) {
     AS.renderTemplate('linker_browsemodal_template', config),
     'full',
     {},
-    null
+    config.initiatedBy
   );
   self.confirmButton = self.$modal.find('#addSelectedButton').get(0);
   self.setConfirmEnabled(false);
@@ -77,6 +78,11 @@ TreeLinkingModal.prototype.setConfirmEnabled = function (enabled) {
   this.confirmButton.classList.toggle('disabled', !enabled);
 };
 
+/**
+ * Modal for choosing one record from a browse list.
+ * @param {Object} config
+ * @param {Element} [config.initiatedBy] - control that opened the modal
+ */
 function SimpleLinkingModal(config) {
   var self = this;
   self.config = config;
@@ -92,7 +98,7 @@ function SimpleLinkingModal(config) {
     AS.renderTemplate('linker_browsemodal_template', config),
     'full',
     {},
-    this
+    config.initiatedBy
   );
   self.$container = $('.linker-container', self.$modal);
   if (self.config.url_html == undefined) {
@@ -323,8 +329,10 @@ function clearSpawnPlacement() {
   setSpawnPlacement(undefined, '');
 }
 
-// pops up serial modals to ensure resource and parent are determined
-function validateResourceAndParent() {
+/**
+ * @param {Element} [initiatedBy] - control that started the flow
+ */
+function validateResourceAndParent(initiatedBy) {
   const $form = $('#archival_object_form');
   const $resourceInput = $form.find('input[name="archival_object[resource]"]');
   const $parentInput = $form.find('input.hidden-parent-uri');
@@ -333,8 +341,9 @@ function validateResourceAndParent() {
       .find('.save-changes :submit')
       .addClass('disabled')
       .attr('disabled', 'disabled');
-    // launch modal for selecting the resource
+
     new SimpleLinkingModal({
+      initiatedBy,
       url_html: $resourceInput.data('browse-url-html'),
       url_json: $resourceInput.data('browse-url-json'),
       title: $resourceInput.data('modal-title'),
@@ -356,6 +365,7 @@ function validateResourceAndParent() {
   } else if ($parentInput.length && $parentInput.val().length < 1) {
     // now do same thing for parent
     new TreeLinkingModal({
+      initiatedBy,
       root_record_uri: $form
         .find('input[name="archival_object[resource][ref]"]')
         .val(),
@@ -378,7 +388,7 @@ $(function () {
         .val('')
         .attr('name', 'archival_object[resource]');
       clearSpawnPlacement();
-      validateResourceAndParent();
+      validateResourceAndParent(this);
     }
   );
 
