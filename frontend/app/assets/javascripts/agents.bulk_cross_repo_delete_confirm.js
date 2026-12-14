@@ -57,15 +57,13 @@ $(document).on('shown.bs.modal', function () {
     headers: { Accept: 'application/json' },
   })
     .then(response => (response.ok ? response.json() : Promise.reject()))
-    .then(
-      flagged => {
-        if (flagged.length === 0) {
-          confirmButton.disabled = false;
-        } else {
-          showWarning(flagged.map(agent => agent.title));
-        }
-      },
-      () => showWarning(null)
-    )
+    .then(flagged => {
+      if (flagged.length === 0) {
+        confirmButton.disabled = false;
+      } else {
+        showWarning(flagged.map(agent => agent.title));
+      }
+    })
+    .catch(() => showWarning(null))
     .finally(() => spinner.remove());
 });
