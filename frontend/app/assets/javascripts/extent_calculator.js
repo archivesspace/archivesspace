@@ -1,4 +1,6 @@
 $(function () {
+  let $modal;
+
   function ExtentCalculatorForm() {}
 
   ExtentCalculatorForm.prototype.init_form = function () {
@@ -50,47 +52,41 @@ $(function () {
     });
   };
 
-  var init = function () {
-    $('.extent-calculator-btn').on('click', function (event) {
-      var dialog_content = AS.renderTemplate(
-        'extent_calculator_show_calculation_template'
-      );
+  $(document).on('click', '.extent-calculator-btn', function () {
+    const dialog_content = AS.renderTemplate(
+      'extent_calculator_show_calculation_template'
+    );
 
-      $modal = AS.openCustomModal(
-        'extentCalculationModal',
-        'Extent Calculation',
-        dialog_content,
-        'large',
-        {},
-        this
-      );
+    $modal = AS.openCustomModal(
+      'extentCalculationModal',
+      'Extent Calculation',
+      dialog_content,
+      'large',
+      {},
+      this
+    );
 
-      $.ajax({
-        url: AS.app_prefix('/extent_calculator'),
-        data: {
-          record_uri: $('#extent_calculator_show_calculation_template').attr(
-            'record_uri'
-          ),
-          referrer: document.location.href,
-        },
-        type: 'get',
-        success: function (html) {
-          $('#show_calculation_results').html(html);
-          var extentCalculatorForm = new ExtentCalculatorForm();
-          extentCalculatorForm.init_form();
-        },
-        error: function (jqXHR, textStatus, errorThrown) {
-          var html = AS.renderTemplate(
-            'template_extent_calculator_error_message',
-            { message: jqXHR.responseText }
-          );
-          $('#show_calculation_results').html(html);
-        },
-      });
+    $.ajax({
+      url: AS.app_prefix('/extent_calculator'),
+      data: {
+        record_uri: $('#extent_calculator_show_calculation_template').attr(
+          'record_uri'
+        ),
+        referrer: document.location.href,
+      },
+      type: 'get',
+      success: function (html) {
+        $('#show_calculation_results').html(html);
+        var extentCalculatorForm = new ExtentCalculatorForm();
+        extentCalculatorForm.init_form();
+      },
+      error: function (jqXHR) {
+        const html = AS.renderTemplate(
+          'template_extent_calculator_error_message',
+          { message: jqXHR.responseText }
+        );
+        $('#show_calculation_results').html(html);
+      },
     });
-  };
-
-  $(document).bind('loadedrecordform.aspace', function (event, $container) {
-    init();
   });
 });
