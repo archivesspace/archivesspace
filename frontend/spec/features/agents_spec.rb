@@ -1446,6 +1446,94 @@ describe 'Agents', js: true do
             expect(page).to have_text 'Agents deleted'
           end
 
+          def select_agent_for_bulk_delete(agent)
+            click_on 'Browse'
+            click_on 'Agents'
+            find('#filter-text').fill_in with: agent.names.first['primary_name']
+            find('button[title="Filter by text"]').click
+
+            find('#tabledSearchResults tbody tr', text: agent.names.first['primary_name'])
+              .find('input[type="checkbox"]').click
+          end
+
+          it 'shows no warning in the bulk delete dialog when the selected agent is linked only in the current repository' do
+            agent = create(:agent_person)
+            create(:json_accession, 'linked_agents' => [{
+                                                           'ref' => agent.uri,
+                                                           'role' => 'source'
+                                                         }])
+
+            run_index_round
+
+            select_agent_for_bulk_delete(agent)
+            click_on 'Delete'
+
+            within '#confirmChangesModal' do
+              aggregate_failures do
+                expect(page).to have_no_css('#confirmButton .spinner-border')
+                expect(page).to have_css('#confirmButton:not([disabled])')
+                expect(page).to have_no_css('.agent-bulk-cross-repo-warning')
+              end
+            end
+          end
+
+          it 'requires the confirmation box in the bulk delete dialog when the cross-repository check fails' do
+            agent = create(:agent_person)
+
+            run_index_round
+
+            fail_cross_repo_check_request = "window.fetch = function () { return Promise.reject(new Error('stubbed failure')); };"
+
+            select_agent_for_bulk_delete(agent)
+            page.execute_script(fail_cross_repo_check_request)
+            click_on 'Delete'
+
+            within '#confirmChangesModal' do
+              aggregate_failures do
+                expect(page).to have_css(
+                  '[aria-live="polite"] .agent-bulk-cross-repo-check-failed',
+                  text: 'Deleting an agent that is linked elsewhere will unlink it from records in all repositories.'
+                )
+                expect(page).to have_no_css('.agent-bulk-cross-repo-list')
+                confirm_button = find('#confirmButton')
+                expect(confirm_button.disabled?).to be true
+
+                check 'Delete the selected agents from all linked repositories'
+                expect(confirm_button.disabled?).to be false
+              end
+            end
+          end
+
+          it "shows the standard bulk delete dialog to a user who lacks the 'delete agent record linked elsewhere' permission" do
+            repository = create(:repo, repo_code: "agents_bulk_cross_repo_manager_test_#{Time.now.to_i}")
+            manager_user = create_user(repository => ['repository-managers'])
+
+            agent = create(:agent_person)
+            other_repo = create(:repo, repo_code: "agents_bulk_cross_repo_test_b_#{Time.now.to_i}")
+            set_repo(other_repo)
+            create(:json_accession, 'linked_agents' => [{
+                                                           'ref' => agent.uri,
+                                                           'role' => 'source'
+                                                         }])
+            set_repo($repo)
+
+            visit 'logout'
+            login_user(manager_user)
+            select_repository(repository)
+            run_index_round
+
+            select_agent_for_bulk_delete(agent)
+            click_on 'Delete'
+
+            within '#confirmChangesModal' do
+              aggregate_failures do
+                expect(page).to have_css('#confirmButton:not([disabled])')
+                expect(page).to have_no_css('.agent-bulk-cross-repo-warning')
+                expect(page).to have_no_css('#agentCrossRepoConfirm')
+              end
+            end
+          end
+
           it "shows no confirmation checkbox and still blocks deletion for a user who lacks the 'delete agent record linked elsewhere' permission" do
             repository = create(:repo, repo_code: "agents_cross_repo_manager_test_#{Time.now.to_i}")
             manager_user = create_user(repository => ['repository-managers'])
