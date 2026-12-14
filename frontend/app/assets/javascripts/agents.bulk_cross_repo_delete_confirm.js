@@ -1,6 +1,6 @@
 //= require agents.cross_repo_delete_confirm
 
-$(document).on('shown.bs.modal', function () {
+$(document).on('show.bs.modal', function () {
   const confirmButton = document.querySelector(
     '#confirmButton.agent-bulk-cross-repo-check'
   );
