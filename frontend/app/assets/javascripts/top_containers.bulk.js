@@ -465,7 +465,7 @@ BulkActionIlsHoldingUpdate.prototype.show = function () {
 
   var $modal = AS.openCustomModal(
     'bulkArchivalObjectUpdaterModal',
-    this.$menuItem[0].text,
+    this.$menuItem.text().trim(),
     dialog_content,
     'full',
     {},
@@ -544,7 +544,7 @@ BulkActionContainerProfileUpdate.prototype.show = function () {
 
   var $modal = AS.openCustomModal(
     'bulkArchivalObjectUpdaterModal',
-    this.$menuItem[0].text,
+    this.$menuItem.text().trim(),
     dialog_content,
     'full',
     {},
@@ -615,7 +615,7 @@ BulkActionLocationUpdate.prototype.show = function () {
 
   var $modal = AS.openCustomModal(
     'bulkArchivalObjectUpdaterModal',
-    this.$menuItem[0].text,
+    this.$menuItem.text().trim(),
     dialog_content,
     'full',
     {},
@@ -691,7 +691,7 @@ BulkActionMultipleLocationUpdate.prototype.show = function () {
 
   var $modal = AS.openCustomModal(
     'bulkArchivalObjectUpdaterModal',
-    this.$menuItem[0].text,
+    this.$menuItem.text().trim(),
     dialog_content,
     'full',
     {},
@@ -731,7 +731,7 @@ BulkActionBarcodeRapidEntry.prototype.show = function () {
   });
   var $modal = AS.openCustomModal(
     'bulkActionBarcodeRapidEntryModal',
-    this.$menuItem[0].text,
+    this.$menuItem.text().trim(),
     dialog_content,
     'full',
     {},
@@ -828,7 +828,7 @@ BulkActionIndicatorRapidEntry.prototype.show = function () {
   });
   var $modal = AS.openCustomModal(
     'bulkActionIndicatorRapidEntryModal',
-    this.$menuItem[0].text,
+    this.$menuItem.text().trim(),
     dialog_content,
     'full',
     {},
