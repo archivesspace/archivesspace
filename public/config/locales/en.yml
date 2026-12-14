@@ -233,10 +233,8 @@ en:
     login_please: Please Sign In
     login: Sign In
     logout: Logout
-    username_placeholder: Username
-    password_placeholder: Password
-    username_aria_label: User Name
-    password_aria_label: User Password
+    username_label: Username
+    password_label: Password
     required: required
     pui_permission_denied: "User `%{username}` does not have permission to view the public user interface."
     login_failed: "Login failed. Please check your username and password."

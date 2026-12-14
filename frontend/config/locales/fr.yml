@@ -733,10 +733,8 @@ fr:
     login_fail: Echec de la tentative de connexion
     login_success: Connexion réussie. Redirection...
 
-    username_placeholder: Nom d'utilisateur
-    password_aria_label: Mot de passe
-    username_aria_label: Nom d'utilisateur
-    password_placeholder: Mot de passe
+    username_label: Nom d'utilisateur
+    password_label: Mot de passe
     reset_form_instructions: Saisissez l'adresse e-mail associée à votre compte 
       utilisateur. Si un compte existe déjà pour cette adresse e-mail, un lien 
       de réinitialisation de mot de passe vous sera envoyé à cette adresse.
@@ -744,7 +742,7 @@ fr:
     new_password: Nouveau mot de passe
     recover_password: Récupérer le mot de passe
     reset_password: Réinitialiser le mot de passe
-    email_placeholder: Adresse email
+    email_label: Adresse email
     new_password_instructions: Créez un nouveau mot de passe pour %{user} en 
       utilisant le formulaire, puis reconnectez-vous.
     password_mismatch_error: Les mots de passe ne correspondent pas.

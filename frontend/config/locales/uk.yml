@@ -862,15 +862,13 @@ uk:
     login_expired_link: Будь ласка, <a href ='%{link}'>увійдіть знову</a>.
     login_fail: Невдала спроба входу
     login_success: Вхід успішний. Перенаправлення...
-    username_placeholder: Ім'я користувача
-    password_placeholder: Пароль
+    username_label: Ім'я користувача
+    password_label: Пароль
     confirm_password: Підтвердьте пароль
-    username_aria_label: Ім'я користувача
-    password_aria_label: Пароль користувача
     lost_password: Забули пароль?
     reset_password: Скинути пароль
     recover_password: Відновити пароль
-    email_placeholder: Адреса електронної пошти
+    email_label: Адреса електронної пошти
     reset_form_instructions: Введіть електронну адресу, пов’язану з вашим 
       обліковим записом користувача. Якщо для цієї адреси електронної пошти 
       існує обліковий запис, на цю адресу буде надіслано посилання для скидання 

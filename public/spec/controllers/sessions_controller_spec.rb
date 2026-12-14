@@ -59,6 +59,21 @@ describe SessionsController, type: :controller do
         expect(response).to render_template(layout: 'layouts/login')
       end
 
+      it 'provides persistent visible labels for the login fields' do
+        get :show
+        form = Capybara.string(response.body).find('form.login', visible: :all)
+
+        aggregate_failures do
+          expect(form).to have_css('label[for="user_name"]', exact_text: 'Username', visible: :all)
+          expect(form).to have_css('label[for="password"]', exact_text: 'Password', visible: :all)
+          expect(form).to have_field('Username', id: 'user_name', type: 'text', visible: :all)
+          expect(form).to have_field('Password', id: 'password', type: 'password', visible: :all)
+          expect(form).not_to have_css('label.visually-hidden', visible: :all)
+          expect(form).not_to have_css('input[aria-label]', visible: :all)
+          expect(form).not_to have_css('input[placeholder]', visible: :all)
+        end
+      end
+
       it 'does not require authentication' do
         get :show
         expect(response).not_to redirect_to('/login')

@@ -180,10 +180,8 @@ ml:
     login_please: ദയവായി സൈൻ ഇൻ ചെയ്യുക
     login: സൈൻ ഇൻ ചെയ്യുക
     logout: ലോഗ് ഔട്ട്
-    username_placeholder: ഉപയോക്തൃ നാമം
-    password_placeholder: രഹസ്യകോഡ്
-    username_aria_label: ഉപയോക്തൃ നാമം
-    password_aria_label: ഉപയോക്തൃ രഹസ്യകോഡ്
+    username_label: ഉപയോക്തൃ നാമം
+    password_label: രഹസ്യകോഡ്
     required: ആവശ്യമായ
     login_failed: ലോഗിൻ പരാജയപ്പെട്ടു. ദയവായി നിങ്ങളുടെ ഉപയോക്തൃനാമവും രഹസ്യകോഡ്ഡും പരിശോധിക്കുക.
   navbar:
