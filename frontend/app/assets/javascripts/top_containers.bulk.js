@@ -1,9 +1,5 @@
 //= require tablesorter/jquery.tablesorter.min
 
-function menuItemToToolbarButton(menuItem) {
-  return $(menuItem).parents('.dropdown-menu').siblings('.dropdown-toggle')[0];
-}
-
 /***************************************************************************
  * BulkContainerSearch - provides all the behaviour to the ajax search
  * and selection of records.
@@ -473,7 +469,7 @@ BulkActionIlsHoldingUpdate.prototype.show = function () {
     dialog_content,
     'full',
     {},
-    menuItemToToolbarButton(this.$menuItem[0])
+    this.$menuItem
   );
 
   this.setup_update_form($modal);
@@ -552,7 +548,7 @@ BulkActionContainerProfileUpdate.prototype.show = function () {
     dialog_content,
     'full',
     {},
-    menuItemToToolbarButton(this.$menuItem[0])
+    this.$menuItem
   );
 
   this.setup_update_form($modal);
@@ -623,7 +619,7 @@ BulkActionLocationUpdate.prototype.show = function () {
     dialog_content,
     'full',
     {},
-    menuItemToToolbarButton(this.$menuItem[0])
+    this.$menuItem
   );
 
   this.setup_update_form($modal);
@@ -699,7 +695,7 @@ BulkActionMultipleLocationUpdate.prototype.show = function () {
     dialog_content,
     'full',
     {},
-    menuItemToToolbarButton(this.$menuItem[0])
+    this.$menuItem
   );
 
   this.setup_update_form($modal);
@@ -739,7 +735,7 @@ BulkActionBarcodeRapidEntry.prototype.show = function () {
     dialog_content,
     'full',
     {},
-    menuItemToToolbarButton(this.$menuItem[0])
+    this.$menuItem
   );
 
   this.setup_keyboard_handling($modal);
@@ -836,7 +832,7 @@ BulkActionIndicatorRapidEntry.prototype.show = function () {
     dialog_content,
     'full',
     {},
-    menuItemToToolbarButton(this.$menuItem[0])
+    this.$menuItem
   );
 
   this.setup_keyboard_handling($modal);
@@ -929,7 +925,7 @@ function BulkActionMerge(bulkContainerSearch) {
       }),
       'full',
       {},
-      menuItemToToolbarButton($link)
+      $link
     );
 
     // Access modal1 DOM
@@ -1043,7 +1039,7 @@ function BulkActionDelete(bulkContainerSearch) {
       }),
       'full',
       {},
-      menuItemToToolbarButton($link)
+      $link
     );
   });
 }

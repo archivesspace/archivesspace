@@ -35,7 +35,7 @@ $(document).on('click', '.access-top-containers-btn', function () {
     `<div class="modal-body"><div class="p-4"><p>${AS.locales.loading}</p></div></div>`,
     'full',
     {},
-    AS.deriveModalOwner(this)
+    this
   );
 
   $modal.one('hidden.bs.modal', function () {

@@ -62,7 +62,7 @@ $(function () {
         dialog_content,
         'large',
         {},
-        AS.deriveModalOwner(this)
+        this
       );
 
       $.ajax({
