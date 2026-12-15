@@ -1377,6 +1377,16 @@ describe 'Agents', js: true do
         end
 
         context 'when linked to records in another repository' do
+          def select_agent_for_bulk_delete(agent)
+            click_on 'Browse'
+            click_on 'Agents'
+            find('#filter-text').fill_in with: agent.names.first['primary_name']
+            find('button[title="Filter by text"]').click
+
+            find('#tabledSearchResults tbody tr', text: agent.names.first['primary_name'])
+              .find('input[type="checkbox"]').click
+          end
+
           it 'lets an admin user delete the agent, but only after checking a confirmation box' do
             agent = create(:agent_person)
 
@@ -1423,13 +1433,7 @@ describe 'Agents', js: true do
 
             run_index_round
 
-            click_on 'Browse'
-            click_on 'Agents'
-            find('#filter-text').fill_in with: agent.names.first['primary_name']
-            find('button[title="Filter by text"]').click
-
-            find('#tabledSearchResults tbody tr', text: agent.names.first['primary_name'])
-              .find('input[type="checkbox"]').click
+            select_agent_for_bulk_delete(agent)
             click_on 'Delete'
 
             within '#confirmChangesModal' do
@@ -1444,16 +1448,6 @@ describe 'Agents', js: true do
             end
 
             expect(page).to have_text 'Agents deleted'
-          end
-
-          def select_agent_for_bulk_delete(agent)
-            click_on 'Browse'
-            click_on 'Agents'
-            find('#filter-text').fill_in with: agent.names.first['primary_name']
-            find('button[title="Filter by text"]').click
-
-            find('#tabledSearchResults tbody tr', text: agent.names.first['primary_name'])
-              .find('input[type="checkbox"]').click
           end
 
           it 'shows no warning in the bulk delete dialog when the selected agent is linked only in the current repository' do
