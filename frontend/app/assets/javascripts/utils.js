@@ -517,12 +517,18 @@ AS.deriveModalOwner = function (initiatedBy) {
 
 /**
  * Whether focus can usefully return to an element after a modal closes: it
- * must still be in the page, be visible, and not sit behind another open modal.
+ * must still be in the page, be visible and enabled, and not sit behind
+ * another open modal.
  * @param {Element|null|undefined} element
  * @returns {boolean}
  */
 AS.canReturnModalFocusTo = function (element) {
-  if (!element || !element.isConnected || !$(element).is(':visible')) {
+  if (
+    !element ||
+    !element.isConnected ||
+    element.disabled ||
+    !$(element).is(':visible')
+  ) {
     return false;
   }
 

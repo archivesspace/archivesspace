@@ -131,6 +131,22 @@ describe 'Modal focus return', js: true do
       expect(page).to have_selector('h2', visible: :visible, text: "#{resource.title} Resource")
     end
 
+    context 'when the extent calculator creates an extent' do
+      it 'focuses the first field of the new extent' do
+        find(more_menu_toggle_selector).click
+        click_button 'Calculate Extent'
+        within('#extentCalculationModal') do
+          select 'Cassettes', from: 'extent_extent_type_'
+          click_button 'Create Extent'
+        end
+
+        aggregate_failures do
+          expect(page).to have_no_css('#extentCalculationModal')
+          expect(page).to have_css('#resource_extents__1__portion_', focused: true)
+        end
+      end
+    end
+
     context 'with the date calculator opened from the More menu' do
       let(:modal_selector) { '#dateCalculationModal' }
 

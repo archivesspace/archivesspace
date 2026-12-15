@@ -48,6 +48,10 @@ $(function () {
         .find('[id$=__dimensions_]')
         .val($('#extent_dimensions_').val());
 
+      // Focus the new extent since the More button is disabled by the dirty guard
+      $modal.one('hidden.bs.modal', function () {
+        extent_form.find(':input:visible:enabled').first().trigger('focus');
+      });
       $modal.modal('hide');
     });
   };
