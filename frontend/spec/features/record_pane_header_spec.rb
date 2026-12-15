@@ -3,7 +3,7 @@
 require 'spec_helper'
 require 'rails_helper'
 
-describe 'Sticky record toolbar', js: true do
+describe 'Record pane header', js: true do
   let(:now) { Time.now.to_i }
   let(:title) { "Sticky toolbar #{now}" }
 
@@ -34,7 +34,7 @@ describe 'Sticky record toolbar', js: true do
     create(:classification_term, title: title, classification: { ref: classification.uri })
   end
 
-  def toolbar_rect(selector = '.sticky-record-toolbar')
+  def element_rect(selector = '.record-pane-header')
     page.evaluate_script(<<~JS)
       (() => {
         const r = document.querySelector('#{selector}').getBoundingClientRect();
@@ -51,8 +51,8 @@ describe 'Sticky record toolbar', js: true do
     scroll_to_y(1500)
   end
 
-  def sticky_title_selector
-    '.sticky-record-toolbar.is-stuck .sticky-record-toolbar__title'
+  def stuck_title_selector
+    '.record-pane-header.is-stuck .record-pane-header__title'
   end
 
   def expect_open_menu_on_top_of(target)
@@ -93,17 +93,17 @@ describe 'Sticky record toolbar', js: true do
     describe "on the #{label} edit page" do
       before do
         visit instance_exec(&path)
-        expect(page).to have_css('.sticky-record-toolbar h2, .record-pane h2', text: title)
+        expect(page).to have_css('.record-pane-header h2, .record-pane h2', text: title)
         wait_for_ajax
       end
 
       it 'pins the toolbar the same distance from the top of the viewport as the sidebar' do
         scroll_past_heading
         aggregate_failures do
-          expect(page).to have_css('.sticky-record-toolbar')
+          expect(page).to have_css('.record-pane-header')
           sidebar_top = page.evaluate_script("document.querySelector('#archivesSpaceSidebar').getBoundingClientRect().top")
           expect(sidebar_top).to be > 0
-          expect(toolbar_rect['top']).to eq(sidebar_top)
+          expect(element_rect['top']).to eq(sidebar_top)
         end
       end
 
@@ -117,31 +117,31 @@ describe 'Sticky record toolbar', js: true do
         JS
         heading_left = page.evaluate_script("#{text_left}(document.querySelector('.record-pane h2'))")
         scroll_past_heading
-        expect(page).to have_css(sticky_title_selector)
-        title_left = page.evaluate_script("#{text_left}(document.querySelector('.sticky-record-toolbar__title'))")
+        expect(page).to have_css(stuck_title_selector)
+        title_left = page.evaluate_script("#{text_left}(document.querySelector('.record-pane-header__title'))")
         expect(title_left).to be_within(0.5).of(heading_left)
       end
 
       it 'shows the sticky record title only once the heading has scrolled out of view' do
-        expect(page).not_to have_css(sticky_title_selector)
+        expect(page).not_to have_css(stuck_title_selector)
 
         scroll_past_heading
-        expect(page).to have_css(sticky_title_selector, text: title)
+        expect(page).to have_css(stuck_title_selector, text: title)
 
         scroll_to_y(0)
-        expect(page).not_to have_css(sticky_title_selector)
+        expect(page).not_to have_css(stuck_title_selector)
       end
 
       it 'offers Save and Cancel in the toolbar and keeps the sticky record title hidden from assistive tech' do
-        sticky_title = find('.sticky-record-toolbar__title', visible: :all)
+        stuck_title = find('.record-pane-header__title', visible: :all)
         aggregate_failures do
           within('.record-toolbar') do
             expect(page).to have_button('Save')
             expect(page).to have_link('Cancel')
           end
           expect(page).not_to have_css('.record-pane .form-actions')
-          expect(sticky_title['aria-hidden']).to eq('true')
-          expect(sticky_title).not_to have_css('[id]', visible: :all)
+          expect(stuck_title['aria-hidden']).to eq('true')
+          expect(stuck_title).not_to have_css('[id]', visible: :all)
           expect(page).to have_css('.record-pane h2', count: 1)
         end
       end
@@ -163,19 +163,19 @@ describe 'Sticky record toolbar', js: true do
 
       it 'keeps the sticky record title below the alert' do
         scroll_past_heading
-        expect(page).to have_css(sticky_title_selector)
+        expect(page).to have_css(stuck_title_selector)
 
-        alert = toolbar_rect('#record-toolbar-alert')
-        sticky_title = toolbar_rect('.sticky-record-toolbar__title')
-        expect(sticky_title['top']).to be >= alert['bottom'] - 1
+        alert = element_rect('#record-toolbar-alert')
+        stuck_title = element_rect('.record-pane-header__title')
+        expect(stuck_title['top']).to be >= alert['bottom'] - 1
       end
     end
 
     context 'when the window is resized' do
       it 'wraps the toolbar instead of widening the page, with the sticky record title flush under it' do
         page.current_window.resize_to(900, 600)
-        save_button = toolbar_rect('.record-toolbar button[type=submit]')
-        toolbar = toolbar_rect('.record-toolbar')
+        save_button = element_rect('.record-toolbar button[type=submit]')
+        toolbar = element_rect('.record-toolbar')
 
         aggregate_failures do
           expect(toolbar['bottom'] - toolbar['top']).to be > (save_button['bottom'] - save_button['top']) * 1.5
@@ -183,19 +183,19 @@ describe 'Sticky record toolbar', js: true do
         end
 
         scroll_past_heading
-        expect(page).to have_css(sticky_title_selector)
-        sticky_title = toolbar_rect('.sticky-record-toolbar__title')
-        toolbar = toolbar_rect('.record-toolbar')
-        expect((sticky_title['top'] - toolbar['bottom']).abs).to be <= 1
+        expect(page).to have_css(stuck_title_selector)
+        stuck_title = element_rect('.record-pane-header__title')
+        toolbar = element_rect('.record-toolbar')
+        expect((stuck_title['top'] - toolbar['bottom']).abs).to be <= 1
       end
 
       it 'still shows the sticky record title at the right scroll point' do
         page.current_window.resize_to(800, 600)
         page.current_window.resize_to(1200, 600)
         scroll_past_heading
-        expect(page).to have_css(sticky_title_selector)
+        expect(page).to have_css(stuck_title_selector)
         scroll_to_y(0)
-        expect(page).not_to have_css(sticky_title_selector)
+        expect(page).not_to have_css(stuck_title_selector)
       end
 
       it 'leaves the toolbar as it was below the tablet breakpoint' do
@@ -204,13 +204,13 @@ describe 'Sticky record toolbar', js: true do
         aggregate_failures do
           styles = page.evaluate_script(<<~JS)
             (() => ({
-              position: getComputedStyle(document.querySelector('.sticky-record-toolbar')).position,
+              position: getComputedStyle(document.querySelector('.record-pane-header')).position,
               flexWrap: getComputedStyle(document.querySelector('.record-toolbar')).flexWrap
             }))()
           JS
           expect(styles['position']).not_to eq('sticky')
           expect(styles['flexWrap']).to eq('nowrap')
-          expect(page).not_to have_css('.sticky-record-toolbar__title')
+          expect(page).not_to have_css('.record-pane-header__title')
         end
       end
     end
@@ -222,7 +222,7 @@ describe 'Sticky record toolbar', js: true do
         expect(heading_top).to be > page.evaluate_script('window.innerHeight')
 
         scroll_past_heading
-        expect(page).to have_css(sticky_title_selector)
+        expect(page).to have_css(stuck_title_selector)
       end
     end
 
@@ -252,11 +252,11 @@ describe 'Sticky record toolbar', js: true do
         anchor = link[:href][/#.+/]
         link.click
 
-        sticky = toolbar_rect('.sticky-record-toolbar')
+        header = element_rect('.record-pane-header')
         target = page.evaluate_script(
           "document.querySelector('#{anchor}').getBoundingClientRect().top"
         )
-        expect(target).to be >= sticky['bottom'] - 1
+        expect(target).to be >= header['bottom'] - 1
         expect(page).to have_css("#archivesSpaceSidebar a.active[href='#{anchor}']")
       end
     end
@@ -277,7 +277,7 @@ describe 'Sticky record toolbar', js: true do
 
     it 'opens header menus above the toolbar' do
       find('.repository-header button.dropdown-toggle[aria-label="Repository settings"]').click
-      expect_open_menu_on_top_of('.sticky-record-toolbar')
+      expect_open_menu_on_top_of('.record-pane-header')
     end
 
     it 'cancels from the toolbar without an unsaved-changes prompt' do
@@ -307,11 +307,11 @@ describe 'Sticky record toolbar', js: true do
       end
 
       it 'stays scrolled down and pins the message directly below the sticky record title' do
-        expect(page).to have_css(sticky_title_selector)
+        expect(page).to have_css(stuck_title_selector)
 
-        sticky_title = toolbar_rect('.sticky-record-toolbar__title')
-        alert = toolbar_rect('.form-messages .alert-success')
-        expect(alert['top']).to be_within(2).of(sticky_title['bottom'])
+        stuck_title = element_rect('.record-pane-header__title')
+        alert = element_rect('.form-messages .alert-success')
+        expect(alert['top']).to be_within(2).of(stuck_title['bottom'])
       end
 
       it 'announces the message to screen readers' do
@@ -333,7 +333,7 @@ describe 'Sticky record toolbar', js: true do
         expect(page).to have_css('.form-messages .alert-danger')
 
         page.execute_script("document.querySelector(arguments[0]).scrollIntoView({ block: 'center' })", language)
-        expect(page).to have_css(sticky_title_selector)
+        expect(page).to have_css(stuck_title_selector)
 
         input = find(language)
         input.click
@@ -362,9 +362,9 @@ describe 'Sticky record toolbar', js: true do
           expect(page).to have_text('Identifier - Property is required')
         end
 
-        sticky_title = toolbar_rect('.sticky-record-toolbar__title')
-        alert = toolbar_rect('.form-messages .alert-danger')
-        expect(alert['top']).to be_within(2).of(sticky_title['bottom'])
+        stuck_title = element_rect('.record-pane-header__title')
+        alert = element_rect('.form-messages .alert-danger')
+        expect(alert['top']).to be_within(2).of(stuck_title['bottom'])
       end
 
       it 'scrolls to a field from its error without hiding it behind the sticky area' do
@@ -372,8 +372,8 @@ describe 'Sticky record toolbar', js: true do
         find('.form-messages .error', text: 'Title - Property is required').click
         using_wait_time(5) { expect(page).to have_css('#resource_title_:focus') }
 
-        alert = toolbar_rect('.form-messages .alert-danger')
-        field = toolbar_rect('#resource_title_')
+        alert = element_rect('.form-messages .alert-danger')
+        field = element_rect('#resource_title_')
         expect(field['top']).to be >= alert['bottom'] - 1
       end
 
@@ -420,11 +420,11 @@ describe 'Sticky record toolbar', js: true do
 
       page.document.synchronize do
         scroll_past_heading
-        unless page.has_css?(sticky_title_selector, text: archival_object.title, wait: 1)
+        unless page.has_css?(stuck_title_selector, text: archival_object.title, wait: 1)
           raise Capybara::ElementNotFound, 'sticky record title not shown after scrolling'
         end
       end
-      expect(page).to have_css('.sticky-record-toolbar__title', count: 1, visible: :all)
+      expect(page).to have_css('.record-pane-header__title', count: 1, visible: :all)
     end
   end
 end

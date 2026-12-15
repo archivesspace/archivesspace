@@ -28,4 +28,4 @@
 //= require bootstrap3-typeahead
 //= require jquery.matchHeight
 //= require iiif_embed
-//= require sticky_record_toolbar
+//= require record_pane_header

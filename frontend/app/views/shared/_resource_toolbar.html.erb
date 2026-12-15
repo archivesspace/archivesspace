@@ -1,7 +1,7 @@
 <% if local_assigns[:view_only] %>
   <%= render_aspace_partial :partial => "shared/view_only_toolbar", :locals => {:record => record} %>
 <% else %>
-<section class="d-flex flex-column sticky-record-toolbar">
+<section class="d-flex flex-column record-pane-header">
   <div class="d-flex align-items-center gap-x-2 record-toolbar" role="toolbar">
     <% if !record.suppressed %>
       <% if !['edit', 'update', 'create'].include?(controller.action_name) %>

@@ -1,0 +1,95 @@
+// The header above a record pane: the record toolbar, its unsaved-changes
+// alert and a copy of the record title. From md up it sticks to the top of
+// the window, with the form messages sticking below it; the title shows only
+// while stuck. See record_pane_header.js.
+
+.record-pane-header__title {
+  display: none;
+  padding: ($spacer / 4) $record-pane-padding ($spacer * 1.25);
+}
+
+@include media-breakpoint-up(md) {
+  .record-pane-header {
+    position: sticky;
+    top: $spacer;
+    z-index: $zindex-sticky;
+  }
+
+  // Hide content scrolling through the gap above the stuck toolbar
+  .record-pane-header.is-stuck::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    // Out into the gutter on both sides, to also cover .record-pane's shadow
+    left: -($grid-gutter-width / 2);
+    right: -($grid-gutter-width / 2);
+    height: $spacer;
+    background-color: var(--content-pane-bg, transparent);
+  }
+
+  // An overflowing toolbar widens the page past a tablet's screen, which
+  // detaches sticky elements from the visible area, so wrap instead
+  .record-pane-header .record-toolbar,
+  .record-pane-header .record-toolbar > .btn-group {
+    flex-wrap: wrap;
+    row-gap: $spacer / 4;
+  }
+
+  .record-pane-header .record-toolbar > .btn-group {
+    justify-content: flex-end;
+
+    > * {
+      flex: 0 0 auto;
+    }
+  }
+
+  .record-pane-header__title {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: -($grid-gutter-width / 2); // match .record-toolbar
+    border-top: $border-width solid $grayLighter;
+  }
+
+  .record-pane-header.is-stuck .record-pane-header__title {
+    display: block;
+  }
+
+  html:has(.record-pane-header) {
+    // toolbar + sticky record title + form messages, set by record_pane_header.js
+    scroll-padding-top: var(--record-pane-header-scroll-padding, 7rem);
+
+    // Without this, dropdowns in the page header, repository header, and tree
+    // toolbar open behind the sticky toolbar and form messages. Raising those
+    // bars brings their menus to the front. They're stacked top to bottom so
+    // each bar's menus also cover the bars beneath it.
+    .global-header,
+    .repository-header,
+    #tree-toolbar {
+      position: relative;
+    }
+
+    .global-header {
+      z-index: $zindex-fixed + 2;
+    }
+
+    .repository-header {
+      z-index: $zindex-fixed + 1;
+    }
+
+    #tree-toolbar {
+      z-index: $zindex-fixed;
+    }
+
+    #tree-record-pane.blocked::before {
+      z-index: $zindex-sticky + 1;
+    }
+
+    .record-pane > .form-messages {
+      position: sticky;
+      top: var(--record-pane-header-offset);
+      z-index: $zindex-sticky - 1;
+      background-color: $white;
+    }
+  }
+}

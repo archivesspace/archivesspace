@@ -1,5 +1,5 @@
 <% if user_can?('update_accession_record') %>
-  <section class="d-flex flex-column sticky-record-toolbar">
+  <section class="d-flex flex-column record-pane-header">
     <div class="d-flex align-items-center gap-x-2 record-toolbar" role="toolbar">
       <% if not @accession.suppressed %>
         <% if !['edit', 'update'].include?(controller.action_name) %>
