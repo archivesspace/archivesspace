@@ -1,6 +1,6 @@
 //= require agents.cross_repo_delete_confirm
 
-$(document).on('shown.bs.modal', function () {
+$(document).on('show.bs.modal', function () {
   const confirmButton = document.querySelector(
     '#confirmButton.agent-bulk-cross-repo-check'
   );
@@ -15,9 +15,15 @@ $(document).on('shown.bs.modal', function () {
 
   const spinner = document.createElement('span');
   spinner.className = 'spinner-border spinner-border-sm mr-1';
-  spinner.setAttribute('role', 'status');
   spinner.setAttribute('aria-hidden', 'true');
   confirmButton.prepend(spinner);
+
+  const liveRegion = document.createElement('div');
+  liveRegion.setAttribute('aria-live', 'polite');
+  confirmButton
+    .closest('.modal-content')
+    .querySelector('.modal-body')
+    .appendChild(liveRegion);
 
   // search.js stores the selection in jQuery's data store, not a DOM attribute
   const recordUris = ($(trigger).data('form-data') || {}).record_uris || [];
@@ -40,10 +46,7 @@ $(document).on('shown.bs.modal', function () {
       warning.querySelector('.agent-bulk-cross-repo-found').remove();
     }
 
-    confirmButton
-      .closest('.modal-content')
-      .querySelector('.modal-body')
-      .appendChild(warning);
+    liveRegion.replaceChildren(warning);
     AS.gateAgentCrossRepoDelete(
       confirmButton,
       warning.querySelector('#agentCrossRepoConfirm')
@@ -54,15 +57,13 @@ $(document).on('shown.bs.modal', function () {
     headers: { Accept: 'application/json' },
   })
     .then(response => (response.ok ? response.json() : Promise.reject()))
-    .then(
-      flagged => {
-        if (flagged.length === 0) {
-          confirmButton.disabled = false;
-        } else {
-          showWarning(flagged.map(agent => agent.title));
-        }
-      },
-      () => showWarning(null)
-    )
+    .then(flagged => {
+      if (flagged.length === 0) {
+        confirmButton.disabled = false;
+      } else {
+        showWarning(flagged.map(agent => agent.title));
+      }
+    })
+    .catch(() => showWarning(null))
     .finally(() => spinner.remove());
 });
