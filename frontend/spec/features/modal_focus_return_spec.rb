@@ -155,21 +155,37 @@ describe 'Modal focus return', js: true do
       end
     end
 
-    context 'with a linker browse modal opened from the linker dropdown' do
+    context 'with a modal opened from the agent linker dropdown' do
       let(:modal_selector) { ".modal[id^='resource_linked_agents_'][id$='_modal']" }
-      let(:linker_toggle_selector) { '#resource_linked_agents_ .linker-wrapper .dropdown-toggle' }
+      let(:opener_selector) { '#resource_linked_agents_ .linker-wrapper .dropdown-toggle' }
 
-      def open_modal
+      def open_linker_dropdown
         click_on 'Agent Links'
         click_on 'Add Agent Link'
-        find(linker_toggle_selector).click
-        find('#resource_linked_agents_ #dropdownMenuAgents .linker-browse-btn').click
-        expect(page).to have_css("#{modal_selector} .linker-container", text: 'Filter by text')
+        find(opener_selector).click
       end
 
-      let(:opener_selector) { linker_toggle_selector }
+      context 'when it is the browse modal' do
+        def open_modal
+          open_linker_dropdown
+          find('#resource_linked_agents_ #dropdownMenuAgents .linker-browse-btn').click
+          expect(page).to have_css("#{modal_selector} .linker-container", text: 'Filter by text')
+        end
 
-      it_behaves_like 'returning focus to the modal opener'
+        it_behaves_like 'returning focus to the modal opener'
+      end
+
+      context 'when it is a create modal opened from the Create submenu' do
+        def open_modal
+          open_linker_dropdown
+          submenu = find('#resource_linked_agents_ #dropdownMenuAgents .dropdown-submenu')
+          submenu.hover
+          submenu.find('.dropdown-menu .linker-create-btn', text: 'Person').click
+          expect(page).to have_css("#{modal_selector} form", visible: :visible)
+        end
+
+        it_behaves_like 'returning focus to the modal opener'
+      end
     end
   end
 
