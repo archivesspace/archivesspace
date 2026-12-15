@@ -767,3 +767,40 @@ def expect_form_values(form_values_table)
     end
   end
 end
+
+# The panel lists the record's top containers from the search index, so wait until the
+# index matches the search params, then reload.
+def open_top_container_management_panel(search_params = {})
+  button = '.access-top-containers-btn'
+
+  expect(page).to have_css(button, visible: :all)
+  count_script = <<~JS
+    const [btn, searchParams, done] = arguments;
+    $.getJSON(AS.app_prefix('top_containers/access_top_containers'), {
+      ...searchParams,
+      record_uri: btn.dataset.recordUri,
+      record_type: btn.dataset.recordType,
+      count_only: true,
+    }).then((data) => done({ count: data.count }), (xhr) => done({ status: xhr.status }));
+  JS
+  deadline = Time.now + 90
+  loop do
+    result = begin
+      page.evaluate_async_script(count_script, find(button, visible: :all), search_params)
+    rescue Selenium::WebDriver::Error::ScriptTimeoutError
+      {}
+    end
+    raise "Top container count request failed with HTTP #{result['status']}" if result['status'].to_i.positive?
+    break if result['count'].to_i.positive?
+    raise "Top containers of the record matching #{search_params} were not indexed in time" if Time.now > deadline
+
+    sleep 2
+  end
+  page.refresh
+
+  within '#other-dropdown' do
+    find('.dropdown-toggle').click
+  end
+
+  find(button).click
+end
