@@ -182,6 +182,22 @@ describe EventBuilder do
     end
   end
 
+  it "saves the date as single when the caller gives no date type" do
+    event = materialize(builder_for)
+
+    expect(event["date"]["date_type"]).to eq("single")
+  end
+
+  it "saves the date with the date type the caller passes" do
+    event = builder_for.to_h(
+      :source_uri => source_uri(15),
+      :system_agent_ref => system_agent_ref,
+      :date_type => "inclusive"
+    )
+
+    expect(event["date"]["date_type"]).to eq("inclusive")
+  end
+
   it "rejects certainty, era, and calendar values that are not in their lists" do
     builder = builder_for(
       :date_certainty => "nope-certainty",
