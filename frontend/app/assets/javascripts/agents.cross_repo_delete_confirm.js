@@ -5,7 +5,7 @@ AS.gateAgentCrossRepoDelete = function (confirmButton, checkbox) {
   });
 };
 
-$(document).on('shown.bs.modal', function () {
+$(document).on('show.bs.modal', function () {
   const confirmButton = document.querySelector(
     '#confirmButton.agent-cross-repo-delete'
   );
