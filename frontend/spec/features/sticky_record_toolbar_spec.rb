@@ -97,10 +97,14 @@ describe 'Sticky record toolbar', js: true do
         wait_for_ajax
       end
 
-      it 'pins the toolbar to the top of the viewport on scroll' do
+      it 'pins the toolbar the same distance from the top of the viewport as the sidebar' do
         scroll_past_heading
-        expect(page).to have_css('.sticky-record-toolbar')
-        expect(toolbar_rect['top']).to eq(0)
+        aggregate_failures do
+          expect(page).to have_css('.sticky-record-toolbar')
+          sidebar_top = page.evaluate_script("document.querySelector('#archivesSpaceSidebar').getBoundingClientRect().top")
+          expect(sidebar_top).to be > 0
+          expect(toolbar_rect['top']).to eq(sidebar_top)
+        end
       end
 
       it 'lines up the sticky record title text with the record heading text' do

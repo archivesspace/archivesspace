@@ -53,7 +53,6 @@
 
     const root = document.documentElement;
     const messages = document.querySelector('.record-pane > .form-messages');
-    let toolbarHeight = null;
     let offset = 0;
 
     // Measured rather than observed: an IntersectionObserver misses jumps
@@ -66,9 +65,11 @@
     };
 
     const update = () => {
-      if (stickyToolbar.offsetHeight !== toolbarHeight) {
-        toolbarHeight = stickyToolbar.offsetHeight;
-        offset = toolbarHeight + titleHeight(stickyTitle);
+      const top = parseFloat(getComputedStyle(stickyToolbar).top) || 0;
+      const newOffset =
+        top + stickyToolbar.offsetHeight + titleHeight(stickyTitle);
+      if (newOffset !== offset) {
+        offset = newOffset;
         root.style.setProperty('--sticky-record-offset', `${offset}px`);
       }
 

@@ -53,8 +53,20 @@
 @include media-breakpoint-up(md) {
   .sticky-record-toolbar {
     position: sticky;
-    top: 0;
+    top: $spacer;
     z-index: $zindex-sticky;
+  }
+
+  // Hide content scrolling through the gap above the stuck toolbar
+  .sticky-record-toolbar.is-stuck::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    // Out into the gutter on both sides, to also cover .record-pane's shadow
+    left: -($grid-gutter-width / 2);
+    right: -($grid-gutter-width / 2);
+    height: $spacer;
+    background-color: var(--content-pane-bg, transparent);
   }
 
   // An overflowing toolbar widens the page past a tablet's screen, which
