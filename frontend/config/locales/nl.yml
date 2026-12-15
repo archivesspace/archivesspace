@@ -1,5 +1,7 @@
 nl:
   bulk_import_templates:
+    overview: |
+      <p>Gebruik deze sjablonen om spreadsheetgegevens te uploaden naar ArchivesSpace. Welke gegevens verplicht zijn, hangt af van het type record. Mogelijk hoeft u dus niet elke rij en kolom in te vullen.</p><p>Verwijder alle voorbeeldgegevens voordat u uploadt. <b>Behoud de koprijen en wijzig de namen van bestaande kolommen niet.</b> Houd in de sjabloon Digital Object CSV de kolommen in hun oorspronkelijke volgorde. In andere sjablonen mag u elke kolom verplaatsen, behalve de eerste. In sommige sjablonen kunt u herhaalbare records, zoals onderwerpen, toevoegen door een genummerde groep kolommen te kopiëren en het volgende nummer te gebruiken. Het is het veiligst om de hele groep te kopiëren. Niet-herkende kolommen worden genegeerd of zorgen ervoor dat de import mislukt.</p><p>De Excel-sjablonen bevatten aanvullende instructies en kunnen validaties bevatten. We raden aan beide te behouden.</p>
     aspace_accession_import_template_csv: Maak Accession-records aan, samen met 
       Omvang, Externe documenten, Onderwerpen, Agenten en Instanties met 
       topcontainers. De download bevat één _1-groep voor elk daarvan. Koppel een
