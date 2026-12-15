@@ -74,6 +74,7 @@
   .sticky-record-toolbar .record-toolbar,
   .sticky-record-toolbar .record-toolbar > .btn-group {
     flex-wrap: wrap;
+    row-gap: $spacer / 4;
   }
 
   .sticky-record-toolbar .record-toolbar > .btn-group {
