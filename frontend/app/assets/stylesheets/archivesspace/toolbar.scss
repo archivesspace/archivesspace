@@ -47,7 +47,7 @@
 
 .sticky-record-toolbar__title {
   display: none;
-  padding: ($spacer / 4) $record-pane-padding;
+  padding: ($spacer / 4) $record-pane-padding ($spacer * 1.25);
 }
 
 @include media-breakpoint-up(md) {

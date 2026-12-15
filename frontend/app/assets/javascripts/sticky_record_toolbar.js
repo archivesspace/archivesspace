@@ -18,12 +18,17 @@
     $body.scrollspy({ target: document.body.dataset.target, offset });
   }
 
-  function titleHeight(stickyTitle) {
+  // `extra` is the bottom padding beyond the top padding: whitespace under the
+  // title text, not part of the heading's height.
+  function titleMetrics(stickyTitle) {
     const { display } = stickyTitle.style;
     stickyTitle.style.display = 'block';
+    const style = getComputedStyle(stickyTitle);
     const height = stickyTitle.offsetHeight;
+    const extra =
+      parseFloat(style.paddingBottom) - parseFloat(style.paddingTop) || 0;
     stickyTitle.style.display = display;
-    return height;
+    return { height, extra };
   }
 
   function init() {
@@ -54,20 +59,24 @@
     const root = document.documentElement;
     const messages = document.querySelector('.record-pane > .form-messages');
     let offset = 0;
+    let stuckOffset = 0;
 
     // Measured rather than observed: an IntersectionObserver misses jumps
     // that carry the heading from below the viewport to above the toolbar
     checkStuck = () => {
       stickyToolbar.classList.toggle(
         'is-stuck',
-        heading.getBoundingClientRect().bottom <= offset
+        heading.getBoundingClientRect().bottom <= stuckOffset
       );
     };
 
     const update = () => {
       const top = parseFloat(getComputedStyle(stickyToolbar).top) || 0;
-      const newOffset =
-        top + stickyToolbar.offsetHeight + titleHeight(stickyTitle);
+      const title = titleMetrics(stickyTitle);
+      const newOffset = top + stickyToolbar.offsetHeight + title.height;
+      // Swap in the title as the heading passes under the title text, not
+      // under the whitespace below it, so the title text doesn't jump up
+      stuckOffset = newOffset - title.extra;
       if (newOffset !== offset) {
         offset = newOffset;
         root.style.setProperty('--sticky-record-offset', `${offset}px`);
