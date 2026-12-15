@@ -103,6 +103,21 @@ describe 'Sticky record toolbar', js: true do
         expect(toolbar_rect['top']).to eq(0)
       end
 
+      it 'lines up the sticky record title text with the record heading text' do
+        text_left = <<~JS
+          (el => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            return range.getClientRects()[0].left;
+          })
+        JS
+        heading_left = page.evaluate_script("#{text_left}(document.querySelector('.record-pane h2'))")
+        scroll_past_heading
+        expect(page).to have_css(sticky_title_selector)
+        title_left = page.evaluate_script("#{text_left}(document.querySelector('.sticky-record-toolbar__title'))")
+        expect(title_left).to be_within(0.5).of(heading_left)
+      end
+
       it 'shows the sticky record title only once the heading has scrolled out of view' do
         expect(page).not_to have_css(sticky_title_selector)
 

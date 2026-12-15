@@ -21,7 +21,7 @@ h2 > .label,
 
 .record-pane {
   margin-right: -15px;
-  padding: 10px;
+  padding: $record-pane-padding;
   border-top: none;
 
   h2 {

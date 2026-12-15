@@ -41,7 +41,7 @@
     if (!stickyTitle) {
       stickyTitle = document.createElement('div');
       stickyTitle.className =
-        'sticky-record-toolbar__title h2 m-0 px-2 py-1 text-truncate bg-white shadow-sm';
+        'sticky-record-toolbar__title h2 m-0 text-truncate bg-white shadow-sm';
       stickyTitle.setAttribute('aria-hidden', 'true');
       stickyToolbar.appendChild(stickyTitle);
     }
