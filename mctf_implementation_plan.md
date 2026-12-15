@@ -90,9 +90,10 @@ This document is based on the JIRA tickets on the [MCTF board](https://archivess
 - [x] `AppConfig[:mlc_default_language]` / `AppConfig[:mlc_default_script]` config defaults
 - [x] `lang_descriptions` property added to resource, accession, digital_object schemas
 - [x] Large tree — `large_tree.rb`, `large_tree_digital_object.rb`, and the `Trees` mixin
-  dispatch through a `display_strings` helper that picks `mlc_display_strings` (batch joins
-  the `_mlc` table on the active `RequestContext.description_language`) for MLC-backed
-  record types, and `non_mlc_display_strings` for legacy types
+  look up display strings with `MultilingualContent.mlc_field_values` (one batched query on
+  the `_mlc` table, falling back requested → root's primary → AppConfig default language) for
+  MLC-backed record types, and `non_mlc_display_strings` for legacy types. Thumbnail captions
+  (`thumbnails/rules.rb`) use the same lookup.
 - [x] `ordered_records` updated to fetch `display_string` from the `_mlc` table
 - [x] `spreadsheet_builder.rb` updated to fetch MLC title / display_string / label columns from
   the `_mlc` tables via a per-record-type `MLC_FIELDS_OF_INTEREST` map
@@ -350,7 +351,7 @@ Fix (split across backend + indexer):
     unresolvable.
   - `with_description_language(&block)` wraps any `RequestContext`-sensitive code in
     `RequestContext.open(:language_of_description => @description_language, &block)` so the
-    MLC accessors (`@root_record.title`, `node_record.display_string`, `mlc_display_strings`)
+    MLC accessors (`@root_record.title`, `node_record.display_string`, `mlc_field_values`)
     all return values in the same pinned language.
   - All four entry points (`root`, `node`, `node_from_root`, `waypoint`) wrap their bodies in
     `with_description_language`.

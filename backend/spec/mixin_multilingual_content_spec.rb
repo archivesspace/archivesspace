@@ -418,4 +418,60 @@ describe 'MultilingualContent mixin' do
     end
   end
 
+  describe '.mlc_primary_language_by_id' do
+    it 'returns the primary language of description of each record' do
+      resource = create_resource_with_primary_lang
+
+      expect(Resource.mlc_primary_language_by_id([resource.id])).to eq(resource.id => {language_id: eng_id, script_id: latn_id})
+    end
+
+    it 'returns nothing for a model without languages of description' do
+      expect(ArchivalObject.mlc_primary_language_by_id([1])).to eq({})
+    end
+  end
+
+  describe '.mlc_field_values' do
+    let(:resource) { create_resource_with_primary_lang }
+    let(:primary_language_by_id) { Resource.mlc_primary_language_by_id([resource.id]) }
+
+    before do
+      resource_mlc.where(:resource_id => resource.id).update(:title => 'English title')
+      resource_mlc.insert(:resource_id => resource.id, :language_id => fre_id, :script_id => latn_id, :title => 'French title')
+    end
+
+    it 'returns the value in the primary language without a language context' do
+      without_language_context do
+        expect(Resource.mlc_field_values([resource.id], :title, primary_language_by_id)).to eq(resource.id => 'English title')
+      end
+    end
+
+    it 'returns the value in the requested language' do
+      with_language_context(language_id: fre_id, script_id: latn_id) do
+        expect(Resource.mlc_field_values([resource.id], :title, primary_language_by_id)).to eq(resource.id => 'French title')
+      end
+    end
+
+    it 'falls back to the primary language when the requested language has no value' do
+      resource_mlc.where(:resource_id => resource.id, :language_id => fre_id).update(:title => nil)
+
+      with_language_context(language_id: fre_id, script_id: latn_id) do
+        expect(Resource.mlc_field_values([resource.id], :title, primary_language_by_id)).to eq(resource.id => 'English title')
+      end
+    end
+
+    it 'falls back to the AppConfig default language without a primary language' do
+      without_language_context do
+        expect(Resource.mlc_field_values([resource.id], :title, {})[resource.id]).to eq(
+          resource_mlc.where(:resource_id => resource.id, :language_id => default_lang_id, :script_id => default_script_id).get(:title)
+        )
+      end
+    end
+
+    it 'omits records without a value in any language of the lookup' do
+      resource_mlc.where(:resource_id => resource.id).update(:title => nil)
+
+      expect(Resource.mlc_field_values([resource.id], :title, primary_language_by_id)).to eq({})
+    end
+  end
+
 end

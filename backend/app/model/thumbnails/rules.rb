@@ -41,11 +41,14 @@ module Thumbnails
 
       digital_objects = DigitalObject.any_repo
                           .filter(:id => digital_object_ids, :publish => 1, :suppressed => 0)
-                          .select(:id, :repo_id, :title, :digital_object_type_id)
+                          .select(:id, :repo_id, :digital_object_type_id)
                           .all
+      ids = digital_objects.map(&:id)
+      primary_language_by_id = DigitalObject.mlc_primary_language_by_id(ids)
+      titles = DigitalObject.mlc_field_values(ids, :title, primary_language_by_id)
 
       file_versions = FileVersion
-                        .filter(:digital_object_id => digital_objects.map(&:id), :publish => 1)
+                        .filter(:digital_object_id => ids, :publish => 1)
                         .order(:id)
                         .all
                         .group_by(&:digital_object_id)
@@ -57,7 +60,7 @@ module Thumbnails
       thumbnails = digital_objects.each_with_object({}) do |digital_object, result|
         thumbnail = thumbnail_for_file_versions(
           file_versions.fetch(digital_object.id, []).map { |fv| file_version_hash(fv) },
-          digital_object.title,
+          titles[digital_object.id],
           types.fetch(digital_object.id)
         )
         next unless thumbnail
@@ -67,19 +70,20 @@ module Thumbnails
         result[digital_object.id] = thumbnail
       end
 
-      without_image = digital_objects.map(&:id).reject { |id| thumbnails.dig(id, 'image_url') }
-      thumbnails.merge(component_image_thumbnails(without_image, types))
+      without_image = ids.reject { |id| thumbnails.dig(id, 'image_url') }
+      thumbnails.merge(component_image_thumbnails(without_image, types, primary_language_by_id))
     end
 
     # { digital object id => thumbnail } of the first published, unsuppressed Digital Object Component
     # without an unpublished or suppressed ancestor (in tree order) of each Digital Object that has a
     # published Display Thumbnail File Version, linking to that component. types: { digital object id => digital object type }
-    def self.component_image_thumbnails(digital_object_ids, types)
+    # primary_language_by_id: { digital object id => language }, inherited by its components
+    def self.component_image_thumbnails(digital_object_ids, types, primary_language_by_id)
       return {} if digital_object_ids.empty?
 
       components = DigitalObjectComponent.any_repo
                      .filter(:root_record_id => digital_object_ids, :publish => 1, :suppressed => 0)
-                     .select(:id, :repo_id, :root_record_id, :parent_id, :display_string)
+                     .select(:id, :repo_id, :root_record_id, :parent_id)
                      .all
 
       hidden = with_hidden_ancestor(DigitalObjectComponent, components.to_h { |component| [component.id, component.parent_id] })
@@ -96,11 +100,19 @@ module Thumbnails
       }
       paths = tree_paths(DigitalObjectComponent, with_image.map(&:id))
 
-      with_image.group_by(&:root_record_id).transform_values do |candidates|
-        component = candidates.min_by { |candidate| paths.fetch(candidate.id) }
+      chosen = with_image.group_by(&:root_record_id).transform_values { |candidates|
+        candidates.min_by { |candidate| paths.fetch(candidate.id) }
+      }
+      display_strings = DigitalObjectComponent.mlc_field_values(
+        chosen.values.map(&:id),
+        :display_string,
+        chosen.values.to_h { |component| [component.id, primary_language_by_id[component.root_record_id]] }
+      )
+
+      chosen.transform_values do |component|
         thumbnail = thumbnail_for_file_versions(
           file_versions.fetch(component.id).map { |fv| file_version_hash(fv) },
-          component.display_string,
+          display_strings[component.id],
           types.fetch(component.root_record_id)
         )
         thumbnail.delete('link_url')

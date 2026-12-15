@@ -184,11 +184,11 @@ describe 'MLC display string fallbacks in tree queries' do
     it_behaves_like 'a multilingual display string'
   end
 
-  describe 'LargeTree#mlc_display_strings called via the large tree waypoint' do
+  describe 'LargeTree#display_strings_for called via the large tree waypoint' do
     subject do
       lambda do |node_ids|
         large_tree = LargeTree.new(resource, { :published_only => false })
-        large_tree.send(:mlc_display_strings, Resource.db, node_ids)
+        large_tree.send(:display_strings_for, Resource.db, node_ids)
       end
     end
 
