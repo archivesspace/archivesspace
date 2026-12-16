@@ -90,19 +90,19 @@ describe 'Accession import batch' do
         'accession_id_1',
         'extent_1_portion',
         'extent_1_number',
-        'extent_1_extent_type',
+        'extent_1_type',
         'extent_1_container_summary',
         'extent_1_physical_details',
         'extent_1_dimensions',
         'extent_12_portion',
         'extent_12_number',
-        'extent_12_extent_type',
+        'extent_12_type',
         'extent_12_container_summary',
         'extent_12_physical_details',
         'extent_12_dimensions',
         'extent_30_portion',
         'extent_30_number',
-        'extent_30_extent_type',
+        'extent_30_type',
         'extent_30_container_summary',
         'extent_30_physical_details',
         'extent_30_dimensions',
@@ -167,7 +167,7 @@ describe 'Accession import batch' do
         'accession_id_1',
         'extent_1_portion',
         'extent_1_number',
-        'extent_1_extent_type',
+        'extent_1_type',
         'extent_1_physical_details',
       ]
       rows = [
@@ -437,15 +437,15 @@ describe 'Accession import batch' do
         'agent_1_record_id',
         'agent_1_role',
         'agent_1_relator',
-        'agent_1_agent_type',
+        'agent_1_type',
         'agent_12_record_id',
         'agent_12_role',
         'agent_12_relator',
-        'agent_12_agent_type',
+        'agent_12_type',
         'agent_30_record_id',
         'agent_30_role',
         'agent_30_relator',
-        'agent_30_agent_type',
+        'agent_30_type',
       ]
       rows = [[
         'Repeatable linked Agents',
@@ -484,7 +484,7 @@ describe 'Accession import batch' do
         'accession_id_1',
         'agent_1_record_id',
         'agent_1_role',
-        'agent_1_agent_type',
+        'agent_1_type',
       ]
       rows = [
         ['Valid row', generate(:alphanumstr), nil, nil, nil],
@@ -511,9 +511,9 @@ describe 'Accession import batch' do
       headers = [
         'accession_title',
         'accession_id_1',
-        'agent_1_agent_name_1_primary_name',
+        'agent_1_name_1_primary_name',
         'agent_1_role',
-        'agent_1_agent_type',
+        'agent_1_type',
       ]
       rows = [
         ['Valid row', generate(:alphanumstr), nil, nil, nil],
@@ -542,7 +542,7 @@ describe 'Accession import batch' do
         'accession_id_1',
         'agent_1_record_id',
         'agent_1_role',
-        'agent_1_agent_type',
+        'agent_1_type',
       ]
       rows = [
         ['Valid row', generate(:alphanumstr), nil, nil, nil],
@@ -571,15 +571,15 @@ describe 'Accession import batch' do
         'accession_id_1',
         'agent_1_role',
         'agent_1_relator',
-        'agent_1_agent_type',
-        'agent_1_agent_name_1_primary_name',
-        'agent_1_agent_name_1_name_order',
+        'agent_1_type',
+        'agent_1_name_1_primary_name',
+        'agent_1_name_1_name_order',
         'agent_12_role',
-        'agent_12_agent_type',
-        'agent_12_agent_name_1_primary_name',
+        'agent_12_type',
+        'agent_12_name_1_primary_name',
         'agent_30_role',
-        'agent_30_agent_type',
-        'agent_30_agent_name_1_primary_name',
+        'agent_30_type',
+        'agent_30_name_1_primary_name',
       ]
       rows = [[
         'Repeatable created Agents',
@@ -625,16 +625,16 @@ describe 'Accession import batch' do
         'accession_id_1',
         'agent_1_record_id',
         'agent_1_role',
-        'agent_1_agent_type',
+        'agent_1_type',
         'agent_12_role',
-        'agent_12_agent_type',
-        'agent_12_agent_name_1_primary_name',
-        'agent_12_agent_name_1_name_order',
-        'agent_12_agent_contact_1_name',
-        'agent_12_agent_contact_1_telephone_1_number',
-        'agent_12_agent_contact_1_fax_1_number',
-        'agent_12_note_1_content',
-        'agent_12_note_1_citation',
+        'agent_12_type',
+        'agent_12_name_1_primary_name',
+        'agent_12_name_1_name_order',
+        'agent_12_contact_1_name',
+        'agent_12_contact_1_telephone_1_number',
+        'agent_12_contact_1_fax_1_number',
+        'agent_12_note_1_content_1',
+        'agent_12_note_1_citation_1',
       ]
       rows = [[
         'Normalized Agents',
@@ -682,8 +682,8 @@ describe 'Accession import batch' do
         'accession_id_1',
         'agent_1_record_id',
         'agent_1_role',
-        'agent_1_agent_type',
-        'agent_1_agent_name_1_primary_name',
+        'agent_1_type',
+        'agent_1_name_1_primary_name',
       ]
       rows = [
         ['Valid row', generate(:alphanumstr), nil, nil, nil, nil],
@@ -715,9 +715,9 @@ describe 'Accession import batch' do
         'accession_title',
         'accession_id_1',
         'agent_1_role',
-        'agent_1_agent_type',
-        'agent_1_agent_name_1_primary_name',
-        'agent_1_agent_name_1_name_order',
+        'agent_1_type',
+        'agent_1_name_1_primary_name',
+        'agent_1_name_1_name_order',
       ]
       rows = [
         ['Valid row', generate(:alphanumstr), nil, nil, nil, nil],
@@ -863,12 +863,12 @@ describe 'Accession import batch' do
         'accession_id_1',
         'subject_1_record_id',
         'subject_12_source',
-        'subject_12_term',
-        'subject_12_term_type',
+        'subject_12_term_1_term',
+        'subject_12_term_1_type',
         'subject_30_record_id',
         'subject_30_source',
-        'subject_30_term',
-        'subject_30_term_type',
+        'subject_30_term_1_term',
+        'subject_30_term_1_type',
       ]
       rows = [[
         'Repeatable Subjects',
@@ -909,7 +909,7 @@ describe 'Accession import batch' do
         'accession_title',
         'accession_id_1',
         'subject_1_record_id',
-        'subject_1_term',
+        'subject_1_term_1_term',
       ]
       rows = [
         ['Valid row', generate(:alphanumstr), nil, nil],
@@ -929,8 +929,8 @@ describe 'Accession import batch' do
         'accession_title',
         'accession_id_1',
         'subject_1_source',
-        'subject_1_term',
-        'subject_1_term_type',
+        'subject_1_term_1_term',
+        'subject_1_term_1_type',
       ]
       rows = [
         ['Valid row', generate(:alphanumstr), 'local', 'Complete subject', 'topical'],
@@ -950,8 +950,8 @@ describe 'Accession import batch' do
         'accession_title',
         'accession_id_1',
         'subject_1_source',
-        'subject_1_term',
-        'subject_1_term_type',
+        'subject_1_term_1_term',
+        'subject_1_term_1_type',
       ]
       rows = [
         ['Valid row', generate(:alphanumstr), 'local', 'Complete subject', 'topical'],
@@ -978,16 +978,16 @@ describe 'Accession import batch' do
       headers = [
         'accession_title',
         'accession_id_1',
-        'instance_1_instance_type',
-        'instance_1_top_container_1_type',
-        'instance_1_top_container_1_indicator',
-        'instance_1_top_container_1_barcode',
-        'instance_1_top_container_1_container_profile_1_uri',
-        'instance_12_instance_type',
-        'instance_12_top_container_1_type',
-        'instance_12_top_container_1_indicator',
-        'instance_12_top_container_1_barcode',
-        'instance_12_top_container_1_container_profile_1_uri',
+        'instance_1_type',
+        'instance_1_top_container_type',
+        'instance_1_top_container_indicator',
+        'instance_1_top_container_barcode',
+        'instance_1_top_container_container_profile_uri',
+        'instance_12_type',
+        'instance_12_top_container_type',
+        'instance_12_top_container_indicator',
+        'instance_12_top_container_barcode',
+        'instance_12_top_container_container_profile_uri',
       ]
       rows = [[
         'Created Top Containers',
@@ -1045,20 +1045,20 @@ describe 'Accession import batch' do
       accession_count = Accession.count
       top_container_count = TopContainer.count
       creation_values = {
-        'instance_1_top_container_1_type' => 'box',
-        'instance_1_top_container_1_indicator' => generate(:alphanumstr),
-        'instance_1_top_container_1_barcode' => generate(:alphanumstr),
-        'instance_1_top_container_1_container_profile_1_uri' => container_profile.uri,
+        'instance_1_top_container_type' => 'box',
+        'instance_1_top_container_indicator' => generate(:alphanumstr),
+        'instance_1_top_container_barcode' => generate(:alphanumstr),
+        'instance_1_top_container_container_profile_uri' => container_profile.uri,
       }
 
       creation_values.each do |header, value|
         headers = [
           'accession_title',
           'accession_id_1',
-          'instance_1_instance_type',
-          'instance_1_top_container_1_uri',
+          'instance_1_type',
+          'instance_1_top_container_uri',
           header,
-          'instance_1_child_indicator',
+          'instance_1_indicator_2',
         ]
         rows = [[
           'Conflicting Top Container modes',
@@ -1089,9 +1089,9 @@ describe 'Accession import batch' do
       headers = [
         'accession_title',
         'accession_id_1',
-        'instance_1_instance_type',
-        'instance_1_top_container_1_type',
-        'instance_1_top_container_1_indicator',
+        'instance_1_type',
+        'instance_1_top_container_type',
+        'instance_1_top_container_indicator',
       ]
       rows = [
         ['Valid row', generate(:alphanumstr), 'mixed_materials', 'box', generate(:alphanumstr)],
@@ -1115,9 +1115,9 @@ describe 'Accession import batch' do
       headers = [
         'accession_title',
         'accession_id_1',
-        'instance_1_instance_type',
-        'instance_1_top_container_1_indicator',
-        'instance_1_top_container_1_container_profile_1_uri',
+        'instance_1_type',
+        'instance_1_top_container_indicator',
+        'instance_1_top_container_container_profile_uri',
       ]
       rows = [
         ['Valid row', generate(:alphanumstr), 'mixed_materials', generate(:alphanumstr), container_profile.uri],
@@ -1138,12 +1138,12 @@ describe 'Accession import batch' do
       headers = [
         'accession_title',
         'accession_id_1',
-        'instance_1_instance_type',
-        'instance_1_top_container_1_indicator',
-        'instance_1_top_container_1_ils_holding_id',
-        'instance_1_top_container_1_container_location_1_uri',
-        'instance_1_top_container_1_import_key',
-        'instance_1_top_container_1_container_profile_1_name',
+        'instance_1_type',
+        'instance_1_top_container_indicator',
+        'instance_1_top_container_ils_holding_id',
+        'instance_1_top_container_container_location_uri',
+        'instance_1_top_container_import_key',
+        'instance_1_top_container_container_profile_name',
       ]
       rows = [[
         'Excluded Top Container fields',
@@ -1171,17 +1171,17 @@ describe 'Accession import batch' do
       headers = [
         'accession_title',
         'accession_id_1',
-        'instance_1_instance_type',
-        'instance_1_top_container_1_uri',
-        'instance_1_child_type',
-        'instance_1_child_indicator',
-        'instance_1_child_barcode',
-        'instance_1_grandchild_type',
-        'instance_1_grandchild_indicator',
-        'instance_12_instance_type',
-        'instance_12_top_container_1_uri',
-        'instance_30_instance_type',
-        'instance_30_top_container_1_uri',
+        'instance_1_type',
+        'instance_1_top_container_uri',
+        'instance_1_type_2',
+        'instance_1_indicator_2',
+        'instance_1_barcode_2',
+        'instance_1_type_3',
+        'instance_1_indicator_3',
+        'instance_12_type',
+        'instance_12_top_container_uri',
+        'instance_30_type',
+        'instance_30_top_container_uri',
       ]
       rows = [[
         'Repeatable Instances',
@@ -1231,8 +1231,8 @@ describe 'Accession import batch' do
       headers = [
         'accession_title',
         'accession_id_1',
-        'instance_1_instance_type',
-        'instance_1_top_container_1_uri',
+        'instance_1_type',
+        'instance_1_top_container_uri',
       ]
       rows = [
         ['First shared container Accession', generate(:alphanumstr), 'mixed_materials', top_container.uri],
@@ -1264,8 +1264,8 @@ describe 'Accession import batch' do
       headers = [
         'accession_title',
         'accession_id_1',
-        'instance_1_instance_type',
-        'instance_1_top_container_1_barcode',
+        'instance_1_type',
+        'instance_1_top_container_barcode',
       ]
       rows = [[
         'Top Container linked by barcode',
@@ -1301,11 +1301,11 @@ describe 'Accession import batch' do
       headers = [
         'accession_title',
         'accession_id_1',
-        'instance_1_instance_type',
-        'instance_1_top_container_1_type',
-        'instance_1_top_container_1_indicator',
-        'instance_1_top_container_1_barcode',
-        'instance_1_top_container_1_container_profile_1_uri',
+        'instance_1_type',
+        'instance_1_top_container_type',
+        'instance_1_top_container_indicator',
+        'instance_1_top_container_barcode',
+        'instance_1_top_container_container_profile_uri',
       ]
       rows = [[
         'Top Container barcode already in use',
@@ -1338,8 +1338,8 @@ describe 'Accession import batch' do
       headers = [
         'accession_title',
         'accession_id_1',
-        'instance_1_instance_type',
-        'instance_1_top_container_1_barcode',
+        'instance_1_type',
+        'instance_1_top_container_barcode',
       ]
       rows = [[
         'Unknown Top Container barcode',
@@ -1360,8 +1360,8 @@ describe 'Accession import batch' do
       headers = [
         'accession_title',
         'accession_id_1',
-        'instance_1_instance_type',
-        'instance_1_top_container_1_uri',
+        'instance_1_type',
+        'instance_1_top_container_uri',
       ]
 
       ['123', '/top_containers/123'].each do |invalid_uri|
@@ -1382,9 +1382,9 @@ describe 'Accession import batch' do
       headers = [
         'accession_title',
         'accession_id_1',
-        'instance_1_instance_type',
-        'instance_1_top_container_1_indicator',
-        'instance_1_top_container_1_container_profile_1_uri',
+        'instance_1_type',
+        'instance_1_top_container_indicator',
+        'instance_1_top_container_container_profile_uri',
       ]
 
       ['123', '/repositories/2/container_profiles/123'].each do |invalid_uri|
@@ -1407,8 +1407,8 @@ describe 'Accession import batch' do
       headers = [
         'accession_title',
         'accession_id_1',
-        'instance_1_instance_type',
-        'instance_1_top_container_1_uri',
+        'instance_1_type',
+        'instance_1_top_container_uri',
       ]
       rows = [
         ['Valid row', generate(:alphanumstr), 'mixed_materials', top_container.uri],
@@ -1430,8 +1430,8 @@ describe 'Accession import batch' do
       headers = [
         'accession_title',
         'accession_id_1',
-        'instance_1_instance_type',
-        'instance_1_top_container_1_uri',
+        'instance_1_type',
+        'instance_1_top_container_uri',
       ]
       rows = [
         ['Valid row', generate(:alphanumstr), 'mixed_materials', top_container.uri],
@@ -1450,9 +1450,9 @@ describe 'Accession import batch' do
       headers = [
         'accession_title',
         'accession_id_1',
-        'instance_1_instance_type',
-        'instance_1_top_container_1_uri',
-        'instance_1_child_indicator',
+        'instance_1_type',
+        'instance_1_top_container_uri',
+        'instance_1_indicator_2',
       ]
       rows = [
         ['Valid row', generate(:alphanumstr), nil, nil, nil],
@@ -1474,10 +1474,10 @@ describe 'Accession import batch' do
       headers = [
         'accession_title',
         'accession_id_1',
-        'instance_1_instance_type',
-        'instance_1_top_container_1_type',
-        'instance_1_top_container_1_indicator',
-        'instance_1_top_container_1_barcode',
+        'instance_1_type',
+        'instance_1_top_container_type',
+        'instance_1_top_container_indicator',
+        'instance_1_top_container_barcode',
       ]
       rows = [
         ['First row sharing a box', generate(:alphanumstr), 'mixed_materials', 'box', shared_indicator, shared_barcode],
@@ -1512,33 +1512,33 @@ describe 'Accession import batch' do
         'accession_id_1',
         'extent_1_portion',
         'extent_1_number',
-        'extent_1_extent_type',
+        'extent_1_type',
         'extent_12_portion',
         'extent_12_number',
-        'extent_12_extent_type',
+        'extent_12_type',
         'extent_30_portion',
         'extent_30_number',
-        'extent_30_extent_type',
+        'extent_30_type',
         'external_document_1_title',
         'external_document_1_location',
         'external_document_1_publish',
         'subject_1_record_id',
         'subject_12_source',
-        'subject_12_term',
-        'subject_12_term_type',
+        'subject_12_term_1_term',
+        'subject_12_term_1_type',
         'agent_1_record_id',
         'agent_1_role',
-        'agent_1_agent_type',
+        'agent_1_type',
         'agent_12_role',
-        'agent_12_agent_type',
-        'agent_12_agent_name_1_primary_name',
-        'agent_12_agent_name_1_name_order',
-        'instance_1_instance_type',
-        'instance_1_top_container_1_uri',
-        'instance_12_instance_type',
-        'instance_12_top_container_1_type',
-        'instance_12_top_container_1_indicator',
-        'instance_12_top_container_1_barcode',
+        'agent_12_type',
+        'agent_12_name_1_primary_name',
+        'agent_12_name_1_name_order',
+        'instance_1_type',
+        'instance_1_top_container_uri',
+        'instance_12_type',
+        'instance_12_top_container_type',
+        'instance_12_top_container_indicator',
+        'instance_12_top_container_barcode',
       ]
       rows = [[
         'Combined families',
@@ -1648,9 +1648,9 @@ describe 'Accession import batch' do
         'accession_id_1',
         'extent_1_portion',
         'extent_1_number',
-        'extent_1_extent_type',
+        'extent_1_type',
         'subject_1_record_id',
-        'subject_1_term',
+        'subject_1_term_1_term',
       ]
       rows = [
         ['Valid combined row', generate(:alphanumstr), 'whole', '1', 'linear_feet', nil, nil],
@@ -1698,7 +1698,7 @@ describe 'Accession import batch' do
 
     it 'accepts an Agent URI alongside a matching Agent type' do
       existing_agent = create(:json_agent_person)
-      headers = ['accession_title', 'accession_id_1', 'agent_1_record_id', 'agent_1_role', 'agent_1_agent_type']
+      headers = ['accession_title', 'accession_id_1', 'agent_1_record_id', 'agent_1_role', 'agent_1_type']
       rows = [['Agent URI with type', generate(:alphanumstr), existing_agent.uri, 'creator', 'agent_person']]
 
       import_accession_csv(headers, rows)
@@ -1710,7 +1710,7 @@ describe 'Accession import batch' do
     it 'rejects an Agent type that contradicts the record URI' do
       existing_agent = create(:json_agent_person)
       accession_count = Accession.count
-      headers = ['accession_title', 'accession_id_1', 'agent_1_record_id', 'agent_1_role', 'agent_1_agent_type']
+      headers = ['accession_title', 'accession_id_1', 'agent_1_record_id', 'agent_1_role', 'agent_1_type']
       rows = [['Contradicting Agent type', generate(:alphanumstr), existing_agent.uri, 'creator', 'agent_family']]
 
       expect do
@@ -1729,7 +1729,7 @@ describe 'Accession import batch' do
     it 'rejects an unsupported Agent type even when a record URI is given' do
       existing_agent = create(:json_agent_person)
       accession_count = Accession.count
-      headers = ['accession_title', 'accession_id_1', 'agent_1_record_id', 'agent_1_role', 'agent_1_agent_type']
+      headers = ['accession_title', 'accession_id_1', 'agent_1_record_id', 'agent_1_role', 'agent_1_type']
       rows = [['Unsupported Agent type', generate(:alphanumstr), existing_agent.uri, 'creator', 'agent_software']]
 
       expect do

@@ -5,7 +5,7 @@ nl:
       topcontainers. De download bevat één _1-groep voor elk daarvan. Koppel een
       bestaand Onderwerp met subject_1_record_id, met een numeriek ID zoals 197 
       of een volledige URI zoals /subjects/197. Koppel een bestaande Agent op 
-      dezelfde manier met agent_1_record_id; agent_1_agent_type is verplicht 
+      dezelfde manier met agent_1_record_id; agent_1_type is verplicht 
       wanneer u een numeriek ID opgeeft en optioneel wanneer u een URI zoals 
       /agents/people/5 opgeeft. Vul koppel- en aanmaakvelden niet in dezelfde 
       groep in. Koppel een bestaande topcontainer met een volledige URI zoals 

@@ -171,7 +171,7 @@ describe 'Import job model' do
   it "reports an Agent link/create conflict without exposing a Ruby trace" do
     error, output = run_failing_accession_import(
       'agent-mode-conflict',
-      %w[accession_title accession_id_1 agent_1_record_id agent_1_agent_type agent_1_agent_name_1_primary_name],
+      %w[accession_title accession_id_1 agent_1_record_id agent_1_type agent_1_name_1_primary_name],
       ['Agent conflict', generate(:alphanumstr), '1', 'agent_person', 'Also create this Agent']
     )
 
@@ -185,7 +185,7 @@ describe 'Import job model' do
   it "reports a Subject link/create conflict without exposing a Ruby trace" do
     _error, output = run_failing_accession_import(
       'subject-mode-conflict',
-      %w[accession_title accession_id_1 subject_1_record_id subject_1_source subject_1_term subject_1_term_type],
+      %w[accession_title accession_id_1 subject_1_record_id subject_1_source subject_1_term_1_term subject_1_term_1_type],
       ['Subject conflict', generate(:alphanumstr), '1', 'local', 'Also create this Subject', 'topical']
     )
 
