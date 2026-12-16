@@ -34,11 +34,11 @@ describe "Import Digital Objects Agents" do
   end
 
   def digital_object_count(title = "Digital Object Title #{@now}")
-    DigitalObject.where(:title => title).count
+    find_by_mlc_title(DigitalObject, title).count
   end
 
   def digital_object_titled(title)
-    ::DigitalObject.to_jsonmodel(DigitalObject.where(:title => title).first.id)
+    ::DigitalObject.to_jsonmodel(find_by_mlc_title(DigitalObject, title).first.id)
   end
 
   def person_group(overrides = {})
@@ -55,7 +55,7 @@ describe "Import Digital Objects Agents" do
 
   def imported_digital_object
     ::DigitalObject.to_jsonmodel(
-      DigitalObject.where(:title => "Digital Object Title #{@now}").first.id
+      find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").first.id
     )
   end
 
@@ -343,7 +343,7 @@ describe "Import Digital Objects Agents" do
       expect(report.terminal_error).to be_nil
       expect(report.rows[0].errors).to eq([])
       expect(AgentPerson.count).to eq(original_count)
-      expect(DigitalObject.where(:title => "Digital Object Title #{@now}").count).to eq(0)
+      expect(find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").count).to eq(0)
     end
 
     it "reports an Agent that fails schema validation and imports no Digital Object" do
@@ -868,7 +868,7 @@ describe "Import Digital Objects Agents" do
       report = run_agent_import({ "agent_1_record_id" => person.uri }, true)
 
       expect(report.rows[0].errors).to eq([])
-      expect(DigitalObject.where(:title => "Digital Object Title #{@now}").count).to eq(0)
+      expect(find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").count).to eq(0)
     end
 
     it "reports a missing URI target in validate-only mode" do
@@ -1017,7 +1017,7 @@ describe "Import Digital Objects Agents" do
 
       expect(report.rows[0].errors.join(" ")).to include("agent_3_agent_name_1_primary_name")
       expect(AgentPerson.count).to eq(original_count)
-      expect(DigitalObject.where(:title => "Digital Object Title #{@now}").count).to eq(0)
+      expect(find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").count).to eq(0)
     end
   end
 
@@ -1359,21 +1359,21 @@ describe "Import Digital Objects Agents" do
       report = run_with_extra_headers(%w[agent_0_agent_type])
 
       expect(report.terminal_error).to include("agent_0_agent_type")
-      expect(DigitalObject.where(:title => "Digital Object Title #{@now}").count).to eq(0)
+      expect(find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").count).to eq(0)
     end
 
     it "stops the upload when a higher-index column has a leaf the template does not define" do
       report = run_with_extra_headers(%w[agent_3_not_a_field])
 
       expect(report.terminal_error).to include("agent_3_not_a_field")
-      expect(DigitalObject.where(:title => "Digital Object Title #{@now}").count).to eq(0)
+      expect(find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").count).to eq(0)
     end
 
     it "stops the upload when a column has a malformed Agent index" do
       report = run_with_extra_headers(%w[agent_x_agent_type agent_01_agent_type])
 
       expect(report.terminal_error).to include("agent_x_agent_type", "agent_01_agent_type")
-      expect(DigitalObject.where(:title => "Digital Object Title #{@now}").count).to eq(0)
+      expect(find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").count).to eq(0)
     end
   end
 
@@ -1392,7 +1392,7 @@ describe "Import Digital Objects Agents" do
       expect(report.rows[0].info).to eq([])
       expect(AgentPerson.count).to eq(@original_people)
       expect(@importer.record_uris).to eq([])
-      expect(DigitalObject.where(:title => "Digital Object Title #{@now}").count).to eq(0)
+      expect(find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").count).to eq(0)
     end
 
     def run_with_clean_second_row(first_row)

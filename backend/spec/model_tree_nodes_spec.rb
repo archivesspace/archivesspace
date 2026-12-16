@@ -16,13 +16,13 @@ describe 'TreeNodes' do
       ArchivalObject.retry_db_update do
         attempts += 1
         if attempts == 1
-          ArchivalObject.filter(:id => first.id).update(:title => 'Written by the failed attempt')
+          ArchivalObject.filter(:id => first.id).update(:component_id => 'failed-attempt')
           ArchivalObject.filter(:id => second.id).update(:position => first.position)
         end
       end
 
       expect(attempts).to eq(2)
-      expect(ArchivalObject[first.id].title).to eq(first.title)
+      expect(ArchivalObject[first.id].component_id).to eq(first.component_id)
       expect(ArchivalObject[second.id].position).to eq(second.position)
     end
 

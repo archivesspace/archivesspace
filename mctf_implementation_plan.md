@@ -100,7 +100,7 @@ This document is based on the JIRA tickets on the [MCTF board](https://archivess
 - [x] Accession report and accession receipt report refactored to select titles from
   `accession_mlc` under a `lang_condition` built from `RequestContext.description_language`
 - [x] Resource duplicate flow (`resource_duplicate_spec`, supporting code) updated for MLC
-- [x] Test infrastructure: `find_by_mlc_title` spec helper in `backend/spec/mlc_spec_helper.rb`
+- [x] Test infrastructure: `find_by_mlc_title` spec helper in `backend/spec/spec_helper_methods.rb`
   and factory_bot factory for `json_language_and_script_of_description`
 - [x] `backend/spec/mixin_multilingual_content_spec.rb` covers the mixin
 
