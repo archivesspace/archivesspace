@@ -134,6 +134,9 @@ fr:
       notices dans tous les services d'archives.</p>"
     delete_agent_cross_repo_confirm_checkbox_label: Supprimer cet agent de
       tous les services d'archives liés
+    delete_agents_cross_repo_confirm_message_html: "<strong>Les agents suivants sont liés à des notices dans au moins un autre service d'archives.</strong> Les supprimer les déliera des notices dans tous les services d'archives."
+    delete_agents_cross_repo_confirm_checkbox_label: "Supprimer les agents sélectionnés de tous les services d'archives liés"
+    delete_agents_cross_repo_check_failed_message_html: "<strong>Impossible de vérifier si les agents sélectionnés sont liés à des notices dans d'autres services d'archives.</strong> Supprimer un agent lié ailleurs le déliera des notices dans tous les services d'archives."
     delete_multiple: Supprimer notices
     delete_multiple_confirm_title: Supprimer notices ?
     delete_multiple_confirm_message: "<p>Attention ! <strong>Cette opération ne peut

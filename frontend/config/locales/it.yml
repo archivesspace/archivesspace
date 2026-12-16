@@ -191,6 +191,9 @@ it:
       in tutti i repository.</p>
     delete_agent_cross_repo_confirm_checkbox_label: Elimina questo agente da
       tutti i repository collegati
+    delete_agents_cross_repo_confirm_message_html: "<strong>I seguenti agenti sono collegati a record in almeno un altro repository.</strong> Eliminandoli verranno scollegati dai record in tutti i repository."
+    delete_agents_cross_repo_confirm_checkbox_label: "Elimina gli agenti selezionati da tutti i repository collegati"
+    delete_agents_cross_repo_check_failed_message_html: "<strong>Impossibile verificare se gli agenti selezionati sono collegati a record in altri repository.</strong> Eliminando un agente collegato altrove, verrà scollegato dai record in tutti i repository."
     publish_archival_object_confirm_title: Pubblicare?
     publish_archival_object_confirm_message: <p>Effettuando questa operazione 
       pubblicherai il record, ogni sub-records (documenti esterni, note, etc) e 

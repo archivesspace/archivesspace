@@ -155,6 +155,9 @@ pl:
       rekordów we wszystkich repozytoriach.</p>
     delete_agent_cross_repo_confirm_checkbox_label: Usuń tego agenta ze
       wszystkich powiązanych repozytoriów
+    delete_agents_cross_repo_confirm_message_html: "<strong>Następujący agenci są powiązani z rekordami w co najmniej jednym innym repozytorium.</strong> Usunięcie ich spowoduje odłączenie ich od rekordów we wszystkich repozytoriach."
+    delete_agents_cross_repo_confirm_checkbox_label: "Usuń wybranych agentów ze wszystkich powiązanych repozytoriów"
+    delete_agents_cross_repo_check_failed_message_html: "<strong>Nie można sprawdzić, czy wybrani agenci są powiązani z rekordami w innych repozytoriach.</strong> Usunięcie agenta powiązanego w innym repozytorium spowoduje odłączenie go od rekordów we wszystkich repozytoriach."
     delete_multiple_confirm_message: <p>Należy pamiętać, że <strong>tej
       czynności nie można cofnąć</strong>.</p><p>Ta czynność spowoduje usunięcie
       tych rekordów z bazy danych, w tym wszelkich powiązań z innymi 

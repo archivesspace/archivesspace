@@ -49,7 +49,14 @@
           </div>
 
           <% if user_can?('delete_agent_record') %>
-            <%= button_delete_multiple_action(:agents) %>
+            <% bulk_delete_opts = {} %>
+            <% if user_can?('delete_agent_record_linked_elsewhere') %>
+              <% bulk_delete_opts = {
+                   :"data-confirm-btn-class" => "btn-danger agent-bulk-cross-repo-check",
+                   :"data-cross-repo-check-url" => url_for(:controller => :agents, :action => :bulk_delete_cross_repo_check) } %>
+              <%= render_aspace_partial :partial => "agents/bulk_delete_cross_repo_template" %>
+            <% end %>
+            <%= button_delete_multiple_action(:agents, bulk_delete_opts) %>
           <% end %>
           <%# if user_can?('merge_agent_record') %>
             <%#=

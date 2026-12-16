@@ -41,3 +41,20 @@ Feature: Agent Delete
      When the user clicks on 'Delete' in the modal
      Then the 'Agent' deleted message is displayed
       And the Agent is deleted
+
+  Scenario: Agent bulk deletion guard when linked to a record in another repository
+    Given a Repository with name 'agent_bulk_delete_test_repo' has been created
+      And the user selects 'agent_bulk_delete_test_repo' as the current repository
+      And an Accession with a Linked Agent has been created
+      And the user selects 'repository_test' as the current repository
+     When the user clicks on 'Browse'
+      And the user clicks on 'Agents'
+      And the user filters by text with the Agent name
+      And the user checks the checkbox of the Agent
+      And the user clicks on 'Delete'
+     Then the 'Delete Records' button is disabled in the modal
+     When the user checks 'Delete the selected agents from all linked repositories'
+     Then the 'Delete Records' button is enabled in the modal
+     When the user clicks on 'Delete Records' in the modal
+     Then the 'Agents' deleted message is displayed
+      And the Agent is deleted

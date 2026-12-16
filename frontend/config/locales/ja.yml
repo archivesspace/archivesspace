@@ -141,6 +141,9 @@ ja:
       削除すると、すべてのリポジトリのレコードとのリンクが解除されます。</p>"
     delete_agent_cross_repo_confirm_checkbox_label: 
       リンクされているすべてのリポジトリからこのエージェントを削除する
+    delete_agents_cross_repo_confirm_message_html: "<strong>以下のエージェントは、少なくとも1つの他のリポジトリのレコードにリンクされています。</strong>削除すると、すべてのリポジトリのレコードとのリンクが解除されます。"
+    delete_agents_cross_repo_confirm_checkbox_label: "リンクされているすべてのリポジトリから選択したエージェントを削除する"
+    delete_agents_cross_repo_check_failed_message_html: "<strong>選択したエージェントが他のリポジトリのレコードにリンクされているかどうかを確認できませんでした。</strong>他のリポジトリでリンクされているエージェントを削除すると、すべてのリポジトリのレコードとのリンクが解除されます。"
     delete_multiple: レコードの削除
     delete_multiple_confirm_title: レコードを削除しますか？
     delete_multiple_confirm_message: "<p> <strong>この操作を元に戻すことはできませんので</strong>ご注意ください。

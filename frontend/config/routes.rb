@@ -190,6 +190,7 @@ ArchivesSpace::Application.routes.draw do
     match 'events/:id/delete' => 'events#delete', :via => [:post]
 
     match 'agents/contact_form' => 'agents#contact_form', :via => [:get]
+    match 'agents/bulk_delete_cross_repo_check' => 'agents#bulk_delete_cross_repo_check', :via => [:get]
     match 'agents/:agent_type/name_form' => 'agents#name_form', :via => [:get]
     match 'agents/:agent_type/create' => 'agents#create', :via => [:post]
     match 'agents/:agent_type/new' => 'agents#new', :via => [:get]

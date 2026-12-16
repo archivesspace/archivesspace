@@ -1,0 +1,8 @@
+<template id="agentBulkCrossRepoWarning">
+  <div class="agent-bulk-cross-repo-warning">
+    <p class="agent-bulk-cross-repo-found"><%= t("actions.delete_agents_cross_repo_confirm_message_html") %></p>
+    <ul class="agent-bulk-cross-repo-list"></ul>
+    <p class="agent-bulk-cross-repo-check-failed"><%= t("actions.delete_agents_cross_repo_check_failed_message_html") %></p>
+    <%= render_aspace_partial :partial => "agents/cross_repo_confirm_checkbox", :locals => { :label_text => t("actions.delete_agents_cross_repo_confirm_checkbox_label") } %>
+  </div>
+</template>
