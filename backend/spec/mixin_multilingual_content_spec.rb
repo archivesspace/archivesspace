@@ -94,7 +94,7 @@ describe 'MultilingualContent mixin' do
         )
 
         without_language_context do
-          expect(resource.get_field_value(:title)).to eq("Primary language title")
+          expect(Resource[resource.id].get_field_value(:title)).to eq("Primary language title")
         end
       end
 
@@ -117,7 +117,7 @@ describe 'MultilingualContent mixin' do
         )
 
         without_language_context do
-          expect(resource.get_field_value(:title)).to eq("Titre principal")
+          expect(Resource[resource.id].get_field_value(:title)).to eq("Titre principal")
         end
       end
 
@@ -132,7 +132,7 @@ describe 'MultilingualContent mixin' do
         )
 
         without_language_context do
-          expect(resource.get_field_value(:title)).to eq("Default language title")
+          expect(Resource[resource.id].get_field_value(:title)).to eq("Default language title")
         end
       end
     end
@@ -155,7 +155,7 @@ describe 'MultilingualContent mixin' do
         )
 
         with_language_context(language_id: fre_id, script_id: latn_id) do
-          expect(resource.get_field_value(:title)).to eq("Titre français")
+          expect(Resource[resource.id].get_field_value(:title)).to eq("Titre français")
         end
       end
 
@@ -170,7 +170,7 @@ describe 'MultilingualContent mixin' do
         )
 
         with_language_context(language_id: fre_id, script_id: latn_id) do
-          expect(resource.get_field_value(:title)).to be_nil
+          expect(Resource[resource.id].get_field_value(:title)).to be_nil
         end
       end
 
@@ -192,7 +192,7 @@ describe 'MultilingualContent mixin' do
         )
 
         with_language_context(language_id: fre_id, script_id: latn_id) do
-          expect(resource.get_field_value(:title)).to be_nil
+          expect(Resource[resource.id].get_field_value(:title)).to be_nil
         end
       end
 
@@ -215,7 +215,7 @@ describe 'MultilingualContent mixin' do
         )
 
         with_language_context(language_id: fre_id, script_id: latn_id) do
-          expect(resource.get_field_value(:title)).to eq("Default language title")
+          expect(Resource[resource.id].get_field_value(:title)).to eq("Default language title")
         end
       end
     end
