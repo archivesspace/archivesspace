@@ -485,7 +485,8 @@ AS.openQuickModal = function (title, message) {
 /**
  * Resolve the element that should regain focus when a modal closes.
  * A dropdown menu item is hidden once its menu closes, so the toggle button
- * of its outermost menu stands in for it, including for submenu items.
+ * of the nearest menu that has one stands in for it. A submenu has no toggle
+ * of its own, so its items climb to the enclosing menu's toggle.
  * @param {Element|jQuery|null|undefined} initiatedBy - control that opened the modal
  * @returns {Element|null} the element to focus on close, or null if none
  */
@@ -496,23 +497,19 @@ AS.deriveModalOwner = function (initiatedBy) {
     return null;
   }
 
+  // Climb only until a menu has a toggle, so a dropdown nested in another
+  // menu, such as a linker inside the Merge menu, keeps its own toggle.
   let menu = element.closest('.dropdown-menu');
-  // A submenu has no toggle of its own, so climb to the outermost menu.
   while (menu && menu.parentElement) {
-    const outerMenu = menu.parentElement.closest('.dropdown-menu');
-    if (!outerMenu) {
-      break;
+    const toggle = menu.parentElement.querySelector(
+      ':scope > .dropdown-toggle, :scope > [data-toggle="dropdown"]'
+    );
+    if (toggle) {
+      return toggle;
     }
-    menu = outerMenu;
+    menu = menu.parentElement.closest('.dropdown-menu');
   }
-  if (!menu || !menu.parentElement) {
-    return element;
-  }
-
-  const toggle = menu.parentElement.querySelector(
-    ':scope > .dropdown-toggle, :scope > [data-toggle="dropdown"]'
-  );
-  return toggle || element;
+  return element;
 };
 
 /**

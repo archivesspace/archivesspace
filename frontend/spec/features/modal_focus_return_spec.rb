@@ -203,6 +203,20 @@ describe 'Modal focus return', js: true do
         it_behaves_like 'returning focus to the modal opener'
       end
     end
+
+    context 'with a linker browse modal opened from a linker inside the Merge menu' do
+      let(:modal_selector) { '#merge_ref__modal' }
+      let(:opener_selector) { '.merge-form .linker-wrapper .dropdown-toggle' }
+
+      def open_modal
+        find('.merge-action').click
+        find(opener_selector).click
+        find('.merge-form .linker-browse-btn').click
+        expect(page).to have_css("#{modal_selector} .linker-container", visible: :visible)
+      end
+
+      it_behaves_like 'returning focus to the modal opener'
+    end
   end
 
   describe 'top container bulk operations' do
