@@ -2903,18 +2903,8 @@ fr:
     bulk_import_DO_template_xlsx: Créez et liez des objets numériques à des 
       objets d'archives existants dans une ressource. Le format XLSX est destiné
       à ceux qui ont accès à Microsoft Excel.
-    overview: "<p>Ce sont des modèles pour télécharger des données de feuille de calcul
-      dans ArchivesSpace à l'aide des différentes options d'importation dans la zone
-      Tâches en arrière-plan. Les données requises pour une importation réussie dépendent
-      du type d'enregistrement créé. Vous n'avez pas besoin de remplir chaque ligne
-      et colonne.</p><p>Chaque modèle CSV comprend une ligne d'exemples de données.
-      À moins que vous ne souhaitiez créer un enregistrement avec les exemples de
-      données, veuillez supprimer les exemples de données avant de télécharger votre
-      feuille de calcul. <b>Ne supprimez pas la ligne d'en-tête, n'ajoutez pas de
-      colonnes supplémentaires ou ne réorganisez pas les colonnes existantes.</b></p><p>Les
-      modèles Excel incluent des instructions supplémentaires pour l'utilisation des
-      modèles et des validations pour certaines cellules. Ne supprimez pas les instructions
-      ou les validations.</p>\n"
+    overview: |
+      <p>Utilisez ces modèles pour téléverser des données de feuille de calcul dans ArchivesSpace. Les données requises dépendent du type d'enregistrement ; il se peut donc que vous n'ayez pas à remplir chaque ligne et chaque colonne.</p><p>Supprimez tous les exemples de données avant le téléversement. <b>Conservez les lignes d'en-tête et ne renommez pas les colonnes existantes.</b> Pour le modèle Objet numérique CSV, conservez l'ordre d'origine des colonnes. Dans les autres modèles, vous pouvez déplacer n'importe quelle colonne sauf la première. Certains modèles permettent d'ajouter des enregistrements répétables, tels que des sujets, en copiant un groupe numéroté de colonnes et en utilisant le numéro suivant. Il est plus sûr de copier le groupe entier. Les colonnes non reconnues seront ignorées ou feront échouer l'importation.</p><p>Les modèles Excel comprennent des instructions supplémentaires et peuvent comprendre des validations. Nous recommandons de conserver les deux.</p>
     aspace_digital_object_import_template_csv: Créez des enregistrements 
       d'objets numériques et des enregistrements liés à des objets numériques 
       tels que des agents, des sujets et des événements.

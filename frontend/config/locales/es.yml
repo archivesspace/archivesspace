@@ -2694,17 +2694,8 @@ es:
     bulk_import_DO_template_xlsx: Cree y vincule objetos digitales a objetos de 
       archivo existentes en un recurso. El formato XLSX es para quienes tienen 
       acceso a Microsoft Excel.
-    overview: "<p> Estas son plantillas para cargar datos de hojas de cálculo en ArchivesSpace
-      usando las diferentes opciones de importación en el área de Trabajos en segundo
-      plano. Los datos necesarios para una importación exitosa dependen del tipo de
-      registro que se está creando. No es necesario que complete todas las filas y
-      columnas. </p> <p> Cada plantilla CSV incluye una fila de datos de muestra.
-      A menos que desee crear un registro con los datos de muestra, elimine los datos
-      de muestra antes de cargar su hoja de cálculo. <b> No elimine la fila de encabezado,
-      agregue columnas adicionales o reorganice las columnas existentes. </b> </p>
-      <p> Las plantillas de Excel incluyen instrucciones adicionales para usar las
-      plantillas y validaciones para ciertas celdas. No elimine las instrucciones
-      o validaciones. </p>\n"
+    overview: |
+      <p>Use estas plantillas para cargar datos de hojas de cálculo en ArchivesSpace. Los datos obligatorios dependen del tipo de registro, por lo que es posible que no tenga que completar todas las filas y columnas.</p><p>Elimine los datos de muestra antes de cargar el archivo. <b>Conserve las filas de encabezado y no cambie el nombre de las columnas existentes.</b> En la plantilla Objeto digital CSV, mantenga las columnas en su orden original. En las demás plantillas, puede reorganizar cualquier columna excepto la primera. Algunas plantillas permiten agregar registros repetibles, como temas, copiando un grupo numerado de columnas y usando el número siguiente. Lo más seguro es copiar el grupo completo. Las columnas no reconocidas se ignorarán o harán que la importación falle.</p><p>Las plantillas de Excel incluyen instrucciones adicionales y pueden incluir validaciones. Recomendamos conservar ambas.</p>
     aspace_digital_object_import_template_csv: Cree registros de objetos 
       digitales y registros vinculados a objetos digitales como agentes, sujetos
       y eventos.

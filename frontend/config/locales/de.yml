@@ -2116,17 +2116,8 @@ de:
       Umfang, Anmerkungen, Behältnisse und digitale Objekte zu erstellen. Das 
       CSV-Format ist geeignet für Menschen, die keinen Zugang zu Microsoft Excel
       haben.
-    overview: "<p>Das sind Vorlagen, um Tabellen-Daten nach ArchivesSpace mittels
-      der verschiedenen Import-Optionen im Hintergrund-Aufgaben Bereich hochzuladen.
-      Die für einen erfolgreichen Import erforderlichen Daten hängen vom Typ der zu
-      erstellenden Aufzeichnung ab. Sie müssen nicht jede Zeile und Spalte ausfüllen.</p><p>Jede
-      CSV-Vorlage enthält eine Zeile mit Beispieldaten. Sofern Sie keine Aufzeichnung
-      mit den Beispieldaten erstellen möchten, löschen Sie bitte die Beispieldaten
-      bevor Sie Ihre Tabelle hochladen. <b>Löschen Sie nicht die Kopfzeile, fügen
-      Sie keine zusätzlichen Spalten ein und sortieren Sie die verfügbaren Spalten
-      nicht um.</b></p><p>Die Excel-Vorlagen enthalten zusätzliche Hinweise zur Verwendung
-      der Vorlagen und Datenprüfungen für manche Zellen. Löschen Sie die Hinweise
-      und Datenprüfungen nicht.</p>\n"
+    overview: |
+      <p>Verwenden Sie diese Vorlagen, um Tabellen-Daten nach ArchivesSpace hochzuladen. Welche Daten erforderlich sind, hängt vom Typ der Aufzeichnung ab. Daher müssen Sie möglicherweise nicht jede Zeile und Spalte ausfüllen.</p><p>Löschen Sie vor dem Hochladen alle Beispieldaten. <b>Behalten Sie die Kopfzeilen bei und benennen Sie vorhandene Spalten nicht um.</b> Behalten Sie in der Vorlage „Digitales Objekt-CSV“ die ursprüngliche Reihenfolge der Spalten bei. In den anderen Vorlagen dürfen Sie alle Spalten außer der ersten umordnen. In einigen Vorlagen können Sie wiederholbare Aufzeichnungen wie Themen hinzufügen, indem Sie eine nummerierte Spaltengruppe kopieren und die nächste Nummer verwenden. Am sichersten ist es, die ganze Gruppe zu kopieren. Nicht erkannte Spalten werden entweder ignoriert oder führen dazu, dass der Import fehlschlägt.</p><p>Die Excel-Vorlagen enthalten zusätzliche Hinweise und können Datenprüfungen enthalten. Wir empfehlen, beides beizubehalten.</p>
     aspace_digital_object_import_template_csv: Erzeugen Sie Aufzeichnungen für 
       digitale Objekte und Aufzeichnungen, die mit digitalen Objekten verknüpft 
       werden, wie Akteuren, Themen und Ereignisse.
