@@ -238,6 +238,18 @@ describe 'Record pane header', js: true do
       expect(covered).to be(true)
     end
 
+    it 'opens a toolbar menu that flips upward above the tree toolbar' do
+      export_bottom = page.evaluate_script("document.querySelector('#export-dropdown-toggle').getBoundingClientRect().bottom")
+      chrome = page.evaluate_script('window.outerHeight - window.innerHeight')
+      page.current_window.resize_to(1200, (export_bottom + chrome + 60).ceil)
+
+      find('#export-dropdown-toggle').click
+      aggregate_failures do
+        expect(page).to have_css('.dropdown-menu.show[x-placement^="top"]')
+        expect_open_menu_on_top_of('#tree-toolbar')
+      end
+    end
+
     it 'opens repository header menus above the tree toolbar' do
       find('.repository-header .dropdown-toggle', text: 'Browse').click
       expect_open_menu_on_top_of('#tree-toolbar')
