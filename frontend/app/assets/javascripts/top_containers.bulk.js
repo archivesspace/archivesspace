@@ -465,9 +465,11 @@ BulkActionIlsHoldingUpdate.prototype.show = function () {
 
   var $modal = AS.openCustomModal(
     'bulkArchivalObjectUpdaterModal',
-    this.$menuItem[0].text,
+    this.$menuItem.text().trim(),
     dialog_content,
-    'full'
+    'full',
+    {},
+    this.$menuItem
   );
 
   this.setup_update_form($modal);
@@ -542,9 +544,11 @@ BulkActionContainerProfileUpdate.prototype.show = function () {
 
   var $modal = AS.openCustomModal(
     'bulkArchivalObjectUpdaterModal',
-    this.$menuItem[0].text,
+    this.$menuItem.text().trim(),
     dialog_content,
-    'full'
+    'full',
+    {},
+    this.$menuItem
   );
 
   this.setup_update_form($modal);
@@ -611,9 +615,11 @@ BulkActionLocationUpdate.prototype.show = function () {
 
   var $modal = AS.openCustomModal(
     'bulkArchivalObjectUpdaterModal',
-    this.$menuItem[0].text,
+    this.$menuItem.text().trim(),
     dialog_content,
-    'full'
+    'full',
+    {},
+    this.$menuItem
   );
 
   this.setup_update_form($modal);
@@ -685,9 +691,11 @@ BulkActionMultipleLocationUpdate.prototype.show = function () {
 
   var $modal = AS.openCustomModal(
     'bulkArchivalObjectUpdaterModal',
-    this.$menuItem[0].text,
+    this.$menuItem.text().trim(),
     dialog_content,
-    'full'
+    'full',
+    {},
+    this.$menuItem
   );
 
   this.setup_update_form($modal);
@@ -723,9 +731,11 @@ BulkActionBarcodeRapidEntry.prototype.show = function () {
   });
   var $modal = AS.openCustomModal(
     'bulkActionBarcodeRapidEntryModal',
-    this.$menuItem[0].text,
+    this.$menuItem.text().trim(),
     dialog_content,
-    'full'
+    'full',
+    {},
+    this.$menuItem
   );
 
   this.setup_keyboard_handling($modal);
@@ -818,9 +828,11 @@ BulkActionIndicatorRapidEntry.prototype.show = function () {
   });
   var $modal = AS.openCustomModal(
     'bulkActionIndicatorRapidEntryModal',
-    this.$menuItem[0].text,
+    this.$menuItem.text().trim(),
     dialog_content,
-    'full'
+    'full',
+    {},
+    this.$menuItem
   );
 
   this.setup_keyboard_handling($modal);
@@ -911,7 +923,9 @@ function BulkActionMerge(bulkContainerSearch) {
       AS.renderTemplate('bulk_action_merge', {
         selection: self.bulkContainerSearch.get_selection(),
       }),
-      'full'
+      'full',
+      {},
+      $link
     );
 
     // Access modal1 DOM
@@ -997,7 +1011,9 @@ function BulkActionMerge(bulkContainerSearch) {
           mergeWarning,
           mergeDestination,
         }),
-        'large'
+        'large',
+        {},
+        $mergeBtn
       );
     });
   });
@@ -1021,7 +1037,9 @@ function BulkActionDelete(bulkContainerSearch) {
       AS.renderTemplate('bulk_action_delete', {
         selection: self.bulkContainerSearch.get_selection(),
       }),
-      'full'
+      'full',
+      {},
+      $link
     );
   });
 }

@@ -33,7 +33,9 @@ $(document).on('click', '.access-top-containers-btn', function () {
     'accessTopContainersModal',
     $btn.data('modal-title'),
     `<div class="modal-body"><div class="p-4"><p>${AS.locales.loading}</p></div></div>`,
-    'full'
+    'full',
+    {},
+    this
   );
 
   $modal.one('hidden.bs.modal', function () {
@@ -49,12 +51,21 @@ $(document).on('click', '.access-top-containers-btn', function () {
   loadAccessTopContainersModal($modal, recordUri, recordType, recordTitle);
 });
 
+/**
+ * @param {jQuery} $modal
+ * @param {string} recordUri
+ * @param {string} recordType
+ * @param {string} recordTitle
+ * @param {boolean} [saved=false] - whether a top container was just saved
+ * @param {function(): void} [onLoaded]
+ */
 function loadAccessTopContainersModal(
   $modal,
   recordUri,
   recordType,
   recordTitle,
-  saved = false
+  saved = false,
+  onLoaded
 ) {
   if (saved) {
     accessTopContainersChangesMade = true;
@@ -76,6 +87,9 @@ function loadAccessTopContainersModal(
         $modal.find('#bulk_operation_results'),
         $modal.find('.record-toolbar.bulk-operation-toolbar')
       );
+      if (onLoaded) {
+        onLoaded();
+      }
     },
     error: function (jqXHR) {
       $modal
@@ -87,7 +101,13 @@ function loadAccessTopContainersModal(
   });
 }
 
-function openTopContainerSubModal(tcId, mode) {
+/**
+ * @param {string} tcId
+ * @param {'view'|'edit'} mode
+ * @param {Element} initiatedBy - control that opened the modal
+ * @returns {jQuery}
+ */
+function openTopContainerSubModal(tcId, mode, initiatedBy) {
   const title =
     mode === 'edit'
       ? AS.access_top_containers_locales.edit_top_container
@@ -96,8 +116,11 @@ function openTopContainerSubModal(tcId, mode) {
     'accessTopContainerSubModal',
     title,
     `<div class="modal-body"><div class="p-4"><p>${AS.locales.loading}</p></div></div>`,
-    'large'
+    'large',
+    {},
+    initiatedBy
   );
+  $subModal.data('tcUri', $(initiatedBy).data('tc-uri'));
 
   const url = AS.app_prefix(
     'top_containers/' + tcId + (mode === 'edit' ? '/edit' : '')
@@ -142,7 +165,7 @@ $(document).on('click', '.inline-tc-view-btn', function (event) {
   if (!id) {
     return;
   }
-  openTopContainerSubModal(id, 'view');
+  openTopContainerSubModal(id, 'view', this);
 });
 
 $(document).on('click', '.inline-tc-edit-btn', function (event) {
@@ -151,7 +174,7 @@ $(document).on('click', '.inline-tc-edit-btn', function (event) {
   if (!id) {
     return;
   }
-  openTopContainerSubModal(id, 'edit');
+  openTopContainerSubModal(id, 'edit', this);
 });
 
 $(document).on(
@@ -172,11 +195,22 @@ $(document).on(
         const contentType = jqXHR.getResponseHeader('Content-Type') || '';
 
         if (contentType.indexOf('application/json') !== -1) {
+          const savedTcUri = $subModal.data('tcUri');
           $subModal.modal('hide');
 
           const recordUri = $outerModal.data('record-uri');
           const recordType = $outerModal.data('record-type');
           const recordTitle = $outerModal.data('record-title');
+
+          const focusEditBtn = () => {
+            const editButton = $outerModal
+              .find('.inline-tc-edit-btn')
+              .filter(function () {
+                return $(this).data('tc-uri') === savedTcUri;
+              })[0];
+
+            (editButton || $outerModal[0]).focus();
+          };
 
           $outerModal
             .find('.modal-body')
@@ -186,7 +220,8 @@ $(document).on(
             recordUri,
             recordType,
             recordTitle,
-            true
+            true,
+            focusEditBtn
           );
         } else {
           $subModal.find('.modal-body').html(response);

@@ -138,6 +138,14 @@ $(function () {
         }
       };
       $this.on('change keyup', ':input', function (event) {
+        // Ignore a keyup on a button that doesn't change anything
+        if (
+          event.type === 'keyup' &&
+          $(this).is(':button, :submit, :reset, :image')
+        ) {
+          return;
+        }
+
         if (
           $(this).data('original_value') &&
           $(this).data('original_value') !== $(this).val()

@@ -282,7 +282,7 @@
      event.preventDefault();
      var dialog_content = AS.renderTemplate("edit_arks_modal_template");
 
-     $modal = AS.openCustomModal("editArksModal", "<%= t('arks.modal_title') %>", dialog_content, 'xl');
+     $modal = AS.openCustomModal("editArksModal", "<%= t('arks.modal_title') %>", dialog_content, 'xl', {}, this);
 
      new EditArksForm($modal.find('.edit-arks-form'),
                       () => { window.location.reload(); },
