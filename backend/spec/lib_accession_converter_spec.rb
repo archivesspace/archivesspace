@@ -8,7 +8,7 @@ describe 'Accession converter' do
     %w[
       extent_1_portion
       extent_1_number
-      extent_1_extent_type
+      extent_1_type
       extent_1_container_summary
       extent_1_physical_details
       extent_1_dimensions
@@ -27,24 +27,24 @@ describe 'Accession converter' do
     %w[
       subject_1_record_id
       subject_1_source
-      subject_1_term
-      subject_1_term_type
+      subject_1_term_1_term
+      subject_1_term_1_type
     ]
   end
 
   let(:instance_headers) do
     %w[
-      instance_1_instance_type
-      instance_1_top_container_1_uri
-      instance_1_top_container_1_type
-      instance_1_top_container_1_indicator
-      instance_1_top_container_1_barcode
-      instance_1_top_container_1_container_profile_1_uri
-      instance_1_child_type
-      instance_1_child_indicator
-      instance_1_child_barcode
-      instance_1_grandchild_type
-      instance_1_grandchild_indicator
+      instance_1_type
+      instance_1_top_container_uri
+      instance_1_top_container_type
+      instance_1_top_container_indicator
+      instance_1_top_container_barcode
+      instance_1_top_container_container_profile_uri
+      instance_1_type_2
+      instance_1_indicator_2
+      instance_1_barcode_2
+      instance_1_type_3
+      instance_1_indicator_3
     ]
   end
 
@@ -62,38 +62,38 @@ describe 'Accession converter' do
       agent_1_record_id
       agent_1_role
       agent_1_relator
-      agent_1_agent_type
-      agent_1_agent_contact_1_address_1
-      agent_1_agent_contact_1_address_2
-      agent_1_agent_contact_1_address_3
-      agent_1_agent_contact_1_city
-      agent_1_agent_contact_1_country
-      agent_1_agent_contact_1_email
-      agent_1_agent_contact_1_fax_1_number
-      agent_1_agent_contact_1_name
-      agent_1_agent_contact_1_post_code
-      agent_1_agent_contact_1_region
-      agent_1_agent_contact_1_salutation
-      agent_1_agent_contact_1_telephone_1_number
-      agent_1_agent_contact_1_telephone_1_ext
-      agent_1_agent_name_1_authority_id
-      agent_1_agent_name_1_dates
-      agent_1_agent_name_1_fuller_form
-      agent_1_agent_name_1_name_order
-      agent_1_agent_name_1_number
-      agent_1_agent_name_1_prefix
-      agent_1_agent_name_1_title
-      agent_1_agent_name_1_primary_name
-      agent_1_agent_name_1_qualifier
-      agent_1_agent_name_1_rest_of_name
-      agent_1_agent_name_1_rules
-      agent_1_agent_name_1_sort_name
-      agent_1_agent_name_1_source
-      agent_1_agent_name_1_subordinate_name_1
-      agent_1_agent_name_1_subordinate_name_2
-      agent_1_agent_name_1_suffix
-      agent_1_note_1_content
-      agent_1_note_1_citation
+      agent_1_type
+      agent_1_contact_1_address_1
+      agent_1_contact_1_address_2
+      agent_1_contact_1_address_3
+      agent_1_contact_1_city
+      agent_1_contact_1_country
+      agent_1_contact_1_email
+      agent_1_contact_1_fax_1_number
+      agent_1_contact_1_name
+      agent_1_contact_1_post_code
+      agent_1_contact_1_region
+      agent_1_contact_1_salutation
+      agent_1_contact_1_telephone_1_number
+      agent_1_contact_1_telephone_1_ext
+      agent_1_name_1_authority_id
+      agent_1_name_1_dates
+      agent_1_name_1_fuller_form
+      agent_1_name_1_name_order
+      agent_1_name_1_number
+      agent_1_name_1_prefix
+      agent_1_name_1_title
+      agent_1_name_1_primary_name
+      agent_1_name_1_qualifier
+      agent_1_name_1_rest_of_name
+      agent_1_name_1_rules
+      agent_1_name_1_sort_name
+      agent_1_name_1_source
+      agent_1_name_1_subordinate_name_1
+      agent_1_name_1_subordinate_name_2
+      agent_1_name_1_suffix
+      agent_1_note_1_content_1
+      agent_1_note_1_citation_1
     ]
   end
 
@@ -109,14 +109,14 @@ describe 'Accession converter' do
         'extent_45_number',
         'external_document_9_publish',
         'agent_45_record_id',
-        'agent_45_agent_name_1_primary_name',
+        'agent_45_name_1_primary_name',
         'subject_45_record_id',
-        'instance_45_top_container_1_uri',
-        'instance_45_top_container_1_type',
-        'instance_45_top_container_1_indicator',
-        'instance_45_top_container_1_barcode',
-        'instance_45_top_container_1_container_profile_1_uri',
-        'instance_45_grandchild_indicator',
+        'instance_45_top_container_uri',
+        'instance_45_top_container_type',
+        'instance_45_top_container_indicator',
+        'instance_45_top_container_barcode',
+        'instance_45_top_container_container_profile_uri',
+        'instance_45_indicator_3',
       ],
     )
     expect(bad_headers).to be_empty
@@ -129,18 +129,17 @@ describe 'Accession converter' do
         'extent_45_lock_version',
         'external_document_9_jsonmodel_type',
         'external_document_9_lock_version',
-        'agent_9_agent_name_2_primary_name',
-        'agent_9_agent_contact_2_name',
+        'agent_9_name_2_primary_name',
+        'agent_9_contact_2_name',
         'agent_9_uri',
         'subject_9_jsonmodel_type',
         'subject_9_uri',
-        'instance_9_top_container_uri',
         'instance_9_top_container_2_uri',
-        'instance_9_top_container_1_ils_holding_id',
-        'instance_9_top_container_1_container_location_1_uri',
-        'instance_9_top_container_1_import_key',
-        'instance_9_top_container_1_container_profile_1_name',
-        'instance_9_grandchild_barcode',
+        'instance_9_top_container_ils_holding_id',
+        'instance_9_top_container_container_location_uri',
+        'instance_9_top_container_import_key',
+        'instance_9_top_container_container_profile_name',
+        'instance_9_barcode_3',
       ],
     )
     expect(bad_headers).to eq([
@@ -149,18 +148,17 @@ describe 'Accession converter' do
       'extent_45_lock_version',
       'external_document_9_jsonmodel_type',
       'external_document_9_lock_version',
-      'agent_9_agent_name_2_primary_name',
-      'agent_9_agent_contact_2_name',
+      'agent_9_name_2_primary_name',
+      'agent_9_contact_2_name',
       'agent_9_uri',
       'subject_9_jsonmodel_type',
       'subject_9_uri',
-      'instance_9_top_container_uri',
       'instance_9_top_container_2_uri',
-      'instance_9_top_container_1_ils_holding_id',
-      'instance_9_top_container_1_container_location_1_uri',
-      'instance_9_top_container_1_import_key',
-      'instance_9_top_container_1_container_profile_1_name',
-      'instance_9_grandchild_barcode',
+      'instance_9_top_container_ils_holding_id',
+      'instance_9_top_container_container_location_uri',
+      'instance_9_top_container_import_key',
+      'instance_9_top_container_container_profile_name',
+      'instance_9_barcode_3',
     ])
   end
 
@@ -315,11 +313,11 @@ describe 'Accession converter' do
       expect(converted_accessions[2]['publish']).to eq(true)
       expect(converted_accessions[3]['publish']).to eq(false)
 
-      expect(converted_events.count).to eq(26)
+      expect(converted_events.count).to eq(9)
 
       converted_dates = converted_events.map { |e| e['date'] }.compact
-      expect(converted_dates.count).to eq(26)
-      expect(converted_dates.first['expression']).to eq('2001-01-22')
+      expect(converted_dates.count).to eq(9)
+      expect(converted_dates.first['expression']).to eq('1987-08-06')
 
       notes = converted_events.map { |e| e['outcome_note'] }.compact
       expect(notes.count).to eq(6)
@@ -327,6 +325,89 @@ describe 'Accession converter' do
 
       notes = converted_events.map { |e| e['outcome_note'] }.compact
       expect(notes).not_to include('7YNN5')
+    end
+  end
+
+  describe 'events' do
+    def convert_csv(headers, *rows)
+      convert(get_tempfile_path(CSV.generate do |csv|
+        csv << headers
+        rows.each { |row| csv << row }
+      end))
+    end
+
+    def records_of_type(records, type)
+      records.select { |record| record['jsonmodel_type'] == type }
+    end
+
+    it 'creates every populated event in a row, with noncontiguous numbers, and ignores a blank group' do
+      records = convert_csv(
+        %w[
+          accession_title accession_id_1
+          event_7_type event_7_date_expression event_7_outcome_note
+          event_1_type event_1_date_expression event_1_outcome_note
+          event_3_type event_3_date_expression event_3_outcome_note
+        ],
+        [
+          'Event accession', 'event-1',
+          'processed', 'Spring 2001', 'Boxes relabeled',
+          'cataloged', '1/22/2001', nil,
+          nil, ' ', '',
+        ],
+      )
+      accession = records_of_type(records, 'accession').first
+      events = records_of_type(records, 'event')
+
+      aggregate_failures do
+        expect(events.map { |event| event.values_at('event_type', 'outcome_note') }).to contain_exactly(
+          ['cataloged', nil],
+          ['processed', 'Boxes relabeled'],
+        )
+        expect(events.map { |event| event['date'] }).to contain_exactly(
+          include('expression' => '22/1/2001', 'label' => 'other', 'date_type' => 'inclusive'),
+          include('expression' => 'Spring 2001', 'label' => 'other', 'date_type' => 'inclusive'),
+        )
+        expect(events).to all(include(
+          'linked_records' => [{ 'role' => 'source', 'ref' => accession['uri'] }],
+          'linked_agents' => [{ 'role' => 'executing_program', 'ref' => '/agents/software/1' }],
+        ))
+      end
+    end
+
+    it 'saves a blank event date as unknown' do
+      records = convert_csv(
+        %w[accession_title accession_id_1 event_1_type event_1_date_expression],
+        ['Event accession', 'event-2', 'agreement_sent', nil],
+      )
+
+      expect(records_of_type(records, 'event').map { |event| event['date'] }).to match([
+        include('expression' => 'unknown', 'label' => 'other', 'date_type' => 'inclusive'),
+      ])
+    end
+
+    it 'fails on an event type that is not in the controlled value list' do
+      expect {
+        convert_csv(
+          %w[accession_title accession_id_1 event_2_type],
+          ['Event accession', 'event-3', 'not_an_event_type'],
+        )
+      }.to raise_error(
+        AccessionConverterError,
+        I18n.t('importer.error.event_invalid_controlled_value',
+               :index => 2, :field => 'event_2_type', :value => 'not_an_event_type'),
+      )
+    end
+
+    it 'fails on an event date with no event type' do
+      expect {
+        convert_csv(
+          %w[accession_title accession_id_1 event_1_type event_1_date_expression],
+          ['Event accession', 'event-4', nil, '2001'],
+        )
+      }.to raise_error(
+        AccessionConverterError,
+        I18n.t('importer.error.event_required_field', :index => 1, :field => 'event_1_type'),
+      )
     end
   end
 

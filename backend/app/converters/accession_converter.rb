@@ -1,4 +1,6 @@
 require_relative 'converter'
+require_relative '../lib/event_builder'
+
 class AccessionConverter < Converter
 
   require_relative 'lib/csv_converter'
@@ -12,59 +14,60 @@ class AccessionConverter < Converter
     record_id
     role
     relator
-    agent_type
-    agent_contact_1_address_1
-    agent_contact_1_address_2
-    agent_contact_1_address_3
-    agent_contact_1_city
-    agent_contact_1_country
-    agent_contact_1_email
-    agent_contact_1_fax_1_number
-    agent_contact_1_name
-    agent_contact_1_post_code
-    agent_contact_1_region
-    agent_contact_1_salutation
-    agent_contact_1_telephone_1_number
-    agent_contact_1_telephone_1_ext
-    agent_name_1_authority_id
-    agent_name_1_dates
-    agent_name_1_fuller_form
-    agent_name_1_name_order
-    agent_name_1_number
-    agent_name_1_prefix
-    agent_name_1_title
-    agent_name_1_primary_name
-    agent_name_1_qualifier
-    agent_name_1_rest_of_name
-    agent_name_1_rules
-    agent_name_1_sort_name
-    agent_name_1_source
-    agent_name_1_subordinate_name_1
-    agent_name_1_subordinate_name_2
-    agent_name_1_suffix
-    note_1_content
-    note_1_citation
+    type
+    contact_1_address_1
+    contact_1_address_2
+    contact_1_address_3
+    contact_1_city
+    contact_1_country
+    contact_1_email
+    contact_1_fax_1_number
+    contact_1_name
+    contact_1_post_code
+    contact_1_region
+    contact_1_salutation
+    contact_1_telephone_1_number
+    contact_1_telephone_1_ext
+    name_1_authority_id
+    name_1_dates
+    name_1_fuller_form
+    name_1_name_order
+    name_1_number
+    name_1_prefix
+    name_1_title
+    name_1_primary_name
+    name_1_qualifier
+    name_1_rest_of_name
+    name_1_rules
+    name_1_sort_name
+    name_1_source
+    name_1_subordinate_name_1
+    name_1_subordinate_name_2
+    name_1_suffix
+    note_1_content_1
+    note_1_citation_1
   ], :parse => false
-  repeatable_record :subject, :fields => %w[record_id source term term_type], :parse => false
+  repeatable_record :subject, :fields => %w[record_id source term_1_term term_1_type], :parse => false
   repeatable_record :instance, :fields => %w[
-    instance_type
-    top_container_1_uri
-    top_container_1_type
-    top_container_1_indicator
-    top_container_1_barcode
-    top_container_1_container_profile_1_uri
-    child_type
-    child_indicator
-    child_barcode
-    grandchild_type
-    grandchild_indicator
+    type
+    top_container_uri
+    top_container_type
+    top_container_indicator
+    top_container_barcode
+    top_container_container_profile_uri
+    type_2
+    indicator_2
+    barcode_2
+    type_3
+    indicator_3
   ], :parse => false
+  repeatable_record :event, :fields => %w[type date_expression outcome_note], :parse => false
 
   TOP_CONTAINER_CREATION_FIELDS = %w[
-    top_container_1_type
-    top_container_1_indicator
-    top_container_1_barcode
-    top_container_1_container_profile_1_uri
+    top_container_type
+    top_container_indicator
+    top_container_barcode
+    top_container_container_profile_uri
   ].freeze
 
   def self.import_types(show_hidden = false)
@@ -85,6 +88,13 @@ class AccessionConverter < Converter
   end
 
 
+  def self.repeatable_record_header(header)
+    return nil if header.match?(/\Aextent_\d+_extent_type\z/)
+
+    super(header.sub(/\A(extent_\d+)_type\z/, '\1_extent_type'))
+  end
+
+
   def self.configure
     {
       # 1. Map directly parsed cell data to RecordProxy property paths
@@ -100,7 +110,7 @@ class AccessionConverter < Converter
       'accession_id_2' => 'accession.id_1',
       'accession_id_3' => 'accession.id_2',
       'accession_id_4' => 'accession.id_3',
-      'accession_accession_date' => [date_flip, 'accession.accession_date'],
+      'accession_date' => [date_flip, 'accession.accession_date'],
       'accession_access_restrictions' => 'accession.access_restrictions',
       'accession_access_restrictions_note' => 'accession.access_restrictions_note',
       'accession_acquisition_type' => 'accession.acquisition_type',
@@ -119,17 +129,17 @@ class AccessionConverter < Converter
       'accession_use_restrictions' => 'accession.use_restrictions',
       'accession_use_restrictions_note' => 'accession.use_restrictions_note',
 
-      'accession_processing_hours_total' => 'collection_management.processing_hours_total',
-      'accession_processing_plan' => 'collection_management.processing_plan',
-      'accession_processing_priority' => 'collection_management.processing_priority',
-      'accession_processing_total_extent' => 'collection_management.processing_total_extent',
-      'accession_processing_total_extent_type' => 'collection_management.processing_total_extent_type',
-      'accession_processing_status' => 'collection_management.processing_status',
-      'accession_processors' => 'collection_management.processors',
-      'accession_rights_determined' => 'collection_management.rights_determined',
+      'collection_management_processing_hours_total' => 'collection_management.processing_hours_total',
+      'collection_management_processing_plan' => 'collection_management.processing_plan',
+      'collection_management_processing_priority' => 'collection_management.processing_priority',
+      'collection_management_processing_total_extent' => 'collection_management.processing_total_extent',
+      'collection_management_processing_total_extent_type' => 'collection_management.processing_total_extent_type',
+      'collection_management_processing_status' => 'collection_management.processing_status',
+      'collection_management_processors' => 'collection_management.processors',
+      'collection_management_rights_determined' => 'collection_management.rights_determined',
 
-      'lang_material_language' => 'lang_material.language',
-      'lang_material_script' => 'lang_material.script',
+      'lang_material_1_language_and_script_language' => 'lang_material.language',
+      'lang_material_1_language_and_script_script' => 'lang_material.script',
 
       'date_1_label' => 'date_1.label',
       'date_1_expression' => 'date_1.expression',
@@ -142,22 +152,6 @@ class AccessionConverter < Converter
       'date_2_begin' => 'date_2.begin',
       'date_2_end' => 'date_2.end',
       'date_2_type' => 'date_2.date_type',
-
-      'accession_acknowledgement_sent' => [normalize_boolean, 'acknowledgement_sent_event.boolean'],
-      'accession_acknowledgement_sent_date' => [date_flip, 'acknowledgement_sent_event.expression'],
-
-      'accession_agreement_received' => [normalize_boolean, 'agreement_received_event.boolean'],
-      'accession_agreement_received_date' => [date_flip, 'agreement_received_event.expression'],
-
-      'accession_agreement_sent' => [normalize_boolean, 'agreement_sent_event.boolean'],
-      'accession_agreement_sent_date' => [date_flip, 'agreement_sent_event.expression'],
-
-      'accession_cataloged' => [normalize_boolean, 'cataloged_event.boolean'],
-      'accession_cataloged_date' => [date_flip, 'cataloged_event.expression'],
-      'accession_cataloged_note' => 'cataloged_event.outcome_note',
-
-      'accession_processed' => [normalize_boolean, 'processed_event.boolean'],
-      'accession_processed_date' => [date_flip, 'processed_event.expression'],
 
       'user_defined_boolean_1' => [normalize_boolean, 'user_defined.boolean_1'],
       'user_defined_boolean_2' => [normalize_boolean, 'user_defined.boolean_2'],
@@ -191,14 +185,6 @@ class AccessionConverter < Converter
       #    :on_row_complete - Proc run after the CSV row has been parsed
       #        param 1 is the set of objects generated by the row
       #        param 2 is the object represented by this handler
-
-      :accession => {
-        :on_row_complete => Proc.new { |queue, accession|
-          queue.select {|obj| obj.class.record_type == 'event'}.each do |event|
-            event.linked_records << {'role' => 'source', 'ref' => accession.uri}
-          end
-        }
-      },
 
       :lang_material => {
         :on_create => Proc.new {|data, obj|
@@ -268,16 +254,6 @@ class AccessionConverter < Converter
         }
       },
 
-      :acknowledgement_sent_event => event_template('acknowledgement_sent'),
-
-      :agreement_received_event => event_template('agreement_received'),
-
-      :agreement_sent_event => event_template('agreement_sent'),
-
-      :cataloged_event => event_template('cataloged'),
-
-      :processed_event => event_template('processed'),
-
     }
   end
 
@@ -290,6 +266,7 @@ class AccessionConverter < Converter
       append_agents(repeatable_row_data('agent', row), accession)
       append_subjects(repeatable_row_data('subject', row), accession)
       append_instances(repeatable_row_data('instance', row), accession)
+      append_events(repeatable_row_data('event', row), accession)
     end
   end
 
@@ -299,7 +276,7 @@ class AccessionConverter < Converter
       values = normalize_agent_values(values)
       next if values.values.all? {|value| blank_value?(value) }
 
-      create_values = values.reject {|property, _value| %w[record_id role relator agent_type].include?(property) }.values
+      create_values = values.reject {|property, _value| %w[record_id role relator type].include?(property) }.values
       record_id = values['record_id'] unless blank_value?(values['record_id'])
       if record_id && create_values.any? {|value| !blank_value?(value) }
         raise AccessionConverterAgentModeConflictError,
@@ -307,7 +284,7 @@ class AccessionConverter < Converter
       end
 
       if record_id
-        accession.linked_agents << agent_relationship(values, agent_uri(index, values['agent_type'], record_id))
+        accession.linked_agents << agent_relationship(values, agent_uri(index, values['type'], record_id))
       else
         agent = build_agent(index, values)
         accession.linked_agents << agent_relationship(values, agent.uri)
@@ -408,7 +385,7 @@ class AccessionConverter < Converter
 
 
   def build_agent(index, values)
-    agent_type = values['agent_type']
+    agent_type = values['type']
     verify_agent_type(index, agent_type)
 
     attributes = agent_creation_attributes(values)
@@ -505,7 +482,7 @@ class AccessionConverter < Converter
 
 
   def agent_creation_attributes(values)
-    contact = agent_group_values(values, 'agent_contact_1_')
+    contact = agent_group_values(values, 'contact_1_')
     telephone = {
       'number' => contact.delete('telephone_1_number'),
       'ext' => contact.delete('telephone_1_ext'),
@@ -513,13 +490,13 @@ class AccessionConverter < Converter
     fax = {'number' => contact.delete('fax_1_number')}
 
     {
-      :name => agent_group_values(values, 'agent_name_1_'),
+      :name => agent_group_values(values, 'name_1_'),
       :contact => contact,
       :telephone => telephone,
       :fax => fax,
       :note => {
-        'content' => values['note_1_content'],
-        'citation' => values['note_1_citation'],
+        'content' => values['note_1_content_1'],
+        'citation' => values['note_1_citation_1'],
       },
     }
   end
@@ -564,8 +541,8 @@ class AccessionConverter < Converter
         subject = ASpaceImport::JSONModel(:subject).new
         subject.source = values['source'] unless blank_value?(values['source'])
         subject.terms = [{
-          :term => values['term'],
-          :term_type => values['term_type'],
+          :term => values['term_1_term'],
+          :term_type => values['term_1_type'],
           :vocabulary => '/vocabularies/1',
         }]
         subject.vocabulary = '/vocabularies/1'
@@ -581,8 +558,8 @@ class AccessionConverter < Converter
     {
       'record_id' => normalize_record_id(values['record_id']),
       'source' => normalize_schema_value(:subject, 'source', values['source']),
-      'term' => normalize_schema_value(:term, 'term', values['term']),
-      'term_type' => normalize_schema_value(:term, 'term_type', values['term_type']),
+      'term_1_term' => normalize_schema_value(:term, 'term', values['term_1_term']),
+      'term_1_type' => normalize_schema_value(:term, 'term_type', values['term_1_type']),
     }
   end
 
@@ -592,14 +569,14 @@ class AccessionConverter < Converter
       values = normalize_instance_values(values)
       next if values.values.all? {|value| blank_value?(value) }
 
-      top_container_uri = values['top_container_1_uri']
+      top_container_uri = values['top_container_uri']
       top_container_creation_values = values.values_at(*TOP_CONTAINER_CREATION_FIELDS)
       if top_container_uri && top_container_creation_values.any?
         raise AccessionConverterTopContainerModeConflictError,
               I18n.t('importer.error.top_container_mode_conflict', :index => index)
       end
 
-      container_profile_uri = values['top_container_1_container_profile_1_uri']
+      container_profile_uri = values['top_container_container_profile_uri']
       if container_profile_uri && !container_profile_uri.match?(%r{\A/container_profiles/\d+\z})
         raise AccessionConverterInvalidContainerProfileURIError,
               I18n.t('importer.error.invalid_container_profile_uri',
@@ -618,14 +595,14 @@ class AccessionConverter < Converter
 
       sub_container = ASpaceImport::JSONModel(:sub_container).new
       sub_container.top_container = {'ref' => top_container_uri}
-      sub_container.type_2 = values['child_type']
-      sub_container.indicator_2 = values['child_indicator']
-      sub_container.barcode_2 = values['child_barcode']
-      sub_container.type_3 = values['grandchild_type']
-      sub_container.indicator_3 = values['grandchild_indicator']
+      sub_container.type_2 = values['type_2']
+      sub_container.indicator_2 = values['indicator_2']
+      sub_container.barcode_2 = values['barcode_2']
+      sub_container.type_3 = values['type_3']
+      sub_container.indicator_3 = values['indicator_3']
 
       instance = ASpaceImport::JSONModel(:instance).new
-      instance.instance_type = values['instance_type']
+      instance.instance_type = values['type']
       instance.sub_container = sub_container
       accession.instances << instance
     end
@@ -633,7 +610,7 @@ class AccessionConverter < Converter
 
 
   def find_or_create_top_container_uri(values, index)
-    barcode = values['top_container_1_barcode']
+    barcode = values['top_container_barcode']
     creating = top_container_creation_values?(values)
 
     unless blank_value?(barcode)
@@ -658,12 +635,12 @@ class AccessionConverter < Converter
     end
 
     top_container = ASpaceImport::JSONModel(:top_container).new
-    top_container.type = values['top_container_1_type']
-    top_container.indicator = values['top_container_1_indicator']
+    top_container.type = values['top_container_type']
+    top_container.indicator = values['top_container_indicator']
     top_container.barcode = barcode
-    if values['top_container_1_container_profile_1_uri']
+    if values['top_container_container_profile_uri']
       top_container.container_profile = {
-        'ref' => values['top_container_1_container_profile_1_uri'],
+        'ref' => values['top_container_container_profile_uri'],
       }
     end
 
@@ -679,7 +656,7 @@ class AccessionConverter < Converter
 
 
   def top_container_creation_values?(values)
-    (TOP_CONTAINER_CREATION_FIELDS - %w[top_container_1_barcode]).any? do |field|
+    (TOP_CONTAINER_CREATION_FIELDS - %w[top_container_barcode]).any? do |field|
       !blank_value?(values[field])
     end
   end
@@ -687,19 +664,69 @@ class AccessionConverter < Converter
 
   def normalize_instance_values(values)
     {
-      'instance_type' => normalize_schema_value(:instance, 'instance_type', values['instance_type']),
-      'top_container_1_uri' => normalize_schema_value(:top_container, 'uri', values['top_container_1_uri']),
-      'top_container_1_type' => normalize_schema_value(:top_container, 'type', values['top_container_1_type']),
-      'top_container_1_indicator' => normalize_schema_value(:top_container, 'indicator', values['top_container_1_indicator']),
-      'top_container_1_barcode' => normalize_schema_value(:top_container, 'barcode', values['top_container_1_barcode']),
-      'top_container_1_container_profile_1_uri' => normalize_schema_value(:container_profile, 'uri', values['top_container_1_container_profile_1_uri']),
-      'child_type' => normalize_schema_value(:sub_container, 'type_2', values['child_type']),
-      'child_indicator' => normalize_schema_value(:sub_container, 'indicator_2', values['child_indicator']),
-      'child_barcode' => normalize_schema_value(:sub_container, 'barcode_2', values['child_barcode']),
-      'grandchild_type' => normalize_schema_value(:sub_container, 'type_3', values['grandchild_type']),
-      'grandchild_indicator' => normalize_schema_value(:sub_container, 'indicator_3', values['grandchild_indicator']),
+      'type' => normalize_schema_value(:instance, 'instance_type', values['type']),
+      'top_container_uri' => normalize_schema_value(:top_container, 'uri', values['top_container_uri']),
+      'top_container_type' => normalize_schema_value(:top_container, 'type', values['top_container_type']),
+      'top_container_indicator' => normalize_schema_value(:top_container, 'indicator', values['top_container_indicator']),
+      'top_container_barcode' => normalize_schema_value(:top_container, 'barcode', values['top_container_barcode']),
+      'top_container_container_profile_uri' => normalize_schema_value(:container_profile, 'uri', values['top_container_container_profile_uri']),
+      'type_2' => normalize_schema_value(:sub_container, 'type_2', values['type_2']),
+      'indicator_2' => normalize_schema_value(:sub_container, 'indicator_2', values['indicator_2']),
+      'barcode_2' => normalize_schema_value(:sub_container, 'barcode_2', values['barcode_2']),
+      'type_3' => normalize_schema_value(:sub_container, 'type_3', values['type_3']),
+      'indicator_3' => normalize_schema_value(:sub_container, 'indicator_3', values['indicator_3']),
     }
   end
+
+
+  def append_events(event_groups, accession)
+    event_groups.each do |index, values|
+      values = values.transform_values {|value| blank_value?(value) || value == 'NULL' ? nil : value.strip }
+      next if values.values.none?
+
+      builder = EventBuilder.new(
+        :attributes => {
+          :event_type => values['type'],
+          :date_expression => self.class.date_flip.call(values['date_expression'] || 'unknown'),
+          :outcome_note => values['outcome_note'],
+        },
+        :controlled_value_resolver => method(:controlled_value)
+      )
+      unless builder.errors.empty?
+        raise AccessionConverterEventError,
+              builder.errors.map {|error| event_error_message(index, error) }.join("\n")
+      end
+
+      @batch << ASpaceImport::JSONModel(:event).new(
+        builder.to_h(
+          :source_uri => accession.uri,
+          :system_agent_ref => '/agents/software/1',
+          :date_type => 'inclusive'
+        )
+      )
+    end
+  end
+
+
+  def event_error_message(index, error)
+    key = error[:code] == :required ? 'event_required_field' : 'event_invalid_controlled_value'
+
+    I18n.t("importer.error.#{key}",
+           :index => index,
+           :field => "event_#{index}_#{error[:attribute].to_s.delete_prefix('event_')}",
+           :value => error[:value])
+  end
+
+
+  def controlled_value(list_name, value)
+    @controlled_value_lists ||= {}
+    @controlled_value_lists[list_name] ||= CvList.new(
+      list_name,
+      User.find(:username => RequestContext.get(:current_username))
+    )
+    @controlled_value_lists[list_name].lookup(value)
+  end
+
 
   def self.verify_date_type(date)
     date_types = EnumerationValue.filter(
@@ -718,23 +745,6 @@ class AccessionConverter < Converter
       raise AccessionConverterInvalidDateTypeError, error_message
     end
   end
-
-  def self.event_template(event_type)
-    {
-      :record_type => Proc.new {|data|
-        data['boolean'] ? :event : nil
-      },
-      :on_create => Proc.new {|data, obj|
-        obj.date = {
-                    :jsonmodel_type => 'date',
-                    :expression => data['expression'] || 'unknown'
-                    }.merge(date_defaults)
-        obj.event_type = event_type
-        obj.linked_agents = [{'role' => 'executing_program', 'ref' => '/agents/software/1'}]
-      }
-    }
-  end
-
 
   def self.date_defaults
     {
@@ -757,6 +767,7 @@ end
 
 class AccessionConverterError < StandardError; end;
 class AccessionConverterInvalidDateTypeError < AccessionConverterError; end;
+class AccessionConverterEventError < AccessionConverterError; end;
 class AccessionConverterAgentModeConflictError < AccessionConverterError; end;
 class AccessionConverterSubjectModeConflictError < AccessionConverterError; end;
 class AccessionConverterInvalidAgentTypeError < AccessionConverterError; end;
