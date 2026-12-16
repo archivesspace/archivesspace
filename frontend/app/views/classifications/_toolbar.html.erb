@@ -1,5 +1,5 @@
 <% if user_can?('update_classification_record') %>
-  <section class="d-flex flex-column sticky-record-toolbar">
+  <section class="d-flex flex-column record-pane-header">
     <div class="record-toolbar d-flex align-items-center gap-x-2" role="toolbar">
       <% if !['edit', 'update', 'create'].include?(controller.action_name) %>
         <div class="btn-group">
