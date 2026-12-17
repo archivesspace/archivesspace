@@ -328,6 +328,10 @@
       }
 
       this.$menu
+        // ArchivesSpace: keep focus in the input while an item is pressed. A blur
+        // fires a native change that dirties the form, and the resulting layout
+        // shift can move the item out from under the pointer before the click.
+        .on('mousedown', 'li', function (e) { e.preventDefault(); })
         .on('click', $.proxy(this.click, this))
         .on('mouseenter', 'li', $.proxy(this.mouseenter, this))
         .on('mouseleave', 'li', $.proxy(this.mouseleave, this));

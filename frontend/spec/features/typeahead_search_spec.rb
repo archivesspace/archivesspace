@@ -7,7 +7,8 @@ describe 'Resources Form', js: true do
   before(:all) do
     @repository = create(:repo, repo_code: "resources_test_#{Time.now.to_i}")
     set_repo(@repository)
-    create_subjects
+    @subject_suffix = SecureRandom.hex(4)
+    create_subjects(@subject_suffix)
 
     run_index_round
   end
@@ -30,7 +31,7 @@ describe 'Resources Form', js: true do
     it 'displays the correct icon and selects the option for cultural_context term_type, and checks the edit and show pages include it after save' do
       # AJAX drodown
       element = find('#resource_subjects_ input')
-      element.fill_in with: 'cultural_context'
+      element.fill_in with: "cultural_context_#{@subject_suffix}"
 
       # Check for icon
       element = find('.subject_type_cultural_context', match: :first)
@@ -56,7 +57,7 @@ describe 'Resources Form', js: true do
     it 'displays the correct icon and selects the option for function term_type, and checks the edit and show pages include it after save' do
       # AJAX drodown
       element = find('#resource_subjects_ input')
-      element.fill_in with: '  function'
+      element.fill_in with: "  function_#{@subject_suffix}"
 
       # Check for icon
       expect(page).to have_css '.subject_type_function'
@@ -83,7 +84,7 @@ describe 'Resources Form', js: true do
     it 'displays the correct icon and selects the option for genre_form term_type, and checks the edit and show pages include it after save' do
       # AJAX drodown
       element = find('#resource_subjects_ input')
-      element.fill_in with: '  genre_form'
+      element.fill_in with: "  genre_form_#{@subject_suffix}"
 
       # Check for icon
       expect(page).to have_css '.subject_type_genre_form'
@@ -110,7 +111,7 @@ describe 'Resources Form', js: true do
     it 'displays the correct icon and selects the option for technique term_type, and checks the edit and show pages include it after save' do
       # AJAX drodown
       element = find('#resource_subjects_ input')
-      element.fill_in with: '  technique'
+      element.fill_in with: "  technique_#{@subject_suffix}"
 
       # Check for icon
       expect(page).to have_css '.subject_type_technique'
@@ -137,7 +138,7 @@ describe 'Resources Form', js: true do
     it 'displays the correct icon and selects the option for occupation term_type, and checks the edit and show pages include it after save' do
       # AJAX drodown
       element = find('#resource_subjects_ input')
-      element.fill_in with: '  occupation'
+      element.fill_in with: "  occupation_#{@subject_suffix}"
 
       # Check for icon
       expect(page).to have_css '.subject_type_occupation'
@@ -164,7 +165,7 @@ describe 'Resources Form', js: true do
     it 'displays the correct icon and selects the option for style_period term_type, and checks the edit and show pages include it after save' do
       # AJAX drodown
       element = find('#resource_subjects_ input')
-      element.fill_in with: '  style_period'
+      element.fill_in with: "  style_period_#{@subject_suffix}"
 
       # Check for icon
       expect(page).to have_css '.subject_type_style_period'
@@ -191,7 +192,7 @@ describe 'Resources Form', js: true do
     it 'displays the correct icon and selects the option for temporal term_type, and checks the edit and show pages include it after save' do
       # AJAX drodown
       element = find('#resource_subjects_ input')
-      element.fill_in with: '  temporal'
+      element.fill_in with: "  temporal_#{@subject_suffix}"
 
       # Check for icon
       expect(page).to have_css '.subject_type_temporal'
@@ -219,7 +220,7 @@ describe 'Resources Form', js: true do
     it 'displays the correct icon and selects the option for topical term_type, and checks the edit and show pages include it after save' do
       # AJAX drodown
       element = find('#resource_subjects_ input')
-      element.fill_in with: '  topical'
+      element.fill_in with: "  topical_#{@subject_suffix}"
 
       # Check for icon
       expect(page).to have_css '.subject_type_topical'
@@ -246,7 +247,7 @@ describe 'Resources Form', js: true do
     it 'displays the correct icon and selects the option for uniform_title term_type, and checks the edit and show pages include it after save' do
       # AJAX drodown
       element = find('#resource_subjects_ input')
-      element.fill_in with: '  uniform_title'
+      element.fill_in with: "  uniform_title_#{@subject_suffix}"
 
       # Check for icon
       expect(page).to have_css '.subject_type_uniform_title'

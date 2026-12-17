@@ -97,8 +97,9 @@ module BackendClientMethods
     ASpaceUser.new(user, pass, json)
   end
 
-  def create_subjects
-    %w[cultural_context function genre_form geographic occupation style_period technique temporal topical uniform_title].each do |term|
+  def create_subjects(suffix = nil)
+    %w[cultural_context function genre_form geographic occupation style_period technique temporal topical uniform_title].each do |term_type|
+      term = suffix ? "#{term_type}_#{suffix}" : term_type
       params = { 'lock_version' => '1',
                  'title' => term,
                  'vocabulary' => '/vocabularies/1',
@@ -108,7 +109,7 @@ module BackendClientMethods
                  'terms' => [
                    { 'vocabulary' => '/vocabularies/1',
                      'term' => term,
-                     'term_type' => term }
+                     'term_type' => term_type }
                  ] }
 
       req = Net::HTTP::Post.new('/subjects')

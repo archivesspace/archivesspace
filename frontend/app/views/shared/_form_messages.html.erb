@@ -1,5 +1,6 @@
+<% exceptions = local_assigns.fetch(:exceptions, @exceptions) %>
 <div class="form-messages" id="form_messages">
-<% if @exceptions %>
+<% if exceptions %>
    <script>
      $(function () {
 
@@ -48,6 +49,7 @@
                      }
 
                      $.scrollTo($scrollTarget, 1000, {
+                         offset: -(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0),
                          onAfter: function() {
                              $matched.focus();
                          }
@@ -57,7 +59,7 @@
          }
        };
 
-       var _errors = <%= form.exceptions_for_js(@exceptions) %>;
+       var _errors = <%= form.exceptions_for_js(exceptions) %>;
 
        var callback = function () {
          if (_errors.errors) {
@@ -89,9 +91,10 @@
      });
    </script>
 
-   <% if @exceptions.has_key?(:errors) %>
-      <div class="alert alert-danger">
-         <% @exceptions[:errors].each do |attr, messages| %>
+   <% if exceptions.has_key?(:errors) %>
+      <% error_count = exceptions[:errors].values.map(&:length).sum %>
+      <div class="alert alert-danger" data-announce="<%= t("errors.form_messages.error_summary", :count => error_count) %>">
+         <% exceptions[:errors].each do |attr, messages| %>
             <div class="errors-for-attribute">
               <% messages.each do |msg| %>
                 <div class="error"
@@ -107,16 +110,17 @@
          <% end %>
       </div>
    <% end %>
-   <% if @exceptions.has_key?(:warnings) %>
-      <div class="alert alert-warning">
-         <% @exceptions[:warnings].each do |attr, messages| %>
+   <% if exceptions.has_key?(:warnings) %>
+      <% warning_count = exceptions[:warnings].values.map(&:length).sum %>
+      <div class="alert alert-warning" data-announce="<%= t("errors.form_messages.warning_summary", :count => warning_count) %>">
+         <% exceptions[:warnings].each do |attr, messages| %>
             <div class="warnings-for-attribute">
               <% messages.each do |msg| %>
                 <div class="warning" data-target="<%= form.id_for_javascript(attr) %>"><span class="error-field" data-field-id="<%= form.id_for_javascript(attr) %>"></span> <span class="error-separator">-</span> <%= msg %> </div>
               <% end %>
             </div>
          <% end %>
-         <% if not @exceptions.has_key?(:errors) %>
+         <% if not exceptions.has_key?(:errors) %>
             <br />
             <input type="hidden" name="ignorewarnings" value="true" />
             <input type="submit" name="ignorewarnings-submit" class="btn btn-warning" value="<%= t("actions.save_anyway") %>" />
