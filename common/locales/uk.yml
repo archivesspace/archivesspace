@@ -937,6 +937,7 @@ uk:
     note_bibliography: Бібліографія
     note_digital_object: Примітка про цифровий об'єкт
     note_langmaterial: Примітка щодо мови матеріалів
+    note_langdescription: Примітка щодо мови опису
     note_bioghist: Біографія/Історична довідка
     note_citation: Цитування
     note_abstract: Анотація
@@ -1982,6 +1983,7 @@ uk:
     must_specify_a_primary_subject: 'Опис інформації: У записі відсутня основна тема'
     subrecord_not_allowed_for_agent_software: Програмні агенти не можуть мати підзаписи керування 
       записами або зв'язків
+    notes_are_only_allowed_on_resources: Примітки щодо мови опису дозволені лише для ресурсів
     ark_collision: Під час створення ARK для цього запису виникла проблема. Зверніться до системного
       адміністратора.
     external_ark_collision: Зовнішній ARK вже використовується

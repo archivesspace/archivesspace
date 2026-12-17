@@ -1,2 +1,6 @@
 nl:
-  enumerations: {}
+  enumeration_names:
+    note_langdescription_type: Type notitie bij taal van beschrijving
+  enumerations:
+    note_langdescription_type:
+      langdescription: Taal van beschrijving

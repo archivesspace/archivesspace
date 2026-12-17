@@ -1,7 +1,7 @@
 //= require representativemembers.js
 
 $(function () {
-  $(document).bind('subrecordcreated.aspace', function (event, object_name) {
+  $(document).on('subrecordcreated.aspace', function (event, object_name) {
     if (object_name === 'lang_description') {
       // If this is the first lang_description subrecord, then make sure it's set as primary
       const langDescriptions = document.querySelector(
@@ -23,4 +23,24 @@ $(function () {
       }
     }
   });
+
+  const MAX_NOTES_PER_LANG_DESCRIPTION = 1;
+
+  const syncAddNoteButtons = () => {
+    document
+      .querySelectorAll('section.notes-form[id="lang_description_notes"]')
+      .forEach(section => {
+        const list = section.querySelector('.subrecord-form-list');
+        const noteCount = list ? list.children.length : 0;
+        const addButton = section.querySelector('[data-action="add notes"]');
+        if (addButton) {
+          addButton.disabled = noteCount >= MAX_NOTES_PER_LANG_DESCRIPTION;
+        }
+      });
+  };
+
+  $(document).on(
+    'loadedrecordform.aspace subrecordcreated.aspace subrecorddeleted.aspace',
+    syncAddNoteButtons
+  );
 });

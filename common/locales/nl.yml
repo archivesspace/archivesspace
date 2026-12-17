@@ -82,6 +82,7 @@ nl:
     mixed_content_disallowed_tag: "Niet-toegestane HTML-tag gedetecteerd. Om veiligheidsredenen zijn tags
       zoals &lt;script&gt;, &lt;style&gt;, &lt;iframe&gt; en formulierelementen niet toegestaan in velden
       met gemengde inhoud."
+    notes_are_only_allowed_on_resources: Notities bij taal van beschrijving zijn alleen toegestaan bij resources
   repository:
     _singular: Collectiebeherende instelling
     _plural: Collectiebeherende instellingen
@@ -165,3 +166,5 @@ nl:
   lang_material: &lang_material_attributes
     _plural: Talen van materialen
     _singular: Taal van het materiaal
+  note:
+    note_langdescription: Notitie bij taal van beschrijving

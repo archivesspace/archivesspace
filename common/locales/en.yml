@@ -1077,6 +1077,7 @@ en:
     note_bibliography: Bibliography
     note_digital_object: Digital Object Note
     note_langmaterial: Language of Materials Note
+    note_langdescription: Language of Description Note
     note_bioghist: "Biography/Historical Note"
     note_citation: Citation
     note_abstract: Abstract
@@ -1125,6 +1126,9 @@ en:
     <<: *note_attributes
 
   note_langmaterial:
+    <<: *note_attributes
+
+  note_langdescription:
     <<: *note_attributes
 
   note_rights_statement:
@@ -2552,6 +2556,7 @@ en:
     requires_that_end_dates_are_after_begin_dates: End Dates must be after Begin Dates
     must_specify_a_primary_subject: "Description Information: Record is missing a primary subject"
     subrecord_not_allowed_for_agent_software: "Software Agents cannot have record control or relation subrecords"
+    notes_are_only_allowed_on_resources: Language of Description notes are only allowed on Resources
     ark_collision: There was a problem while generating an ARK for this record. Please contact your system administrator.
     external_ark_collision: External ARK already in use
     ark_format_error: One of the ARKs provided was not a valid ARK.
