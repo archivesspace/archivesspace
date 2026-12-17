@@ -121,18 +121,6 @@
   @include border-radius(4px);
 }
 
-.dropdown-menu {
-  .boring-link {
-    display: inline;
-    padding: 0;
-    clear: none;
-    font-weight: normal;
-    line-height: $baseLineHeight;
-    color: $linkColor;
-    white-space: normal;
-  }
-}
-
 .repository-header.col-md-12 {
   padding-left: 0;
   padding-right: 0;

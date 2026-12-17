@@ -42,14 +42,6 @@ a {
   justify-content: end;
   margin-bottom: 1rem;
   padding: 20px;
-
-  a {
-    color: color-mix(in srgb, $blue, black 3%);
-
-    &:hover {
-      color: color-mix(in srgb, $blue, black 50%);
-    }
-  }
 }
 
 .badge {
