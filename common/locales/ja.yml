@@ -226,6 +226,7 @@ ja:
     ref: エージェント
     ref_tooltip: "<p>レコードに記述されている資料に関連するエージェント。</p><p>エージェントは、自動補完やブラウズ機能で検索できるほか、必要に応じてその場で作成することもできます。</p>\n"
     terms: 細目
+    terms_subdivisions: 用語/細分
     title: タイトル
     title_tooltip: "<p>オプションフィールド：クリエイターまたはサブジェクトとしてリンクされているエージェントの名前/タイトルの見出しを作成するために、作品の正式なタイトルをここに記録します。
       </p><p>例えば、 </p><ul><li>シェイクスピア、ウィリアム、1564-1616。リア王</li><li>ポンド、エズラ、1885-1972。カントス</li><li>リンカーン、アブラハム、1809-1865。解放宣言</li></ul>"
@@ -243,6 +244,7 @@ ja:
       14.3、ISAAR (CPF) 6.3、MARC Code List for Relators（https://www.loc.gov/marc/relators/）を参照</p>\n"
     ref_tooltip: "<p>必須フィールド。このイベントが表す行為に関わった個人・家・団体またはソフトウェア。</p>\n"
     terms: 細目
+    terms_subdivisions: 用語/細分
     title_tooltip: "<p>任意の項目：作成者または件名としてリンクされたエージェントについて「名前／タイトル」形式の見出しを作るために、著作の典拠形タイトルをここに記録します。</p><p>例：</p><ul><li>Shakespeare,
       William, 1564-1616. King Lear</li><li> Pound, Ezra, 1885-1972. Cantos</li><li> Lincoln, Abraham,
       1809-1865. Emancipation Proclamation</li></ul>\n"

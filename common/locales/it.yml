@@ -663,6 +663,7 @@ it:
       Calvino, Italo, 1923-1985. Il barone rampante</li></ul>\n"
     role: Ruolo
     terms: Termini
+    terms_subdivisions: Termini/suddivisioni
     title: Titolo
     role_tooltip: |
       <p>CAMPO OBBLIGATORIO. Indica la funzione (creatore, fonte o soggetto) dell'Agente in relazione al suo collegamento a un determinato record descrittivo.</p><p>Vedi DACS 14.3, ISAAR (CPF) 6.3</p>
@@ -2456,6 +2457,7 @@ it:
     ref_tooltip: |
       <p>CAMPO OBBLIGATORIO. La persona, la famiglia, l'ente o il software che ha partecipato all'azione descritta dall'evento.</p>
     terms: Termini
+    terms_subdivisions: Termini/suddivisioni
     title: Titolo
     title_tooltip: |
       <p>Campo facoltativo: registrare qui il titolo autorevole di un'opera per creare un'intestazione Nome/Titolo per un agente collegato come creatore o soggetto:</p>
