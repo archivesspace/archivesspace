@@ -1,6 +1,11 @@
+require_relative "../../converters/lib/utils"
+require "bigdecimal"
+
 # Builds JSONModel fragments (dates, notes, file versions) from spreadsheet row
 # cells. Shared by the Archival Object and Digital Object bulk importers.
 module RowFieldBuilders
+  FILE_VERSION_DISPLAY_FLAGS = %w[is_display_thumbnail is_display_link].freeze
+
   # The following methods assume @report is defined, and is a BulkImportReport object
   def create_date(dates_label, date_begin, date_end, date_type, expression, date_certainty, date_era = nil, date_calendar = nil)
     date_str = "(Date: type:#{date_type}, label: #{dates_label}, begin: #{date_begin}, end: #{date_end}, expression: #{expression})"
@@ -89,52 +94,42 @@ module RowFieldBuilders
   end
 
   def resolve_publish(hash, column, default_publish)
-    normalize_boolean_column(hash, column)
     hash[column].nil? ? default_publish : hash[column]
   end
 
-  def representative_file_version
-    if @row_hash['rep_file_uri'].present?
-      {
-        is_representative: true,
-        file_uri: @row_hash['rep_file_uri'],
-        xlink_actuate_attribute: @row_hash['rep_xlink_actuate_attribute'],
-        xlink_show_attribute: @row_hash['rep_xlink_show_attribute'],
-        publish: true,
-        use_statement: @row_hash['rep_use_statement'],
-        file_format_name: @row_hash['rep_file_format'],
-        file_format_version: @row_hash['rep_file_format_version'],
-        file_size_bytes: @row_hash['rep_file_size'].to_i,
-        checksum: @row_hash['rep_checksum'],
-        checksum_method: @row_hash['rep_checksum_method'],
-        caption: @row_hash['rep_caption']
-      }
+  # columns: { file_version field => column code } for one file version. Returns nil when every
+  # cell is blank.
+  def build_file_version(columns)
+    return nil if columns.values.all? { |column| @row_hash[column].nil? }
+
+    fv = columns.to_h { |field, column| [field.to_sym, @row_hash[column]] }
+    ['publish', *FILE_VERSION_DISPLAY_FLAGS].each do |field|
+      fv[field.to_sym] = row_boolean(columns[field]) if columns.key?(field)
     end
+    display_flag = FILE_VERSION_DISPLAY_FLAGS.find { |field| fv[field.to_sym] }
+    if display_flag && !fv[:publish]
+      raise BulkImportException.new(I18n.t("bulk_import.error.file_version_display_flag_unpublished",
+                                            :column => columns[display_flag], :publish_column => columns['publish']))
+    end
+    fv[:file_size_bytes] = file_version_file_size_bytes(columns['file_size_bytes'], fv[:file_size_bytes])
+    fv
   end
 
-  def non_representative_file_version
-    if @row_hash['nonrep_file_uri'].present?
-      {
-        is_representative: false,
-        file_uri: @row_hash['nonrep_file_uri'],
-        xlink_actuate_attribute: @row_hash['nonrep_xlink_actuate_attribute'],
-        xlink_show_attribute: @row_hash['nonrep_xlink_show_attribute'],
-        publish: @row_hash['nonrep_publish'],
-        use_statement: @row_hash['nonrep_use_statement'],
-        file_format_name: @row_hash['nonrep_file_format'],
-        file_format_version: @row_hash['nonrep_file_format_version'],
-        file_size_bytes: @row_hash['nonrep_file_size'].to_i,
-        checksum: @row_hash['nonrep_checksum'],
-        checksum_method: @row_hash['nonrep_checksum_method'],
-        caption: @row_hash['nonrep_caption']
-      }
+  # column_groups: the build_file_version columns of each file version of one digital object.
+  def build_file_versions(column_groups)
+    built = column_groups.filter_map do |columns|
+      fv = build_file_version(columns)
+      [fv, columns] if fv
     end
-  end
+    errors = FILE_VERSION_DISPLAY_FLAGS.filter_map do |flag|
+      marked = built.select { |fv, _| fv[flag.to_sym] }.map { |_, columns| columns[flag] }
+      next if marked.length < 2
 
-  def normalize_boolean_column(row_hash, column)
-    return if row_hash[column].nil?
-    return if [TrueClass, FalseClass].include? row_hash[column].class
-    row_hash[column] = ['t', '1', 'true'].include? row_hash[column].to_s.strip.downcase
+      I18n.t("bulk_import.error.file_version_display_flag_repeated", :columns => marked.join(", "), :field => flag)
+    end
+    raise BulkImportException.new(errors.join("; ")) unless errors.empty?
+
+    built.map(&:first)
   end
 
   private
@@ -146,5 +141,48 @@ module RowFieldBuilders
     rescue Exception => e
       @report.add_errors(I18n.t("bulk_import.error.#{field_name}", :what => e.message, :date_str => date_str))
     end
+  end
+
+  def row_boolean(column)
+    ASpaceImport::Utils.normalize_boolean.call(@row_hash[column])
+  rescue ASpaceImport::Utils::UnrecognizedBooleanValue => e
+    raise BulkImportException.new(I18n.t("bulk_import.error.unrecognized_boolean", :column => column, :value => e.value, :accepted => ASpaceImport::Utils::ACCEPTED_BOOLEAN_VALUES))
+  end
+
+  def file_version_file_size_bytes(column, value)
+    return nil if value.nil?
+
+    integer = exact_whole_number(value)
+    return integer unless integer.nil?
+
+    raise BulkImportException.new(
+      I18n.t(
+        "bulk_import.error.invalid_file_version_size",
+        :column => column,
+        :value => value
+      )
+    )
+  end
+
+  def exact_whole_number(value)
+    # JRuby Integer() truncates Floats, so 42.5 becomes 42. Those values use
+    # the decimal exactness check below instead of that shortcut.
+    unless value.is_a?(Float)
+      integer = Integer(value, exception: false)
+      return integer unless integer.nil?
+    end
+
+    decimal = decimal_from(value)
+    return nil unless decimal&.finite? && decimal.frac.zero?
+
+    decimal.to_i
+  rescue FloatDomainError
+    nil
+  end
+
+  def decimal_from(value)
+    BigDecimal(value.to_s)
+  rescue ArgumentError
+    nil
   end
 end

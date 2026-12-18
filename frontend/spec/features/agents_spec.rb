@@ -4,12 +4,15 @@ require 'spec_helper'
 require 'rails_helper'
 
 describe 'Agents', js: true do
+  include EmbeddedSearchHeadingHelpers
+
   before(:all) do
     @admin = BackendClientMethods::ASpaceUser.new('admin', 'admin')
   end
 
   before(:each) do
-    login_user(@admin)
+    login_user_and_select_repository(@admin, $repo)
+    visit '/'
   end
 
   describe "agents record CRUD" do
@@ -18,6 +21,7 @@ describe 'Agents', js: true do
         click_on 'Create'
         click_on 'Agent'
         click_on 'Person'
+        expect(page).to have_css('#agent_names__0__primary_name_')
 
         # Click on save
         find('button', text: 'Save Person', match: :first).click
@@ -328,6 +332,18 @@ describe 'Agents', js: true do
         expect(elements.length).to eq 1
         expect(elements[0]).to have_text "External Document Title #{now}"
         expect(elements[0]).to have_text "External Document Location #{now}"
+      end
+
+      it 'keeps search results links out of linked record headings' do
+        agent = create(:agent_person)
+
+        visit "agents/agent_person/#{agent.id}"
+
+        expect_embedded_search_heading('linked_agents', heading: 'Linked Records')
+        expect_embedded_search_heading('linked_via_rights_statements', heading: 'Linked Records via Rights Statement')
+        expect_embedded_search_heading('events', heading: 'Events')
+        expect_embedded_search_heading('linked_assessments_surveyed_by', heading: 'Assessments - Surveyed By')
+        expect_embedded_search_heading('linked_assessments_reviewer', heading: 'Assessments - Reviewer')
       end
 
       it 'can add a date of existence to an Agent' do
@@ -729,7 +745,7 @@ describe 'Agents', js: true do
       end
 
       it 'can create an agent_place' do
-        now = Time.now.to_i
+        now = "#{Time.now.to_i}#{SecureRandom.hex(2)}"
 
         click_on 'Create'
         click_on 'Subject'
@@ -740,7 +756,7 @@ describe 'Agents', js: true do
 
         # Click on save
         find('button', text: 'Save Subject', match: :first).click
-        expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Subject Created")
+        expect(page).to have_css('h2', text: "Subject Term #{now}")
 
         run_index_round
 
@@ -766,7 +782,7 @@ describe 'Agents', js: true do
       end
 
       it 'can add a date to an agent_place' do
-        now = Time.now.to_i
+        now = "#{Time.now.to_i}#{SecureRandom.hex(2)}"
 
         click_on 'Create'
         click_on 'Subject'
@@ -777,7 +793,7 @@ describe 'Agents', js: true do
 
         # Click on save
         find('button', text: 'Save Subject', match: :first).click
-        expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Subject Created")
+        expect(page).to have_css('h2', text: "Subject Term #{now}")
 
         run_index_round
 
@@ -810,7 +826,7 @@ describe 'Agents', js: true do
       end
 
       it 'can add a note to an agent_place' do
-        now = Time.now.to_i
+        now = "#{Time.now.to_i}#{SecureRandom.hex(2)}"
 
         click_on 'Create'
         click_on 'Subject'
@@ -821,7 +837,7 @@ describe 'Agents', js: true do
 
         # Click on save
         find('button', text: 'Save Subject', match: :first).click
-        expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Subject Created")
+        expect(page).to have_css('h2', text: "Subject Term #{now}")
 
         run_index_round
 
@@ -856,7 +872,7 @@ describe 'Agents', js: true do
       end
 
       it 'can create an agent_occupation' do
-        now = Time.now.to_i
+        now = "#{Time.now.to_i}#{SecureRandom.hex(2)}"
 
         click_on 'Create'
         click_on 'Subject'
@@ -867,7 +883,7 @@ describe 'Agents', js: true do
 
         # Click on save
         find('button', text: 'Save Subject', match: :first).click
-        expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Subject Created")
+        expect(page).to have_css('h2', text: "Subject Term #{now}")
 
         run_index_round
 
@@ -892,7 +908,7 @@ describe 'Agents', js: true do
       end
 
       it 'can add a date to an agent_occupation' do
-        now = Time.now.to_i
+        now = "#{Time.now.to_i}#{SecureRandom.hex(2)}"
 
         click_on 'Create'
         click_on 'Subject'
@@ -904,7 +920,7 @@ describe 'Agents', js: true do
         # Click on save
         find('button', text: 'Save Subject', match: :first).click
         wait_for_ajax
-        expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Subject Created")
+        expect(page).to have_css('h2', text: "Subject Term #{now}")
 
         run_index_round
 
@@ -936,7 +952,7 @@ describe 'Agents', js: true do
       end
 
       it 'can add a note to an agent_occupation' do
-        now = Time.now.to_i
+        now = "#{Time.now.to_i}#{SecureRandom.hex(2)}"
 
         click_on 'Create'
         click_on 'Subject'
@@ -947,7 +963,7 @@ describe 'Agents', js: true do
 
         # Click on save
         find('button', text: 'Save Subject', match: :first).click
-        expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Subject Created")
+        expect(page).to have_css('h2', text: "Subject Term #{now}")
 
         run_index_round
 
@@ -981,7 +997,7 @@ describe 'Agents', js: true do
       end
 
       it 'can create an agent_function' do
-        now = Time.now.to_i
+        now = "#{Time.now.to_i}#{SecureRandom.hex(2)}"
 
         click_on 'Create'
         click_on 'Subject'
@@ -992,7 +1008,7 @@ describe 'Agents', js: true do
 
         # Click on save
         find('button', text: 'Save Subject', match: :first).click
-        expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Subject Created")
+        expect(page).to have_css('h2', text: "Subject Term #{now}")
 
         run_index_round
 
@@ -1017,7 +1033,7 @@ describe 'Agents', js: true do
       end
 
       it 'can add a date to an agent_function' do
-        now = Time.now.to_i
+        now = "#{Time.now.to_i}#{SecureRandom.hex(2)}"
 
         click_on 'Create'
         click_on 'Subject'
@@ -1028,7 +1044,7 @@ describe 'Agents', js: true do
 
         # Click on save
         find('button', text: 'Save Subject', match: :first).click
-        expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Subject Created")
+        expect(page).to have_css('h2', text: "Subject Term #{now}")
 
         run_index_round
 
@@ -1060,7 +1076,7 @@ describe 'Agents', js: true do
       end
 
       it 'can add a note to an agent_function' do
-        now = Time.now.to_i
+        now = "#{Time.now.to_i}#{SecureRandom.hex(2)}"
 
         click_on 'Create'
         click_on 'Subject'
@@ -1072,7 +1088,7 @@ describe 'Agents', js: true do
         # Click on save
         click_button('Save Subject', match: :first)
         wait_for_ajax
-        expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Subject Created")
+        expect(page).to have_css('h2', text: "Subject Term #{now}")
 
         run_index_round
 
@@ -1106,7 +1122,7 @@ describe 'Agents', js: true do
       end
 
       it 'can create an agent_topic' do
-        now = Time.now.to_i
+        now = "#{Time.now.to_i}#{SecureRandom.hex(2)}"
 
         click_on 'Create'
         click_on 'Subject'
@@ -1117,7 +1133,7 @@ describe 'Agents', js: true do
 
         # Click on save
         find('button', text: 'Save Subject', match: :first).click
-        expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Subject Created")
+        expect(page).to have_css('h2', text: "Subject Term #{now}")
 
         run_index_round
 
@@ -1142,7 +1158,7 @@ describe 'Agents', js: true do
       end
 
       it 'can add a date to an agent_topic' do
-        now = Time.now.to_i
+        now = "#{Time.now.to_i}#{SecureRandom.hex(2)}"
 
         click_on 'Create'
         click_on 'Subject'
@@ -1153,7 +1169,7 @@ describe 'Agents', js: true do
 
         # Click on save
         find('button', text: 'Save Subject', match: :first).click
-        expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Subject Created")
+        expect(page).to have_css('h2', text: "Subject Term #{now}")
 
         run_index_round
 
@@ -1185,7 +1201,7 @@ describe 'Agents', js: true do
       end
 
       it 'can add a note to an agent_topic' do
-        now = Time.now.to_i
+        now = "#{Time.now.to_i}#{SecureRandom.hex(2)}"
 
         click_on 'Create'
         click_on 'Subject'
@@ -1197,7 +1213,7 @@ describe 'Agents', js: true do
         # Click on save
         find('button', text: 'Save Subject', match: :first).click
         wait_for_ajax
-        expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Subject Created")
+        expect(page).to have_css('h2', text: "Subject Term #{now}")
 
         run_index_round
 
@@ -1296,9 +1312,7 @@ describe 'Agents', js: true do
 
         visit '/agents?filter_term[]={"primary_type":"agent_person"}&sort=create_time+desc'
 
-        elements = all('#tabledSearchResults tbody tr')
-        expect(elements.length > 0).to eq true
-        expect(elements[0]).to have_text agent.names.first['primary_name']
+        expect(page).to have_css('#tabledSearchResults tbody tr', text: agent.names.first['primary_name'])
       end
 
       it 'returns agents in search results and shows their types correctly' do
@@ -1638,8 +1652,7 @@ describe 'Agents', js: true do
     end
 
     before(:each) do
-      login_user(@data_entry_user)
-      select_repository(@repository)
+      login_user_and_select_repository(@data_entry_user, @repository)
       visit '/agents/agent_person/new'
     end
 

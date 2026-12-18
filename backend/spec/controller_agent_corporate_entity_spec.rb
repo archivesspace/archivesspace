@@ -19,6 +19,24 @@ describe 'Corporate entity agent controller' do
   end
 
 
+  it "resolves a repository agent's contact details without the view_agent_contact_record permission" do
+    repo = create(:json_repository_with_agent,
+                  :agent_representation => build(:json_agent_corporate_entity, :agent_contacts => [build(:json_agent_contact)]))
+    accession = create(:json_accession, :linked_agents => [{'ref' => repo['agent_representation']['uri'], 'role' => 'creator'}])
+
+    user = make_test_user("intern")
+    Group[:group_code => 'repository-advanced-data-entry', :repo_id => $repo_id].add_user(user)
+
+    as_test_user("intern") do
+      resolved_repo = JSONModel(:repository).find(repo.id, 'resolve[]' => ['agent_representation'])
+      expect(resolved_repo['agent_representation']['_resolved']['agent_contacts']).not_to be_empty
+
+      resolved_accession = JSONModel(:accession).find(accession.id, 'resolve[]' => ['linked_agents'])
+      expect(resolved_accession['linked_agents'][0]['_resolved']['agent_contacts']).not_to be_empty
+    end
+  end
+
+
   it "lets you update a corporate_entity by adding a contact" do
     id = create_corporate_entity(:agent_contacts => []).id
 

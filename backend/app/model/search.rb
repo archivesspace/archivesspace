@@ -2,11 +2,20 @@ require_relative 'search_resolver'
 
 class Search
 
+  STAFF_ONLY_FIELDS = %w[fullrecord notes agents agents_text agent_uris creators creators_text
+                         created_by last_modified_by json].freeze
+
+  def self.staff_only_fields
+    STAFF_ONLY_FIELDS
+  end
+
   def self.search(params, repo_id)
     show_suppressed = !RequestContext.get(:enforce_suppression)
     show_published_only = RequestContext.get(:current_username) === User.PUBLIC_USERNAME
 
     Log.debug("backend search received params: #{params.inspect}")
+
+    check_public_params(params) if show_published_only
 
     query = if params[:q]
               Solr::Query.create_keyword_search(params[:q])
@@ -15,6 +24,7 @@ class Search
             else
               Solr::Query.create_match_all_query
             end
+    query.protect_unpublished! if show_published_only
 
     query.pagination(params[:page], params[:page_size]).
       set_repo_id(repo_id).
@@ -71,6 +81,59 @@ class Search
     end
 
     results
+  end
+
+  RANGE_BOUND = /\A(?:\*|-?\d+)\z/
+
+  def self.check_public_params(params)
+    raise BadParamsException.new(:sort => ["Invalid sort"]) unless public_sort?(params[:sort])
+
+    [:type, :root_record, :exclude].each do |param|
+      if ASUtils.wrap(params[param]).any? { |value| value.to_s.match?(/["\\]/) }
+        raise BadParamsException.new(param => ["Invalid value"])
+      end
+    end
+
+    check_public_filter(params[:filter]['query']) if params[:filter]
+
+    unless ASUtils.wrap(params[:facet]).all? { |field| public_field?(field) }
+      raise BadParamsException.new(:facet => ["Invalid facet"])
+    end
+
+    params[:q] = PublicSolrQuery.rewrite(params[:q]) if params[:q]
+    params[:filter_query] = ASUtils.wrap(params[:filter_query]).map { |query| PublicSolrQuery.rewrite(query) } if params[:filter_query]
+  end
+
+  def self.public_sort?(sort)
+    return true if sort.to_s.strip.empty?
+
+    sort.split(',').all? { |clause|
+      field, direction, *rest = clause.split
+      rest.empty? && public_field?(field) && %w[asc desc].include?(direction.to_s.downcase)
+    }
+  end
+
+  def self.check_public_filter(query)
+    if query.is_a?(Hash) && query.has_key?('subqueries')
+      ASUtils.wrap(query['subqueries']).each { |subquery| check_public_filter(subquery) }
+    elsif !public_filter_term?(query)
+      raise BadParamsException.new(:filter => ["Invalid filter"])
+    end
+  end
+
+  def self.public_filter_term?(query)
+    return false unless query.is_a?(Hash) && public_field?(AdvancedQueryString.public_field(query['field']))
+
+    case query['jsonmodel_type']
+    when 'field_query' then true
+    when 'range_query' then [query['from'], query['to']].compact.all? { |bound| bound.to_s.match?(RANGE_BOUND) }
+    else false
+    end
+  end
+
+  def self.public_field?(field)
+    field.to_s.match?(AdvancedQueryString::SOLR_FIELD_NAME) &&
+      !staff_only_fields.include?(field.to_s)
   end
 
   def self.records_for_uris(uris, resolve = [])

@@ -4,17 +4,20 @@ require 'spec_helper'
 require 'rails_helper'
 
 describe 'Classifications', js: true do
+  include EmbeddedSearchHeadingHelpers
+
   before(:all) do
     @repository = create(:repo, repo_code: "classification_test_A_#{Time.now.to_i}", publish: true)
     @agent = create(:agent_person)
     @admin = BackendClientMethods::ASpaceUser.new('admin', 'admin')
+    set_repo(@repository)
 
-    run_all_indexers
+    run_index_round
   end
 
   before(:each) do
-    login_user(@admin)
-    select_repository(@repository)
+    login_user_and_select_repository(@admin, @repository)
+    visit '/'
   end
 
   it 'allows you to create a classification tree' do
@@ -163,7 +166,7 @@ describe 'Classifications', js: true do
       :linked_records => [{ ref: linked_resource.uri }]
     )
 
-    run_all_indexers
+    run_index_round
 
     click_on 'Create'
     click_on 'Accession'
@@ -206,9 +209,11 @@ describe 'Classifications', js: true do
     visit "classifications/#{classification.id}"
     wait_for_ajax
     expect(page).to have_text resource.title
+    expect_embedded_search_heading('classifications', heading: 'Linked Records')
     tree_element = find("#classification_term_#{classification_term.id} a.record-title")
     tree_element.click
     expect(page).to have_text accession.title
+    expect_embedded_search_heading('classifications', heading: 'Linked Records')
   end
 
   context 'index view' do

@@ -67,7 +67,7 @@ end
 Given 'the Resource is opened in edit mode' do
   visit "#{STAFF_URL}/resources/#{@resource_id}/edit"
   expect(page).to have_selector('h2', visible: true, text: 'Resource')
-  wait_for_ajax # still needed for dropdown menus to become active
+  wait_for_tree_inline_edit_form(form_prefix: 'resource')
 end
 
 Given 'a second language of description has been added to the Resource' do
@@ -98,30 +98,14 @@ Then 'the Resource opens on a new tab in the public interface' do
     sleep 1
   end
 
-  expect(current_url).to eq "#{PUBLIC_URL}/repositories/#{@repository_id}/resources/#{@resource_id}"
+  expect(current_url).to eq "#{PUBLIC_URL}#{record_uri('resource', @resource_id)}"
   expect(page).to have_text "Resource #{@uuid}"
 end
 
 When 'the user filters by text with the Resource title' do
   expect(find('h2').text).to eq 'Resources'
 
-  fill_in 'Filter by text', with: @uuid
-  find('.search-filter button').click
-
-  rows = []
-  checks = 0
-
-  while checks < 5
-    checks += 1
-
-    begin
-      rows = all('tr', text: "Resource #{@uuid}")
-    rescue Selenium::WebDriver::Error::JavascriptError
-      sleep 1
-    end
-
-    break if rows.length == 1
-  end
+  filter_listing_by_text(@uuid, row_text: "Resource #{@uuid}")
 end
 
 Then 'the Resource is in the search results' do

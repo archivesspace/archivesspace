@@ -31,6 +31,41 @@ module MultilingualContent
       :"#{table_name}_mlc"
     end
 
+    # @return [Hash] +{ id => { language_id:, script_id: } }+
+    def mlc_primary_language_by_id(ids)
+      return {} if ids.empty? || !associations.include?(:language_and_script_of_description)
+
+      fk = :"#{table_name}_id"
+      db[:language_and_script_of_description]
+        .filter(fk => ids, :is_primary => 1)
+        .select(fk, :language_id, :script_id)
+        .to_h { |row| [row[fk], {language_id: row[:language_id], script_id: row[:script_id]}] }
+    end
+
+    # Requested language → primary → AppConfig default, like +get_field_value+,
+    # except an explicit non-primary request still falls back.
+    # @return [Hash] +{ id => value }+, omitting records with no value
+    def mlc_field_values(ids, field, primary_language_by_id = {})
+      return {} if ids.empty?
+
+      fk = :"#{table_name}_id"
+      by_language = Hash.new { |hash, id| hash[id] = {} }
+      db[mlc_table]
+        .filter(fk => ids)
+        .exclude(field => nil)
+        .select(fk, :language_id, :script_id, field)
+        .each { |row| by_language[row[fk]][[row[:language_id], row[:script_id]]] = row[field] }
+
+      requested = RequestContext.requested_description_language
+      default = RequestContext.default_description_language
+
+      ids.each_with_object({}) do |id, result|
+        values = by_language.fetch(id, {})
+        lang = [requested, primary_language_by_id[id], default].compact.find { |l| values.key?([l[:language_id], l[:script_id]]) }
+        result[id] = values[[lang[:language_id], lang[:script_id]]] if lang
+      end
+    end
+
     # Deletes all rows in the +_mlc+ table for the given IDs before removing
     # the parent records, satisfying the foreign key constraint.
     def handle_delete(ids_to_delete)

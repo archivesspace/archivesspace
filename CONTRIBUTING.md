@@ -71,6 +71,28 @@ remember everyone is a beginner at first
 - ArchivesSpace Core Committer's Group - ArchivesSpaceCoreCommitters@lyrasis.org
 - ArchivesSpace Program Team - ArchivesSpaceHome@lyrasis.org
 
+## Copyright and licensing
+
+By submitting a contribution to ArchivesSpace, you confirm that:
+
+- You have the legal right to submit the contribution under the project's license.
+- To the best of your knowledge, the contribution does not violate the intellectual property rights of any third party.
+
+ArchivesSpace also requires a signed Contributor License Agreement before it
+accepts significant contributions. The [contribution_files](contribution_files/)
+folder explains which agreements apply to you and how to submit them, and
+holds the individual and corporate agreements to sign.
+
+## AI-assisted contributions
+
+You may use large language models and other generative AI tools when working on
+ArchivesSpace, within the guardrails set out in our
+[AI Contribution Policy](AI_POLICY.md). In short: you are accountable for
+everything you submit, you must understand and be able to explain every part of
+it, and you must disclose AI use when it generated a significant portion of your
+contribution. Please read [AI_POLICY.md](AI_POLICY.md) before opening a pull
+request that contains AI-generated or AI-assisted content.
+
 ## Look at the impact of your changes
 
 ArchivesSpace has two separate user interfaces - staff and public - so make sure
@@ -150,7 +172,7 @@ git push --set-upstream origin ANW-123-descriptive-short-title
 
 Finally, go to GitHub and [make a Pull Request][] :D
 
-TravisCI will run all test suites against the pushed branch. We care about
+GitHub Actions will run all test suites against the pushed branch. We care about
 quality, so your Pull Request won't be merged until all test suites pass.
 
 ### What happens after you submit a Pull request?

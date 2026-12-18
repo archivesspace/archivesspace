@@ -1,5 +1,4 @@
 require 'spec_helper'
-require_relative 'mlc_spec_helper'
 
 describe "Deletion of Archival Records" do
 

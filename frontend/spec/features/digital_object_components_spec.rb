@@ -19,22 +19,20 @@ describe 'Digital Object Components', js: true do
   it 'reports errors if adding a child with no title to a Digital Object' do
     now = Time.now.to_i
     digital_object = create(:digital_object, title: "Digital Object Title #{now}")
-    run_index_round
 
     visit "digital_objects/#{digital_object.id}/edit"
+    wait_for_tree_pane_ready
 
     expect(page).to have_selector('h2', visible: true, text: "#{digital_object.title} Digital Object")
 
-    click_on 'Add Child'
-
-    wait_for_ajax
+    click_tree_toolbar_add_child
 
     element = find('h2')
     expect(element.text).to eq "Digital Object Component Digital Object Component"
 
     fill_in 'digital_object_component_component_id_', with: "Digital Object Identifier #{now}"
 
-    find('#createPlusOne').click
+    click_tree_create_plus_one
 
     element = find('.alert.alert-danger.with-hide-alert')
     expect(element.text).to eq "Dates - you must provide a Label, Title or Date\nTitle - you must provide a Label, Title or Date\nLabel - you must provide a Label, Title or Date"
@@ -43,19 +41,18 @@ describe 'Digital Object Components', js: true do
   it 'can populate the digital object component tree' do
     now = Time.now.to_i
     digital_object = create(:digital_object, title: "Digital Object Title #{now}", dates: [], extents: [])
-    run_index_round
 
     visit "digital_objects/#{digital_object.id}/edit"
+    wait_for_tree_pane_ready
 
     expect(page).to have_selector('h2', visible: true, text: "#{digital_object.title} Digital Object")
 
-    click_on 'Add Child'
+    click_tree_toolbar_add_child
 
     fill_in 'digital_object_component_component_id_', with: "Child 1 #{now}"
     fill_in 'digital_object_component_title_', with: "Child 1 #{now}"
 
-    find('#createPlusOne').click
-    wait_for_ajax
+    click_tree_create_plus_one
 
     expect(page).to have_selector('h2', visible: true, text: "Digital Object Component Digital Object Component")
     expect(page).to have_content "Digital Object Component Child 1 #{now} created on Digital Object Digital Object Title #{now}"
@@ -63,8 +60,7 @@ describe 'Digital Object Components', js: true do
     fill_in 'digital_object_component_component_id_', with: "Child 2 #{now}"
     fill_in 'digital_object_component_title_', with: "Child 2 #{now}"
 
-    find('#createPlusOne').click
-    wait_for_ajax
+    click_tree_create_plus_one
 
     expect(page).to have_selector('h2', visible: true, text: "Digital Object Component Digital Object Component")
     expect(page).to have_content "Digital Object Component Child 2 #{now} created on Digital Object Digital Object Title #{now}"
@@ -72,64 +68,39 @@ describe 'Digital Object Components', js: true do
     fill_in 'digital_object_component_component_id_', with: "Child 3 #{now}"
     fill_in 'digital_object_component_title_', with: "Child 3 #{now}"
 
-    # Click on save
     find('button', text: 'Save Digital Object', match: :first).click
 
-    expect(page).to have_selector('h2', visible: true, text: "Digital Object Component Digital Object Component")
+    wait_for_tree_pane_ready
+
+    expect(page).to have_selector('h2', visible: true, text: "Child 3 #{now}")
     expect(page).to have_content "Digital Object Component Child 3 #{now} created on Digital Object Digital Object Title #{now}"
 
-    elements = all('.largetree-node.indent-level-1')
-    expect(elements.length).to eq 3
-    expect(elements[0]).to have_text "Child 1 #{now}"
-    expect(elements[1]).to have_text "Child 2 #{now}"
-    expect(elements[2]).to have_text "Child 3 #{now}"
+    expect(root_child_titles).to eq [
+      "Child 1 #{now}",
+      "Child 2 #{now}",
+      "Child 3 #{now}"
+    ]
   end
 
-  it 'provides alt text for Digital Object Component file version images based on caption or title' do
-    now = Time.now.to_i
-    digital_object = create(
-      :digital_object,
-      title: "Digital Object Title #{now}",
-      file_versions: [
-        {
-          file_uri: "File URI 1 #{now}",
-          file_format_name: "jpeg",
-          caption: "File Format Caption 1 #{now}"
-        },
-        {
-          file_uri: "File URI 2 #{now}",
-          file_format_name: "jpeg",
-          caption: "File Format Caption 2 #{now}"
-        }
-      ]
-    )
-
+  it 'does not render images for jpeg or gif Digital Object Component file versions' do
+    digital_object = create(:digital_object, title: "Digital Object Title #{Time.now.to_i}")
     digital_object_component = create(
       :digital_object_component,
       digital_object: { ref: digital_object.uri },
-      title: "Digital Object Component Title #{now}",
+      title: "Digital Object Component Title #{Time.now.to_i}",
       file_versions: [
-        {
-          file_uri: "File URI 1 #{now}",
-          file_format_name: "jpeg",
-          caption: "File Format Caption 1 #{now}"
-        },
-        {
-          file_uri: "File URI 2 #{now}",
-          file_format_name: "jpeg",
-          caption: "File Format Caption 2 #{now}"
-        }
+        { file_uri: 'http://example.com/image.jpg', file_format_name: 'jpeg' },
+        { file_uri: 'http://example.com/image.gif', file_format_name: 'gif' }
       ]
     )
 
-    run_index_round
+    visit "digital_objects/#{digital_object.id}/##{tree_hash_for(digital_object_component.uri)}"
+    wait_for_ajax
+    wait_for_tree_pane_ready
 
-    visit "digital_objects/#{digital_object.id}/#tree::digital_object_component_#{digital_object_component.id}"
-
-    expect(page).to have_selector('h2', visible: true, text: "#{digital_object_component.title} Digital Object Component")
-
-    expect(page).to have_css('#digital_object_component_file_versions__file_version_0', visible: false, text: "File Format Caption 1 #{now}")
-    expect(page).to have_css('#digital_object_component_file_versions__file_version_1', visible: false, text: "File Format Caption 2 #{now}")
+    accordion = find('#digital_object_component_file_versions__accordion')
+    expect(accordion).to have_css('.card', count: 2)
+    expect(accordion).to have_no_css('img', visible: :all)
   end
 
   describe 'title field mixed content validation' do
@@ -261,5 +232,9 @@ describe 'Digital Object Components', js: true do
       visit "digital_objects/#{digital_object.id}/edit?language_of_description=fre_Latn#tree::digital_object_component_#{digital_object_component.id}"
       expect(page).to have_field('digital_object_component_title_', with: french_doc_title)
     end
+  end
+
+  def root_child_titles
+    root_child_uris.map { |uri| tree_node(uri).find('.record-title').text.strip }
   end
 end

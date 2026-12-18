@@ -1248,7 +1248,6 @@ en:
   file_version:
     _plural: File Versions
     _singular: File Version
-    file: File
     file_uri: File URI
     file_uri_tooltip: |
         <p>An identifier for a file associated with a digital object, accessible on the web or in a file directory.</p>
@@ -1304,6 +1303,8 @@ en:
     identifier: Identifier
     caption: Caption
     is_representative: Representative
+    is_display_thumbnail: Display Thumbnail
+    is_display_link: Display Link
 
   extent: &extent_attributes
     portion: Portion
@@ -2173,6 +2174,7 @@ en:
     image_url: Branding Image URL
     image_url_tooltip: |
         <p>A remote URL or path to a local file that contains a branding image (like a logo or seal) to be used in the repository's online finding aids. This image appears on the public side PDFs, staff side PDFs and on the repositories page.</p>
+        <p>The image must be openly available on the web and not require a login. Some websites block ArchivesSpace from downloading their images. If your logo appears on the repositories page but not in PDFs, use an image stored on your own website.</p>
     _singular: Repository
     _plural: Repositories
     new_title: New Repository
@@ -2410,7 +2412,7 @@ en:
     show_suppressed_tooltip: Whether to show suppressed records that you have permission to see when browsing.
     publish: Publish?
     rde_sort_alpha: Display RDE Templates Alphabetically?
-    publish_tooltip: Whether to publish new records by default.
+    publish_tooltip: Whether to publish new records by default. This can be overridden by Default Values templates if Pre-populate Records? is checked.
     default_values: Pre-populate Records?
     default_values_tooltip: Whether to pre-populate new Accession and Resource records with default values.
     digital_object_spawn: Spawn description for Digital Object instances from linked record
@@ -2420,6 +2422,11 @@ en:
     sort_column_tooltip: The default field for sorting results.
     sort_direction: Default Sort Direction
     sort_direction_tooltip: Default direction to sort results.
+    actions_column_position: Action Buttons (View/Edit) Position
+    actions_column_position_tooltip: Whether the View and Edit buttons appear on the left or the right of each row in a results table.
+    actions_column_position_options:
+      start: Left
+      end: Right
     locale: Language Selection
     search_browse_columns: Search and Browse Column Preferences
     accession_browse_section: Accession Browse Columns
@@ -2550,6 +2557,8 @@ en:
     ark_format_error: One of the ARKs provided was not a valid ARK.
     mixed_content_invalid_inline_ead: "Invalid EAD markup: use straight quotes (\" or ') for attribute values and ensure tags are well-formed."
     mixed_content_disallowed_tag: "Disallowed HTML tag detected. For security reasons, tags like &lt;script&gt;, &lt;style&gt;, &lt;iframe&gt;, and form elements are not permitted in mixed content fields."
+    display_thumbnail_must_be_published: Must be published to be the display thumbnail
+    display_link_must_be_published: Must be published to be the display link
 
   job:
     _singular: Background Job
@@ -2705,11 +2714,6 @@ en:
 
   resource_component:
     _singular: Resource Component
-
-  largetree:
-    reparent_error:
-      title: Unable to perform move
-      message: The move has been disallowed as a parent cannot become its own child.
 
   rights_statement_act: &rights_statement_act_attributes
     _singular: Act
@@ -2940,19 +2944,34 @@ en:
       invalid_record_id: "Record ID in group %{index} must be a numeric ID or a full record URI; received %{record_id}"
       unrecognized_record_uri: "Unrecognized record URI in group %{index}: %{record_id}"
       agent_type_uri_mismatch: "Agent group %{index} has an Agent type of %{agent_type} that does not match the record URI %{record_id}"
-      unrecognized_boolean: "Column %{column} requires a boolean value; received '%{value}', must be one of: 1, T, Y, YES, TRUE, 0, F, N, NO, FALSE, or blank to use the default"
+      unrecognized_boolean: "Column %{column} requires a boolean value; received '%{value}', must be one of: %{accepted}, or blank to use the default"
       unconfigured_headers: "Unrecognized CSV headers: %{columns}"
       bad_headers: "Invalid CSV headers: %{columns}"
       duplicate_file_version_headers: "Duplicate File Version columns: %{columns}"
       csv_syntax_error: "CSV import error (%{type}): %{element}"
+      event_without_digital_object: "Event group %{index} can only be filled on a row that creates a Digital Object, not a Digital Object Component"
+      event_required_field: "Event group %{index}, field %{field}, is required"
+      event_date_required: "Event group %{index} requires %{begin_field} or %{expression_field}"
+      event_field_requires_date: "Event group %{index}, field %{field}, requires %{begin_field} or %{expression_field}: '%{value}'"
+      event_agent_type_with_uri: "Event group %{index}, field %{field}, must be blank when %{record_field} is a URI: '%{value}'"
+      event_agent_unsupported_type: "Event group %{index}, field %{field}, is not a supported Agent type: '%{value}'; must be one of: %{accepted}"
+      event_invalid_date_begin: "Event group %{index}, field %{field}, is not a valid date; use YYYY, YYYY-MM, or YYYY-MM-DD: '%{value}'"
+      event_invalid_agent_record_id: "Event group %{index}, field %{field}, must be a numeric ID or a full Agent URI: '%{value}'"
+      event_invalid_controlled_value: "Event group %{index}, field %{field}, is not a value in its controlled value list: '%{value}'"
+      event_agent_not_found: "Event group %{index}, field %{field}, does not match an existing Agent: '%{value}'"
   bulk_import:
     templates: Bulk Import Templates
     row: "Row %{row}"
     processing_row: "Processing row %{row}"
     dig_assoc: Digital object added to archival object
+    event_created: "Event group %{group} created: %{type}"
+    event_would_be_created: "Event group %{group} would be created: %{type}"
     row_error: "Row %{row} will not be processed due to errors: %{errs}"
     created: "%{what} created: %{id}"
     could_be: "%{what} would be created"
+    agent_linked_existing: "Agent %{num} linked to existing agent %{name}: %{uri}"
+    agent_would_link_existing: "Agent %{num} would link existing agent %{name}: %{uri}"
+    agent_would_link_earlier_row: "Agent %{num} would link agent %{name}, which would be created in %{row}"
     updated: "%{what}: %{id}"
     clip_btn: Copy to Clipboard
     clip_created: "\t%{what} created: \t%{nm}\t%{id}\t%{ref_id}"
@@ -3015,6 +3034,9 @@ en:
       uri_mismatch: "Input resource's URI [%{res_uri}] does not match row's URI [%{row_uri}]"
       title: Missing title
       title_and_date: Missing Title AND Valid Date definition
+      note_text_missing: "%{note_column} is blank, but it is required when any of these columns has a value: %{columns}"
+      restriction_date_format: "Invalid date (%{column}: '%{value}' is not a valid YYYY-MM-DD date)"
+      restriction_date_order: "Invalid date (%{column}: end date '%{end_date}' cannot be prior to begin date '%{begin_date}')"
       hier_miss: Missing hierachy -- must be a number greater than 0
       hier_zero: Hierarchy must be greater than 0
       hier_wrong: Hierarchy cannot not be more than one level deeper than the previous row
@@ -3046,9 +3068,24 @@ en:
       role_invalid: "Unable to create agent link due to problem with Role '%{label}': %{why}"
       has_dig_obj: "Archival object already has an associated digital object"
       dig_unassoc: "Unable to save archival object with associated digital object: %{msg}"
+      dig_row_not_saved: "Nothing from this row was saved because the digital object could not be created"
+      dig_representative_existing: "Digital object instance cannot be made representative: the archival object already has a representative instance"
+      dig_representative_earlier_row: "Digital object instance cannot be made representative: row %{row} makes another instance of the archival object representative"
       ref_id_miss: No Ref Id specified
       dig_info_miss: Neither the Digital Object URI or the Thumbnail URI is specified
       dig_validation: "Cannot create the digital object %{err}"
+      event_validation: "Cannot create event group %{group} (%{type}): %{err}"
+      invalid_event_type: "Event group %{group}, field %{field}, is not an existing event type: '%{value}'"
+      invalid_event_outcome: "Event group %{group}, field %{field}, is not an existing event outcome: '%{value}'"
+      event_required_field: "Event group %{group}, field %{field}, is required"
+      invalid_event_date: "Event group %{group}, field %{field}, is not a valid event date: '%{value}'"
+      invalid_event_date_label: "Event group %{group}, field %{field}, is not an existing date label: '%{value}'"
+      event_date_label_without_date: "Event group %{group}, field %{field}, requires a date: '%{value}'"
+      event_agent_type_with_uri: "Event group %{group}, field %{field}, must be blank when %{record_field} is a URI: '%{value}'"
+      event_agent_unsupported_type: "Event group %{group}, field %{field}, is not a supported agent type. Accepted values: %{accepted}"
+      invalid_event_agent_role: "Event group %{group}, field %{field}, is not an existing event agent role: '%{value}'"
+      invalid_event_agent_record_id: "Event group %{group}, field %{field}, must be a numeric ID or a canonical agent URI: '%{value}'"
+      event_agent_not_found: "Event group %{group}, field %{field}, does not match an existing agent: '%{value}'"
       initial_save_error: "Problem with initial save of %{title} -- %{msg}"
       second_save_error: "Error on attempt to re-save archival object with 'instances' %{title} position: %{pos}.This means that the archival object has been created, but possibly not linked to its associated instances (digital object, top container, subject, etc.) [%{what}]"
       ao_validation: "Validation error when attempting to save archival object: %{err}"
@@ -3059,11 +3096,28 @@ en:
       subject_missing_identity: "Subject %{num} requires a record ID or term"
       agent_missing_identity: "Agent %{num} requires a record ID or header"
       agent_missing_type: "Agent %{num} requires an agent type"
-      agent_unsupported_type: "Agent %{num} has unsupported agent type '%{agent_type}'"
+      agent_unsupported_type: "Agent %{num} has an unsupported agent type. Accepted values: %{accepted}"
+      agent_required_field: "Agent %{num}, field %{field}, is required"
+      agent_invalid_value: "Agent %{num}, field %{field}, is not an existing value: '%{value}'"
+      agent_unrecognized_boolean: "Agent %{num}, field %{field}, requires a boolean value; received '%{value}', must be one of: %{accepted}, or blank to use the default"
+      agent_incompatible_field: "Agent %{num}, field %{field}, is not valid for agent type '%{agent_type}'. No agent was created or linked"
+      agent_mode_conflict: "Agent %{num}, field %{field}, cannot be combined with agent creation fields (%{creation_fields}). No agent was created or linked"
+      agent_invalid_record_id: "Agent %{num}, field %{field}, must be a positive numeric ID or a canonical agent URI; received '%{value}'"
+      agent_type_with_uri: "Agent %{num}, field %{field}, must be blank when the record ID is a URI; received '%{value}'"
+      agent_unsupported_uri: "Agent %{num}, field %{field}, is a URI for an agent type that cannot be used here. Accepted values: %{accepted}"
+      agent_not_found: "Agent %{num}, field %{field}, does not match an existing agent: '%{value}'"
+      agent_uri_header_conflict: "Agent %{num}, fields %{record_field} and %{header_field}, cannot be used together when the record ID is a URI. No agent was linked"
+      agent_fingerprint_collision: "Agent %{num} was not created: an existing agent has the same identifying data. To use that agent, link it by record ID or URI"
+      agent_match_mismatch: "Agent %{num} matches agent %{name} (%{where}), but these values differ: %{differences}. To use that agent, link it by record ID or URI"
+      agent_match_mismatch_earlier_row: "Agent %{num} matches agent %{name}, which would be created in %{row}, but these values differ: %{differences}. Make these values the same in both rows"
+      agent_match_difference: "%{field} is '%{supplied}' here and '%{existing}' on that agent"
+      agent_authority_id_collision: "Agent %{num} was not created: an existing agent already uses this authority ID. To use that agent, link it by record ID or URI"
       process_error: "Error processing %{type} %{num}: %{why}"
-      unrecognized_boolean: "Column %{column} requires a boolean value; received '%{value}'"
+      unrecognized_boolean: "Column %{column} requires a boolean value; received '%{value}', must be one of: %{accepted}, or blank to use the default"
       invalid_user_defined_integer: "Invalid User Defined integer: %{value}"
       invalid_file_version_size: "Column %{column} requires a whole number of bytes; received '%{value}'"
+      file_version_display_flag_unpublished: "Column %{column} is TRUE but %{publish_column} is not TRUE; a file version must be published to be the display thumbnail or display link"
+      file_version_display_flag_repeated: "Columns %{columns} are TRUE; a digital object can have only one file version marked %{field}"
       invalid_user_defined_real: "Invalid User Defined real: %{value}"
       bad_ao_uri: " with uri %{uri}"
       bad_accession_uri: "Accession not found with uri %{uri}"

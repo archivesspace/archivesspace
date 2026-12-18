@@ -77,4 +77,79 @@ describe "indexer common" do
     indexer.index_records(records)
   end
 
+  describe "agent_contacts" do
+    def contact(email)
+      {'jsonmodel_type' => 'agent_contact', 'name' => 'Contact', 'email' => email}
+    end
+
+    def agent(type, email)
+      {'jsonmodel_type' => type, 'publish' => true, 'title' => 'Agent',
+       'display_name' => {'sort_name' => 'Agent'}, 'agent_contacts' => [contact(email)]}
+    end
+
+    def repository_json
+      {
+        'jsonmodel_type' => 'repository',
+        'repo_code' => 'TEST',
+        'agent_representation' => {
+          'ref' => '/agents/corporate_entities/1',
+          '_resolved' => {
+            'jsonmodel_type' => 'agent_corporate_entity',
+            'agent_contacts' => [contact('repository@example.com')]
+          }
+        }
+      }
+    end
+
+    let(:record) {
+      build(:json_resource, title: 'Resource with agents', publish: true, instances: []).to_hash(:raw).merge(
+        'uri' => '/repositories/2/resources/1',
+        'linked_agents' => [
+          {'role' => 'creator', 'ref' => '/agents/people/1',
+           '_resolved' => agent('agent_person', 'person@example.com')}
+        ],
+        'ancestors' => [
+          {'ref' => '/repositories/2/resources/2',
+           '_resolved' => {'linked_agents' => [
+             {'role' => 'creator', 'ref' => '/agents/families/1',
+              '_resolved' => agent('agent_family', 'family@example.com')}
+           ]}}
+        ],
+        'repository' => {'ref' => '/repositories/2', '_resolved' => repository_json}
+      )
+    }
+
+    it "are empty in resolved agents" do
+      json = ASUtils.to_json(indexer.sanitize_json(record))
+
+      expect(json).to include('Resource with agents')
+      expect(json).not_to include('person@example.com')
+      expect(json).not_to include('family@example.com')
+    end
+
+    it "are kept in a repository's agent_representation" do
+      expect(ASUtils.to_json(indexer.sanitize_json(record))).to include('repository@example.com')
+      expect(ASUtils.to_json(indexer.sanitize_json(repository_json))).to include('repository@example.com')
+    end
+
+    it "are empty in an agent" do
+      expect(indexer.sanitize_json(agent('agent_person', 'person@example.com'))['agent_contacts']).to eq([])
+    end
+
+    it "are not in the json and fullrecord fields of resolved agents" do
+      allow(IndexBatch).to receive(:new) { [] }
+
+      allow(indexer).to receive(:index_batch) do |batch, timing = IndexerTiming.new, opts = {}|
+        doc = batch.first
+        text = [doc['json'], *doc['fullrecord_published'], *doc['fullrecord']].join(' ')
+
+        expect(text).to include('Resource with agents')
+        expect(text).not_to include('person@example.com')
+        expect(text).not_to include('family@example.com')
+      end
+
+      indexer.index_records([{'uri' => record['uri'], 'record' => record}])
+    end
+  end
+
 end

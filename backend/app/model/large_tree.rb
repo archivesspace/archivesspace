@@ -54,7 +54,7 @@ class LargeTree
 
   include JSONModel
 
-  # The size of each Infinite Tree batch (called waypoint for historical reasons).  This is the number of nodes that will be returned in each waypoint.
+  # The size of each Tree batch (called waypoint for historical reasons).  This is the number of nodes that will be returned in each waypoint.
   ENV["ASPACE_INTEGRATION"] == "true" ? WAYPOINT_SIZE = 30 : WAYPOINT_SIZE = 200
 
   def initialize(root_record, opts = {})
@@ -325,7 +325,7 @@ class LargeTree
 
     node_model = @root_record.class.node_model
     if node_model.respond_to?(:mlc_table)
-      mlc_display_strings(db, ids)
+      node_model.mlc_field_values(ids, :display_string, Hash.new(root_primary_language))
     else
       non_mlc_display_strings(db, ids)
     end
@@ -339,28 +339,6 @@ class LargeTree
       .filter(:id => ids)
       .select(:id, :display_string)
       .each_with_object({}) { |row, h| h[row[:id]] = row[:display_string] }
-  end
-
-  # Fetches display strings for nodes whose model has an mlc table
-  def mlc_display_strings(db, ids)
-    return {} if ids.empty?
-
-    node_model = @root_record.class.node_model
-    mlc_table = node_model.mlc_table
-    mlc_fk    = :"#{@node_type}_id"
-    results   = {}
-
-    [RequestContext.requested_description_language, root_primary_language, RequestContext.default_description_language].compact.uniq.each do |lang|
-      ids_without_lang = ids.reject { |id| results[id] }
-      break if ids_without_lang.empty?
-
-      db[mlc_table]
-        .filter(mlc_fk => ids_without_lang, :language_id => lang[:language_id], :script_id => lang[:script_id])
-        .select(mlc_fk, :display_string)
-        .each { |row| results[row[mlc_fk]] = row[:display_string] }
-    end
-
-    results
   end
 
   def root_primary_language

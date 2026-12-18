@@ -49,7 +49,10 @@ uk:
     image_url_tooltip: "<p>Віддалена URL-адреса або шлях до локального файлу, що містить зображення бренду
       (наприклад, логотип або печатку), яке використовуватиметься в онлайн-допоміжних засобах пошуку репозиторію.
       Це зображення відображається у загальнодоступних PDF-файлах, PDF-файлах персоналу та на сторінці
-      репозиторіїв.</p>\n"
+      репозиторіїв.</p>\n<p>Зображення має бути у відкритому доступі в інтернеті та не вимагати входу в
+      систему. Деякі вебсайти блокують завантаження своїх зображень системою ArchivesSpace. Якщо ваш логотип
+      відображається на сторінці репозиторіїв, але не в PDF-файлах, використовуйте зображення, збережене
+      на вашому власному вебсайті.</p>\n"
     new_title: Новий репозиторій
     publish: Опублікувати?
     publish_tooltip: "<p>Визначає, чи буде цей Репозиторій та будь-який запис, що в ньому міститься, опубліковано
@@ -1039,7 +1042,6 @@ uk:
   file_version:
     _plural: Версії файлів
     _singular: Версія файлу
-    file: Файл
     file_uri: URI файлу
     file_uri_tooltip: "<p>Ідентифікатор файлу, пов’язаного з цифровим об’єктом, доступним в Інтернеті
       або в каталозі файлів.</p>\n"
@@ -1074,6 +1076,8 @@ uk:
     identifier: Ідентифікатор
     caption: Підпис
     is_representative: Представник
+    is_display_thumbnail: Мініатюра для показу
+    is_display_link: Посилання для показу
   extent:
     portion: Порція
     portion_tooltip: "<p>ОБОВ'ЯЗКОВЕ ПОЛЕ: Використовується для визначення того, чи стосується оператор
@@ -1820,7 +1824,7 @@ uk:
     show_suppressed_tooltip: Чи показувати приховані записи, на перегляд яких у вас є дозвіл.
     publish: Опублікувати?
     rde_sort_alpha: Відображати шаблони RDE в алфавітному порядку?
-    publish_tooltip: Чи публікувати нові записи за замовчуванням.
+    publish_tooltip: Чи публікувати нові записи за замовчуванням. Це можна замінити за допомогою шаблонів «Значення за замовчуванням», якщо встановлено прапорець «Попереднє заповнення записів?».
     default_values: Попереднє заповнення записів?
     default_values_tooltip: Чи слід попередньо заповнювати нові записи доступу та ресурсів 
       значеннями за замовчуванням.
@@ -1831,6 +1835,11 @@ uk:
     sort_column_tooltip: Поле за замовчуванням для сортування результатів.
     sort_direction: Напрямок сортування за замовчуванням
     sort_direction_tooltip: Напрямок сортування результатів за замовчуванням.
+    actions_column_position: Розташування кнопок дій (Переглянути/Редагувати)
+    actions_column_position_tooltip: Чи відображаються кнопки «Переглянути» та «Редагувати» ліворуч або праворуч у кожному рядку таблиці результатів.
+    actions_column_position_options:
+      start: Ліворуч
+      end: Праворуч
     locale: Вибір мови
     search_browse_columns: Параметри стовпців пошуку та перегляду
     accession_browse_section: Огляд колонок доступу
@@ -1981,6 +1990,8 @@ uk:
       для значень атрибутів і переконайтеся, що теги правильно сформовані."
     mixed_content_disallowed_tag: "Виявлено заборонений HTML-тег. З міркувань безпеки теги, такі як &lt;script&gt;,
       &lt;style&gt;, &lt;iframe&gt; та елементи форми, не дозволені в полях зі змішаним вмістом."
+    display_thumbnail_must_be_published: Має бути опублікованим, щоб бути мініатюрою для показу
+    display_link_must_be_published: Має бути опублікованим, щоб бути посиланням для показу
   job:
     _singular: Фонова робота
     _plural: Фонові завдання
@@ -2132,10 +2143,6 @@ uk:
     backend_log: Журнал серверної частини
   resource_component:
     _singular: Компонент ресурсу
-  largetree:
-    reparent_error:
-      title: Не вдалося виконати переміщення
-      message: Переміщення було заборонено, оскільки батько не може стати власною дитиною.
   rights_statement_act:
     _singular: Закон
     _plural: Дії
@@ -2459,19 +2466,34 @@ uk:
       invalid_record_id: "Ідентифікатор запису в групі %{index} має бути числовим ідентифікатором або повним URI запису; отримано %{record_id}"
       unrecognized_record_uri: "Нерозпізнаний URI запису в групі %{index}: %{record_id}"
       agent_type_uri_mismatch: "Група Агента %{index} має тип Агента %{agent_type}, який не відповідає URI запису %{record_id}"
-      unrecognized_boolean: "Стовпець %{column} потребує логічного значення; отримано '%{value}', має бути одним із: 1, T, Y, YES, TRUE, 0, F, N, NO, FALSE, або порожнім, щоб використати значення за замовчуванням"
+      unrecognized_boolean: "Стовпець %{column} потребує логічного значення; отримано '%{value}', має бути одним із: %{accepted}, або порожнім, щоб використати значення за замовчуванням"
       unconfigured_headers: "Нерозпізнані заголовки CSV: %{columns}"
       bad_headers: "Недійсні заголовки CSV: %{columns}"
       duplicate_file_version_headers: "Дубльовані стовпці Версії Файлу: %{columns}"
       csv_syntax_error: "Помилка імпорту CSV (%{type}): %{element}"
+      event_without_digital_object: "Групу події %{index} можна заповнювати лише в рядку, який створює цифровий об'єкт, а не компонент цифрового об'єкта"
+      event_required_field: "Група події %{index}, поле %{field}, є обов'язковим"
+      event_date_required: "Група події %{index} потребує %{begin_field} або %{expression_field}"
+      event_field_requires_date: "Група події %{index}, поле %{field}, потребує %{begin_field} або %{expression_field}: '%{value}'"
+      event_agent_type_with_uri: "Група події %{index}, поле %{field}, має бути порожнім, коли %{record_field} є URI: '%{value}'"
+      event_agent_unsupported_type: "Група події %{index}, поле %{field}, не є підтримуваним типом агента: '%{value}'; Допустимі значення: %{accepted}"
+      event_invalid_date_begin: "Група події %{index}, поле %{field}, не є дійсною датою; використовуйте РРРР, РРРР-ММ або РРРР-ММ-ДД: '%{value}'"
+      event_invalid_agent_record_id: "Група події %{index}, поле %{field}, має бути числовим ідентифікатором або повним URI агента: '%{value}'"
+      event_invalid_controlled_value: "Група події %{index}, поле %{field}, не є значенням зі свого списку контрольованих значень: '%{value}'"
+      event_agent_not_found: "Група події %{index}, поле %{field}, не відповідає наявному агенту: '%{value}'"
   bulk_import:
     templates: Шаблони масового імпорту
     row: Рядок %{row}
     processing_row: Обробка рядка %{row}
     dig_assoc: Цифровий об'єкт додано до архівного об'єкта
+    event_created: "Групу події %{group} створено: %{type}"
+    event_would_be_created: "Групу події %{group} буде створено: %{type}"
     row_error: 'Рядок %{row} не буде оброблено через помилки: %{errs}'
     created: '%{what} створив: %{id}'
     could_be: '%{what} буде створено'
+    agent_linked_existing: "Агента %{num} пов'язано з наявним агентом %{name}: %{uri}"
+    agent_would_link_existing: "Агента %{num} буде пов'язано з наявним агентом %{name}: %{uri}"
+    agent_would_link_earlier_row: "Агента %{num} буде пов'язано з агентом %{name}, якого буде створено в: %{row}"
     updated: '%{what}: %{id}'
     clip_btn: Копіювати в буфер обміну
     clip_created: "\t%{what} створив: %{nm} %{id} %{ref_id}"
@@ -2536,6 +2558,9 @@ uk:
       uri_mismatch: URI вхідного ресурсу [%{res_uri}] не відповідає URI рядка [%{row_uri}]
       title: Відсутній заголовок
       title_and_date: Відсутнє визначення заголовка ТА дійсної дати
+      note_text_missing: "%{note_column} порожнє, але воно обов’язкове, коли будь-який із цих стовпців містить значення: %{columns}"
+      restriction_date_format: "Неприпустима дата (%{column}: '%{value}' не є дійсною датою у форматі РРРР-ММ-ДД)"
+      restriction_date_order: "Неприпустима дата (%{column}: дата завершення '%{end_date}' не може бути раніше дати початку '%{begin_date}')"
       hier_miss: Відсутня ієрархія -- має бути числом більше за 0
       hier_zero: Ієрархія має бути більшою за 0
       hier_wrong: Ієрархія не може бути глибшою за попередній рядок більше ніж на один рівень
@@ -2568,9 +2593,24 @@ uk:
       role_invalid: "Не вдалося створити посилання агента через проблему з роллю '%{label}': %{why}"
       has_dig_obj: Архівний об'єкт вже має пов'язаний цифровий об'єкт
       dig_unassoc: "Не вдалося зберегти архівний об'єкт із пов'язаним цифровим об'єктом: %{msg}"
+      dig_row_not_saved: "З цього рядка нічого не збережено, бо не вдалося створити цифровий об'єкт"
+      dig_representative_existing: "Екземпляр цифрового об'єкта не можна зробити представником: архівний об'єкт уже має представницький екземпляр"
+      dig_representative_earlier_row: "Екземпляр цифрового об'єкта не можна зробити представником: рядок %{row} робить представником інший екземпляр архівного об'єкта"
       ref_id_miss: Не вказано ідентифікатор посилання
       dig_info_miss: Не вказано ні URI цифрового об'єкта, ні URI мініатюри
       dig_validation: Не вдається створити цифровий об'єкт %{err}
+      event_validation: "Не вдається створити групу події %{group} (%{type}): %{err}"
+      invalid_event_type: "Група події %{group}, поле %{field}, не є наявним типом події: '%{value}'"
+      invalid_event_outcome: "Група події %{group}, поле %{field}, не є наявним результатом події: '%{value}'"
+      event_required_field: "Група події %{group}, поле %{field}, є обов'язковим"
+      invalid_event_date: "Група події %{group}, поле %{field}, не є дійсною датою події: '%{value}'"
+      invalid_event_date_label: "Група події %{group}, поле %{field}, не є наявною міткою дати: '%{value}'"
+      event_date_label_without_date: "Група події %{group}, поле %{field}, потребує дати: '%{value}'"
+      event_agent_type_with_uri: "Група події %{group}, поле %{field}, має бути порожнім, коли %{record_field} є URI: '%{value}'"
+      event_agent_unsupported_type: "Група події %{group}, поле %{field}, не є підтримуваним типом агента. Допустимі значення: %{accepted}"
+      invalid_event_agent_role: "Група події %{group}, поле %{field}, не є наявною роллю агента події: '%{value}'"
+      invalid_event_agent_record_id: "Група події %{group}, поле %{field}, має бути числовим ідентифікатором або канонічним URI агента: '%{value}'"
+      event_agent_not_found: "Група події %{group}, поле %{field}, не відповідає наявному агенту: '%{value}'"
       initial_save_error: Проблема з початковим збереженням %{title} -- %{msg}
       second_save_error: "Помилка під час спроби повторного збереження архівного об'єкта з позицією 'instances'
         %{title}: %{pos}. Це означає, що архівний об'єкт створено, але, можливо, не пов'язано з пов'язаними
@@ -2583,11 +2623,28 @@ uk:
       subject_missing_identity: "Тема %{num} потребує ідентифікатора запису або терміна"
       agent_missing_identity: "Агент %{num} потребує ідентифікатора запису або заголовка"
       agent_missing_type: "Агент %{num} потребує типу агента"
-      agent_unsupported_type: "Агент %{num} має непідтримуваний тип агента '%{agent_type}'"
+      agent_unsupported_type: "Агент %{num} має непідтримуваний тип агента. Допустимі значення: %{accepted}"
+      agent_required_field: "Агент %{num}, поле %{field}, є обов'язковим"
+      agent_invalid_value: "Агент %{num}, поле %{field}, не є наявним значенням: '%{value}'"
+      agent_unrecognized_boolean: "Агент %{num}, поле %{field}, вимагає логічного значення; отримано '%{value}', допустимі значення: %{accepted} або порожнє, щоб використати значення за замовчуванням"
+      agent_incompatible_field: "Агент %{num}, поле %{field}, недійсне для типу агента '%{agent_type}'. Агента не створено і не пов'язано"
+      agent_mode_conflict: "Агент %{num}, поле %{field}, не можна поєднувати з полями створення агента (%{creation_fields}). Агента не створено і не пов'язано"
+      agent_invalid_record_id: "Агент %{num}, поле %{field}, вимагає додатного числового ідентифікатора або канонічного URI агента; отримано: '%{value}'"
+      agent_type_with_uri: "Агент %{num}, поле %{field}, має бути порожнім, коли ідентифікатор запису є URI; отримано: '%{value}'"
+      agent_unsupported_uri: "Агент %{num}, поле %{field}, є URI типу агента, який тут не можна використати. Допустимі значення: %{accepted}"
+      agent_not_found: "Агент %{num}, поле %{field}, не збігається з жодним наявним агентом: '%{value}'"
+      agent_uri_header_conflict: "Агент %{num}, поля %{record_field} і %{header_field}, не можна використовувати разом, коли ідентифікатор запису є URI. Агента не пов'язано"
+      agent_fingerprint_collision: "Агента %{num} не створено: наявний агент має ті самі ідентифікаційні дані. Щоб використати цього агента, пов'яжіть його за ідентифікатором запису або URI"
+      agent_match_mismatch: "Агент %{num} відповідає агенту %{name} (%{where}), але ці значення відрізняються: %{differences}. Щоб використати цього агента, пов'яжіть його за ідентифікатором запису або URI"
+      agent_match_mismatch_earlier_row: "Агент %{num} відповідає агенту %{name}, який було б створено в %{row}, але ці значення відрізняються: %{differences}. Зробіть ці значення однаковими в обох рядках"
+      agent_match_difference: "%{field} тут має значення '%{supplied}', а в цього агента — '%{existing}'"
+      agent_authority_id_collision: "Агента %{num} не створено: наявний агент уже використовує цей ідентифікатор авторитетного запису. Щоб використати цього агента, пов'яжіть його за ідентифікатором запису або URI"
       process_error: 'Помилка обробки %{type} %{num}: %{why}'
-      unrecognized_boolean: "Стовпець %{column} вимагає логічного значення; отримано '%{value}'"
+      unrecognized_boolean: "Стовпець %{column} потребує логічного значення; отримано '%{value}', має бути одним із: %{accepted}, або порожнім, щоб використати значення за замовчуванням"
       invalid_user_defined_integer: "Неприпустиме ціле число, визначене користувачем: %{value}"
       invalid_file_version_size: "Стовпець %{column} вимагає цілого числа байтів; отримано '%{value}'"
+      file_version_display_flag_unpublished: "Стовпець %{column} має значення TRUE, але %{publish_column} не має значення TRUE; версія файлу має бути опублікованою, щоб бути мініатюрою або посиланням для показу"
+      file_version_display_flag_repeated: "Стовпці %{columns} мають значення TRUE; цифровий об'єкт може мати лише одну версію файлу, позначену як %{field}"
       invalid_user_defined_real: "Неприпустиме дійсне число, визначене користувачем: %{value}"
       bad_ao_uri: ' з uri %{uri}'
       bad_accession_uri: 'Доступ не знайдено з uri %{uri}'

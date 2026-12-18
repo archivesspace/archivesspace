@@ -16,6 +16,10 @@
   opacity: 0.2;
 }
 
+#object_container {
+  position: relative;
+}
+
 #archives_form_overlay {
   .unlock-notice {
     position: absolute;
@@ -261,6 +265,13 @@ form .form-group {
 
     .btn-group.ml-auto {
       margin: 6px 6px 6px 0;
+    }
+
+    > .subrecord-form-heading-text {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
     }
 
     .subrecord-form-heading-label {
@@ -917,6 +928,8 @@ label {
 .is-authorized-label,
 .is-display-name-label,
 .is-primary-label,
+.is-thumbnail-label,
+.is-display-link-label,
 .is-representative-label {
   display: none;
 }
@@ -957,6 +970,26 @@ label {
     cursor: pointer;
   }
   .is-representative-toggle {
+    display: none;
+  }
+}
+
+.is-thumbnail {
+  .is-thumbnail-label {
+    display: inline;
+    vertical-align: middle;
+  }
+  .is-thumbnail-toggle {
+    display: none;
+  }
+}
+
+.is-display-link {
+  .is-display-link-label {
+    display: inline;
+    vertical-align: middle;
+  }
+  .is-display-link-toggle {
     display: none;
   }
 }

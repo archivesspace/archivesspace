@@ -165,9 +165,9 @@ class PeriodicIndexer < IndexerCommon
     # them. Also, in case a repository has just been unpublished, delete PUI-only records
     if !updated_repositories.empty?
       index_records(updated_repositories)
-      repositories_updated_action(updated_repositories)
+      repositories_cleaned = repositories_updated_action(updated_repositories)
       send_commit
-      @state.set_last_mtime('repositories', 'repositories', start)
+      @state.set_last_mtime('repositories', 'repositories', start) unless repositories_cleaned == false
     end
 
     # And any records in any repositories

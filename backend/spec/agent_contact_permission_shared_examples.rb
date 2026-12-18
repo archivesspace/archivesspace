@@ -372,4 +372,53 @@ RSpec.shared_examples "agent contact permissions" do |agent_type, agent_factory,
       end
     end
   end
+
+  describe 'resolving linked agents' do
+    let!(:accession) do
+      as_test_user("admin") do
+        agent = create(agent_factory, agent_contacts: [build(:json_agent_contact)])
+        create(:json_accession, linked_agents: [{'ref' => agent.uri, 'role' => 'creator'}])
+      end
+    end
+
+    def resolved_agent_contacts(json)
+      json['linked_agents'][0]['_resolved']['agent_contacts']
+    end
+
+    context 'when user has the view_agent_contact_record permission on any repository' do
+      before :each do
+        archivist = make_test_user("archivist")
+        Group[:group_code => 'repository-archivists', :repo_id => $repo_id].add_user(archivist)
+      end
+
+      it "resolves contact details" do
+        as_test_user("archivist") do
+          expect(resolved_agent_contacts(JSONModel(:accession).find(accession.id, 'resolve[]' => ['linked_agents']))).not_to be_empty
+        end
+      end
+    end
+
+    context 'when user does not have the view_agent_contact_record permission on any repository' do
+      before :each do
+        user = make_test_user("intern")
+        Group[:group_code => 'repository-advanced-data-entry', :repo_id => $repo_id].add_user(user)
+      end
+
+      it "does not resolve contact details" do
+        as_test_user("intern") do
+          expect(resolved_agent_contacts(JSONModel(:accession).find(accession.id, 'resolve[]' => ['linked_agents']))).to be_empty
+        end
+      end
+    end
+
+    context 'when there is no current user' do
+      it "does not resolve contact details" do
+        RequestContext.open(:current_username => nil) do
+          json = URIResolver.resolve_references(Accession.to_jsonmodel(accession.id), ['linked_agents'])
+
+          expect(resolved_agent_contacts(json)).to be_empty
+        end
+      end
+    end
+  end
 end

@@ -39,7 +39,8 @@ module ComponentsAddChildren
         # to enlighten our  user
         e.errors.keys.each do |key|
           next unless obj[key]
-          e.errors[key].map! { |msg| msg << " ( #{key}: #{obj[key]} )"}
+          # Build a new string: a message can be frozen (e.g. from MixedContentValidator)
+          e.errors[key].map! { |msg| "#{msg} ( #{key}: #{obj[key]} )" }
         end
         raise e
       end

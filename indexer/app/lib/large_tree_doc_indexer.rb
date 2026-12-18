@@ -1,6 +1,12 @@
 class LargeTreeDocIndexer
 
-  attr_reader :batch, :deletes
+  TREE_DOC_TYPES = ['pui', 'pui_only'].freeze
+
+  attr_reader :batch
+
+  def self.repository_uri(record_uri)
+    record_uri[%r{\A/repositories/\d+}]
+  end
 
   def initialize(batch)
     # We'll track the nodes we find as we need to index their path from root
@@ -8,7 +14,6 @@ class LargeTreeDocIndexer
     @node_uris = []
 
     @batch = batch
-    @deletes = []
   end
 
   def add_largetree_docs(root_record_uris)
@@ -24,7 +29,8 @@ class LargeTreeDocIndexer
         'pui_parent_id' => node_uri,
         'publish' => "true",
         'primary_type' => "tree_root",
-        'types' => ['pui'],
+        'types' => TREE_DOC_TYPES,
+        'repository' => repository_uri(node_uri),
         'json' => ASUtils.to_json(json)
       }
 
@@ -48,7 +54,8 @@ class LargeTreeDocIndexer
         'pui_parent_id' => (parent_uri || root_record_uri),
         'publish' => "true",
         'primary_type' => "tree_waypoint",
-        'types' => ['pui'],
+        'types' => TREE_DOC_TYPES,
+        'repository' => repository_uri(root_record_uri),
         'json' => ASUtils.to_json(json)
       }
 
@@ -78,18 +85,18 @@ class LargeTreeDocIndexer
         'pui_parent_id' => json.fetch('uri'),
         'publish' => "true",
         'primary_type' => "tree_node",
-        'types' => ['pui'],
+        'types' => TREE_DOC_TYPES,
+        'repository' => repository_uri(root_record_uri),
         'json' => ASUtils.to_json(json)
       }
 
       # Finally, walk the node's waypoints and index those too.
       add_waypoints(json, root_record_uri, json.fetch('uri'))
-    else
-      # Fixing #ANW-731
-      # This node has no published children but it might have previously
-      # so we need to remember its node doc so our caller can delete it
-      @deletes.push("#{root_record_uri}/tree/node_#{record_uri}")
     end
+  end
+
+  def repository_uri(record_uri)
+    self.class.repository_uri(record_uri)
   end
 
   def index_paths_to_root(root_uri, node_uris)
@@ -107,7 +114,8 @@ class LargeTreeDocIndexer
           'pui_parent_id' => node_id_to_uri.fetch(Integer(node_id)),
           'publish' => "true",
           'primary_type' => "tree_node_from_root",
-          'types' => ['pui'],
+          'types' => TREE_DOC_TYPES,
+          'repository' => repository_uri(root_uri),
           'json' => ASUtils.to_json({node_id => path})
         }
       end

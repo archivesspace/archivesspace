@@ -19,3 +19,6 @@ he:
         add_note: הוסף הערת שפה
   user:
     is_pui_viewer: מציג PUI
+  thumbnails:
+    download_file: הורדת קובץ
+    opens_in_new_window: נפתח בחלון חדש

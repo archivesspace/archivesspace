@@ -5,7 +5,7 @@ describe 'AgentSoftware', js: true do
   let(:admin) { BackendClientMethods::ASpaceUser.new('admin', 'admin') }
 
   before(:each) do
-    login_user(admin)
+    login_user_and_select_repository(admin, $repo)
   end
 
   context 'Merge', js: true do
@@ -26,8 +26,7 @@ describe 'AgentSoftware', js: true do
 
       find('div[id="merge-dropdown"]').click
       find('#token-input-merge_ref_').send_keys(agent_2_name)
-      wait_for_ajax
-      find('#token-input-merge_ref_').send_keys :enter
+      find('.token-input-dropdown li', text: agent_2_name).click
       find('button.merge-button').click
 
       expect(page).to have_text 'Compare Agents'

@@ -6,25 +6,20 @@
   <!-- Don't forget to change any jruby versions in any Gemfiles! -->
 
   <!-- This needs to match version installed by bundler 2.x: `./build/run bootstrap` -->
-  <property name="jruby_version" value="9.4.9.0" />
+  <property name="jruby_version" value="9.4.15.0" />
   <!-- Then find version at: build/gems/jruby/$version -->
   <property name="jruby_build_version" value="3.1.0" />
   <!-- Path to jruby bin directory relative to aspace ./build -->
   <property name="jruby_build_bin_path" value="./gems/jruby/${jruby_build_version}/bin" />
-  <!-- Properties for ArchivesSpace build of the JRuby Rack jar -->
-  <!-- The versions need to match the gem versions in: build/gems/jruby/$version  -->
-  <property name="jruby_rack_version" value="1.2.7" />
-  <property name="rack_version" value="2.2.21" />
+  <!-- jruby-rack (and the rack it vendors) come from the jruby-rack gem pinned in backend/Gemfile -->
   <property name="bundler_version" value="2.6.9" />
   <property name="jetty_version" value="10.0.26" />
-  <property name="jruby_rack_file" value="jruby-rack-${jruby_rack_version}.jar" />
 
-  <property name="jruby_rack_url" value="https://repo1.maven.org/maven2/org/jruby/rack/jruby-rack/${jruby_rack_version}/jruby-rack-${jruby_rack_version}.jar" />
   <property name="jruby_url" value="https://repo1.maven.org/maven2/org/jruby/jruby-complete/${jruby_version}/jruby-complete-${jruby_version}.jar" />
   <property name="jruby_file" value="jruby-complete-${jruby_version}.jar" />
 
   <property name="jettyrunner_url" value="https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-runner/${jetty_version}/jetty-runner-${jetty_version}.jar" />
-  <property name="jettyrunner_file" value="jetty-runner-${jettry_version}.jar" />
+  <property name="jettyrunner_file" value="jetty-runner-${jetty_version}.jar" />
   <property name="jettywebapp_url" value="https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-webapp/${jetty_version}/jetty-webapp-${jetty_version}.jar" />
   <property name="jettywebapp_file" value="jetty-webapp-${jetty_version}.jar" />
 
@@ -62,11 +57,21 @@
   <property name="env.ASPACE_TEST_DATA_DIRECTORY" value="${aspace.data_directory.test}" />
   <property name="env.APPCONFIG_BACKEND_LOG" value="default" />
 
-  <condition property="java_version_compatibility"  value="--add-opens java.base/sun.nio.ch=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED" else="">
-    <javaversion atleast="17"/>
+  <fail message="ArchivesSpace requires Java 21 or later (found ${java.version})">
+    <condition>
+      <not><javaversion atleast="21"/></not>
+    </condition>
+  </fail>
+
+  <property name="java_version_compatibility" value="--add-opens java.base/sun.nio.ch=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED" />
+
+  <!-- JRuby 9.4 loads native code (jffi) and uses sun.misc.Unsafe; these flags silence the JDK 24+ warnings about it -->
+  <property name="java_native_access" value="--enable-native-access=ALL-UNNAMED" />
+  <condition property="java_unsafe_memory_access" value="--sun-misc-unsafe-memory-access=allow" else="">
+    <javaversion atleast="23"/>
   </condition>
 
-  <property name="default_java_options" value="-Djruby.rack.response.swallow_client_abort=false -Djava.security.egd=file:/dev/./urandom -Xmx2048m -Xss2m -Dfile.encoding=UTF-8 -Daspace.config.search_user_secret=devserver -Daspace.config.public_user_secret=devserver -Daspace.config.staff_user_secret=devserver -Daspace.devserver=true -Daspace.config.frontend_cookie_secret=devserver -Daspace.config.public_cookie_secret=devserver ${java_version_compatibility}" />
+  <property name="default_java_options" value="-Djava.security.egd=file:/dev/./urandom -Xmx2048m -Xss2m -Dfile.encoding=UTF-8 -Daspace.config.search_user_secret=devserver -Daspace.config.public_user_secret=devserver -Daspace.config.staff_user_secret=devserver -Daspace.devserver=true -Daspace.config.frontend_cookie_secret=devserver -Daspace.config.public_cookie_secret=devserver ${java_version_compatibility} ${java_native_access} ${java_unsafe_memory_access}" />
 
   <!-- TASKS -->
   <!-- Build tasks invoked using `./build/run [$task]` from the aspace directory -->
@@ -101,7 +106,7 @@
   <target name="backend:copy:templates">
     <mkdir dir="../backend/app/lib/templates" />
     <copy todir="../backend/app/lib/templates" overwrite="true">
-      <fileset dir="../frontend/public/bulk_import_templates" includes="bulk_import_DO_template.csv" />
+      <fileset dir="../frontend/public/bulk_import_templates" includes="bulk_import_DO_template.csv,aspace_digital_object_import_template.csv" />
     </copy>
   </target>
 
@@ -140,7 +145,7 @@
     </java>
   </target>
 
-  <target name="backend:doc" depends="set-classpath" description="Generate documentation for endpoints">
+  <target name="backend:doc" depends="set-classpath, backend:copy:templates" description="Generate documentation for endpoints">
     <property name="match" value=""/>
     <java classpath="${jruby_classpath}" classname="org.jruby.Main" fork="true" failonerror="true" dir="../backend">
       <jvmarg line="${default_java_options} ${env.JAVA_OPTS}"/>
@@ -196,7 +201,7 @@
   </target>
 
   <!-- Run the tests from a plugin directory -->
-  <target name="backend:test:plugin" depends="set-classpath, setup-integration" description="Run the unit test suite">
+  <target name="backend:test:plugin" depends="set-classpath, setup-integration, backend:copy:templates" description="Run the unit test suite">
     <property name="spec" value=""/>
     <condition property="example-arg" value="-e &quot;${example}&quot;" else="">
       <isset property="example"/>
@@ -301,10 +306,9 @@
     </delete>
     <mkdir dir="../launcher/lib" />
     <delete>
-      <fileset dir="../launcher/lib" includes="*.jar" excludes="${jettyrunner_file},#{jettywebapp_file}" />
+      <fileset dir="../launcher/lib" includes="*.jar" excludes="${jettyrunner_file},${jettywebapp_file}" />
     </delete>
     <get src="${jruby_url}" dest="${jruby_file}" skipexisting="true" verbose="true" usetimestamp="true" />
-    <get src="${jruby_rack_url}" dest="${jruby_rack_file}" skipexisting="true" verbose="true" usetimestamp="true" />
     <get src="${jettyrunner_url}" dest="../launcher/lib/${jettyrunner_file}" skipexisting="true" verbose="true" usetimestamp="true" />
     <get src="${jettywebapp_url}" dest="../launcher/lib/${jettywebapp_file}" skipexisting="true" verbose="true" usetimestamp="true" />
   </target>
@@ -354,6 +358,7 @@
     <mkdir dir="docker_prod/archivesspace/plugins/local/public/locales" />
     <mkdir dir="docker_prod/archivesspace/sql" />
     <mkdir dir="docker_prod/archivesspace/proxy-config" />
+    <mkdir dir="docker_prod/archivesspace/proxy-config-https" />
 
     <tstamp />
     <property name="version" value="${DSTAMP}-${TSTAMP}"/>
@@ -378,6 +383,8 @@
     <copy file="../.env.docker.prod" tofile="docker_prod/archivesspace/.env" />
     <replace file="docker_prod/archivesspace/.env" token="@docker-tag@" value="${docker-tag}"/>
     <copy file="../proxy/default.conf.docker.release" tofile="docker_prod/archivesspace/proxy-config/default.conf"/>
+    <copy file="../docker-compose-https.yml" tofile="docker_prod/archivesspace/docker-compose-https.yml"/>
+    <copy file="../proxy/default.conf.docker.release.https" tofile="docker_prod/archivesspace/proxy-config-https/default.conf"/>
 
     <java classpath="${jruby_classpath}" classname="org.jruby.Main" fork="true" failonerror="true">
       <jvmarg line="${default_java_options} ${env.JAVA_OPTS}"/>
@@ -465,12 +472,6 @@
         <exclude name="**/warbler-*/**" />
       </fileset>
     </copy>
-    <!-- jruby rack -->
-    <!-- The ArchivesSpace build of the JRuby Rack jar replaces the rubygems bundled version -->
-    <copy file="${jruby_rack_file}"
-      todir="target/archivesspace/gems/gems/jruby-rack-${jruby_rack_version}/lib/"
-      overwrite="true"
-    />
     <copy todir="target/archivesspace/launcher">
       <fileset dir="../launcher" excludes="backup/*" />
     </copy>
@@ -521,6 +522,7 @@
       <zipfileset dir="../launcher" includes="archivesspace.sh" prefix="archivesspace" filemode="755" />
       <zipfileset dir="../launcher" includes="archivesspace.bat" prefix="archivesspace" filemode="644" />
       <zipfileset dir="../launcher/scripts" includes="find-base.sh" prefix="archivesspace/scripts" filemode="755" />
+      <zipfileset dir="../launcher/scripts" includes="java-module-opts.sh" prefix="archivesspace/scripts" filemode="644" />
       <zipfileset dir="../launcher/scripts" includes="initialize_plugin.rb" prefix="archivesspace/scripts/rb" filemode="755" />
       <zipfileset dir="../launcher/scripts" includes="setup-database.sh" prefix="archivesspace/scripts" filemode="755" />
       <zipfileset dir="../launcher/scripts" includes="setup-database.bat" prefix="archivesspace/scripts" filemode="755" />
@@ -647,6 +649,9 @@
     <condition property="test-server-url-arg" value="${test-server-url}" else="">
       <isset property="test-server-url"/>
     </condition>
+    <condition property="durations-report-arg" value="--require ../build/scripts/file_durations_formatter.rb --format FileDurationsFormatter --out &quot;${durations-report}&quot;" else="">
+      <isset property="durations-report"/>
+    </condition>
 
     <echo message="Running rspec" />
     <java classpath="${jruby_classpath}" classname="org.jruby.Main" fork="true" failonerror="true" dir="${dir}">
@@ -662,7 +667,7 @@
       <env key="APPCONFIG_SOLR_URL" value="${env.ASPACE_TEST_SOLR_URL}" />
       <env key="TEST_MODE" value="1" />
       <env key="ASPACE_TEST_APP_SERVER_URL" value="${test-server-url-arg}" />
-      <arg line="../build/gems/bin/bundle exec rspec -b --format d ${pattern-arg} ${tag-arg} ${order-arg} ${example-arg} ${spec-arg} ${extra-spec-paths} --profile" />
+      <arg line="../build/gems/bin/bundle exec rspec -b --format d ${durations-report-arg} ${pattern-arg} ${tag-arg} ${order-arg} ${example-arg} ${spec-arg} ${extra-spec-paths} --profile" />
     </java>
   </target>
 
@@ -1075,33 +1080,10 @@
     </java>
   </target>
 
-  <target name="public:copy-shared-resources" description="Copy shared JS/CSS into the public application">
-    <antcall target="-public:copy-shared-resources">
-      <param name="publicdir" value="public" />
-    </antcall>
-  </target>
-
-  <target name="-public:copy-shared-resources" description="Copy shared JS/CSS into the public application">
-    <property name="publicdir" value="" />
-    <mkdir dir="../${publicdir}/vendor/assets/stylesheets/archivesspace" />
-    <concat destfile="../${publicdir}/vendor/assets/javascripts/largetree.js.erb">
-      <header trimleading="yes"><![CDATA[<%# DON'T EDIT THIS FILE -- the canonical version is under the frontend project %>
-      ]]>
-      </header>
-      <fileset file="../frontend/app/assets/javascripts/largetree.js.erb" />
-    </concat>
-    <concat destfile="../${publicdir}/vendor/assets/stylesheets/archivesspace/largetree.scss">
-      <header trimleading="yes">
-        <!-- DON'T EDIT THIS FILE: the canonical version is under the frontend project -->
-      </header>
-      <fileset file="../frontend/app/assets/stylesheets/archivesspace/largetree.scss" />
-    </concat>
-  </target>
-
   <target name="public:coverage" depends="set-classpath, public:clean, public:test" description="Generate coverage reports for the public interface">
   </target>
 
-  <target name="public:devserver" depends="set-classpath, public:clean, public:copy-shared-resources" description="Start an instance of the ArchivesSpacePublic development server">
+  <target name="public:devserver" depends="set-classpath, public:clean" description="Start an instance of the ArchivesSpacePublic development server">
     <java classpath="${jruby_classpath}" classname="org.jruby.Main" fork="true" failonerror="true" dir="../public">
       <jvmarg line="-Daspace.service=public -Daspace.config.backend_url=http://localhost:${aspace.backend.port}/ -Daspace.config.public_url=http://localhost:${aspace.public.port}/ ${default_java_options} ${env.JAVA_OPTS} -Djruby.debug.fullTrace=true"/>
       <env key="GEM_HOME" value="${gem_home}" />
@@ -1118,7 +1100,7 @@
     </java>
   </target>
 
-  <target name="public:devserver:prefix" depends="set-classpath, public:clean, public:copy-shared-resources" description="Start an instance of the ArchivesSpacePublic development server">
+  <target name="public:devserver:prefix" depends="set-classpath, public:clean" description="Start an instance of the ArchivesSpacePublic development server">
     <java classpath="${jruby_classpath}" classname="org.jruby.Main" fork="true" failonerror="true" dir="../public">
       <jvmarg line="-Daspace.service=public -Daspace.config.backend_url=http://localhost:${aspace.backend.port}/ -Daspace.config.public_url=http://localhost:${aspace.public.port}/ ${default_java_options} ${env.JAVA_OPTS} -Djruby.debug.fullTrace=true"/>
       <env key="GEM_HOME" value="${gem_home}" />
@@ -1135,7 +1117,7 @@
     </java>
   </target>
 
-  <target name="public:test" depends="set-classpath, setup-integration, public:copy-shared-resources" description="Run the unit test suite">
+  <target name="public:test" depends="set-classpath, setup-integration" description="Run the unit test suite">
     <property name="tag" value="~db"/>
     <antcall target="rspec">
       <param name="coverage_reports" value="true" />
@@ -1147,7 +1129,7 @@
     </antcall>
   </target>
 
-  <target name="public:assets:precompile" depends="set-classpath, public:clean, public:copy-shared-resources" description="Precompile the public application javascript and stylesheet assets">
+  <target name="public:assets:precompile" depends="set-classpath, public:clean" description="Precompile the public application javascript and stylesheet assets">
     <antcall target="bundler">
       <param name="gemfile" value="../public/Gemfile" />
       <param name="included-gem-groups" value="assets" />
