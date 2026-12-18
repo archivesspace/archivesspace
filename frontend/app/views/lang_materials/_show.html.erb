@@ -12,10 +12,7 @@
             <%= render :layout => "shared/accordion_header_toggle",
                   :locals => { :panel_id => "lang_material_#{index}", :accordion_parent_id => "lang_materials_accordion" } do %>
               <span class="accordion-header-toggle__title accordion-header-toggle__cell--md-4">
-                <%= t('enumerations.language_iso639_2.'+lang_material["language_and_script"]['language'], :default => lang_material["language_and_script"]['language']) %>
-                <% if lang_material["language_and_script"]['script'] %>
-                  <%= "(" + t('enumerations.script_iso15924.'+lang_material["language_and_script"]['script'], :default => lang_material["language_and_script"]['script']) + " script)" %>
-                <% end %>
+                <%= language_and_script_label(lang_material["language_and_script"]) %>
               </span>
             <% end %>
           <% elsif lang_material["notes"].length > 0 %>
