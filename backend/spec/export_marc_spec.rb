@@ -1527,6 +1527,21 @@ describe 'MARC Export' do
         resource.delete
       end
 
+      it "does not map a stored ARK url to df 856 ('4', '2'), sf u if ARKs were disabled after it was minted" do
+        AppConfig[:arks_enabled] = true
+        resource = create(:json_resource,
+                          :ead_location => nil)
+        ark_url = JSONModel(:resource).find(resource.id)['ark_name']['current']
+        AppConfig[:arks_enabled] = false
+
+        expect(ark_url).to include("ark:/")
+        expect(JSONModel(:resource).find(resource.id)['ark_name']['current']).to eq(ark_url)
+
+        df = get_marc(resource).df('856', '4', '2')
+        expect(df.sf_t('u')).to_not include(ark_url)
+        resource.delete
+      end
+
     end
 
     it "maps resource.finding_aid_note to df 555 ('0', ' '), sf u" do
