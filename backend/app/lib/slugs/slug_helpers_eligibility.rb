@@ -45,7 +45,7 @@ module SlugHelpers
     case obj.class.to_s
     when "Resource"
       if AppConfig[:generate_resource_slugs_with_eadid]
-        id_field_changed = obj.column_changed?(:ead_id)     || !persisted
+        id_field_changed = obj.column_changed?(:ead_id) || !persisted
       else
         id_field_changed = obj.column_changed?(:identifier) || !persisted
       end

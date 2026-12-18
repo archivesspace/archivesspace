@@ -639,11 +639,11 @@ class EACSerializer < ASpaceExport::Serializer
       standardized = date['structured_date_single']['date_standardized']
 
       if expression && !standardized
-        date_method  = :_build_date_single
+        date_method = :_build_date_single
       elsif standardized || expression
-        date_method  = :_build_date_single_std
+        date_method = :_build_date_single_std
       else
-        date_method  = nil
+        date_method = nil
       end
 
     else
@@ -652,11 +652,11 @@ class EACSerializer < ASpaceExport::Serializer
       standardized = date['structured_date_range']['begin_date_standardized'] || date['structured_date_range']['end_date_standardized']
 
       if expression && !standardized
-        date_method  = :_build_date_range
+        date_method = :_build_date_range
       elsif standardized || expression
-        date_method  = :_build_date_range_std
+        date_method = :_build_date_range_std
       else
-        date_method  = nil
+        date_method = nil
       end
     end
 

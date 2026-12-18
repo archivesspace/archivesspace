@@ -1,7 +1,7 @@
 class CollectionManagementRecordsController < ApplicationController
 
-  set_access_control  "view_repository" => [:index, :show],
-                      "update_archival_record" => [:new, :edit, :create, :update]
+  set_access_control "view_repository" => [:index, :show],
+                     "update_archival_record" => [:new, :edit, :create, :update]
 
 
   def index
