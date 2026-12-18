@@ -73,6 +73,7 @@ ja:
     note_index_item_type: 索引注記の項目の種類
     note_index_type: 索引注記の種類
     note_langmaterial_type: 資料の言語の注記の種類
+    note_langdescription_type: 記述の言語の注記の種類
     note_multipart_type: マルチパート注記の種類
     note_orderedlist_enumeration: 注記の順序付きリストの番号の種類
     note_rights_statement_act_type: 権利表明の行為の種類（注記）
@@ -1552,6 +1553,7 @@ ja:
       general_context: 全般的背景
       index: 索引
       inscription: 銘文
+      langdescription: 記述の言語
       langmaterial: 資料の言語
       legal_status: 法的地位
       legalstatus: 法的地位
@@ -1576,6 +1578,8 @@ ja:
       summary: 概要
       userestrict: 利用条件
     note_digital_object_type:
+      <<: *note_type_definitions
+    note_langdescription_type:
       <<: *note_type_definitions
     note_langmaterial_type:
       <<: *note_type_definitions

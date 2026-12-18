@@ -97,6 +97,7 @@ nl:
     _frontend:
       action:
         add: Taal van de beschrijving toevoegen
+        add_note: Notitie bij taal van beschrijving toevoegen
         make_primary_tooltip: >
           <p>Gebruik dit om aan te geven welke taal en welk schrift de primaire zijn. 
           Slechts één taal kan als primair worden aangewezen.</p>

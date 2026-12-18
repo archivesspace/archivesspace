@@ -2740,6 +2740,7 @@ es:
     _frontend:
       action:
         add: Agregar idioma de descripción
+        add_note: Agregar nota de idioma de descripción
         make_primary_tooltip: >
           <p>Se utiliza para indicar qué idioma y conjunto de escritura son principales.
           Sólo se puede designar un idioma como principal.</p>

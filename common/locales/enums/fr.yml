@@ -73,6 +73,7 @@ fr:
     note_index_item_type: Note Type d'item d'index
     note_index_type: Note Type d'index
     note_langmaterial_type: Remarque Langue du type de matériau
+    note_langdescription_type: Type de note sur la langue de description
     note_multipart_type: Note Type de multipartite
     note_orderedlist_enumeration: Note Enumération en liste hiérarchique
     note_rights_statement_act_type: Note Type de convention
@@ -1555,6 +1556,7 @@ fr:
       general_context: Contexte général
       index: Index
       inscription: Inscription
+      langdescription: Langue de description
       langmaterial: Langue des documents
       legal_status: Statut légal
       legalstatus: Statut juridique
@@ -1579,6 +1581,8 @@ fr:
       summary: Résumé
       userestrict: Conditions d'utilisation
     note_digital_object_type:
+      <<: *note_type_definitions
+    note_langdescription_type:
       <<: *note_type_definitions
     note_langmaterial_type:
       <<: *note_type_definitions

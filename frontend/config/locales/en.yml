@@ -1198,6 +1198,7 @@ en:
     _frontend:
       action:
         add: Add Language of Description
+        add_note: Add Language of Description Note
         make_primary_tooltip: >
           <p>Use to indicate which language and script set is primary.
           Only one language can be designated as primary.</p>

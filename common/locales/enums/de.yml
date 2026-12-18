@@ -825,6 +825,7 @@ de:
       legal_status: Rechtlicher Status
       legalstatus: Rechtlicher Status
       edition: Ausgabe
+      langdescription: Sprache der Beschreibung
       langmaterial: Sprache des Archivguts
       physdesc: Physische Beschreibung
       altformavail: Vorhandensein und Standort von Kopien
@@ -857,6 +858,8 @@ de:
       structure_or_genealogy: Struktur oder Genealogie
       userestrict: Bedingungen für die Nutzung
     note_digital_object_type:
+      <<: *note_type_definitions
+    note_langdescription_type:
       <<: *note_type_definitions
     note_langmaterial_type:
       <<: *note_type_definitions
@@ -1992,6 +1995,7 @@ de:
     note_index_item_type: Anmerkung Indexelement-Typ
     note_index_type: Anmerkung Index-Typ
     note_langmaterial_type: Anmerkung Sprache des Archivguts Typ
+    note_langdescription_type: Anmerkung Sprache der Beschreibung Typ
     note_multipart_type: Anmerkung Mehrteiliger Typ
     note_orderedlist_enumeration: Anmerkung Geordnete Liste Aufzählung
     note_rights_statement_act_type: Anmerkung Rechteerklärung Aktions-Typ

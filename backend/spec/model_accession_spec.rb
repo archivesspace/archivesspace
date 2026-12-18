@@ -462,4 +462,5 @@ describe 'Accession model' do
   end
 
   it_behaves_like "a record with valid languages of description subrecords", :json_accession, Accession
+  it_behaves_like "a record whose languages of description cannot have notes", :json_accession, Accession
 end

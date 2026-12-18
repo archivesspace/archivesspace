@@ -805,6 +805,7 @@ fr:
     note_bibliography: Bibliographie
     note_digital_object: Note d'objet numérique
     note_langmaterial: Note sur la langue des matériaux
+    note_langdescription: Note sur la langue de description
     note_bioghist: "Note biographique/historique"
     note_citation: Citation
     note_abstract: Résumé
@@ -849,6 +850,9 @@ fr:
     <<: *note_attributes
 
   note_langmaterial:
+    <<: *note_attributes
+
+  note_langdescription:
     <<: *note_attributes
 
   note_rights_statement:
@@ -2304,6 +2308,7 @@ fr:
 
     subrecord_not_allowed_for_agent_software: Les agents logiciels ne peuvent pas avoir de contrôle 
       d'enregistrement ou de sous-enregistrements de relation
+    notes_are_only_allowed_on_resources: Les notes sur la langue de description ne sont autorisées que pour les ressources
     ark_collision: Un problème est survenu lors de la génération d'une ARK pour cet enregistrement. 
       Veuillez contacter votre administrateur système.
     external_ark_collision: ARK externe déjà utilisé

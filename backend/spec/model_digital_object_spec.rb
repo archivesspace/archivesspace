@@ -214,4 +214,5 @@ describe 'Digital object model' do
   end
 
   it_behaves_like "a record with valid languages of description subrecords", :json_digital_object, DigitalObject
+  it_behaves_like "a record whose languages of description cannot have notes", :json_digital_object, DigitalObject
 end
