@@ -551,9 +551,11 @@
      */
     waypointScrollHandler(entries, observer) {
       entries.forEach(entry => {
-        if (entry.isIntersecting && this.isOkToObserve) {
+        // An earlier entry in this batch may already have cleared the attr
+        const emptyWaypoints = entry.target.dataset.observeForWaypoints;
+
+        if (entry.isIntersecting && this.isOkToObserve && emptyWaypoints) {
           const queueWasEmptyAtStart = this.wpQueueIsEmpty();
-          const emptyWaypoints = entry.target.dataset.observeForWaypoints;
           const observingTargets = document.querySelectorAll(
             `[data-observe-for-waypoints="${emptyWaypoints}"]`
           );
@@ -656,14 +658,14 @@
      * @returns {number} - Waypoint number
      */
     treeIdToWaypointNumber(treeId) {
-      return parseInt(
-        this.container
-          .querySelector(
-            `.waypoint[data-uris*='${this.treeIdToRecordUri(treeId)}']`
-          )
-          .getAttribute('data-waypoint-number'),
-        10
+      // Match whole URIs: a substring match would find .../archival_objects/4
+      // inside .../archival_objects/41 in an earlier waypoint
+      const uri = this.treeIdToRecordUri(treeId);
+      const waypoint = [...this.container.querySelectorAll('.waypoint')].find(
+        wp => wp.dataset.uris.split(';').includes(uri)
       );
+
+      return parseInt(waypoint.dataset.waypointNumber, 10);
     }
 
     /**
