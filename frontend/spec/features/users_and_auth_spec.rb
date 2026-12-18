@@ -36,6 +36,33 @@ describe 'Users and Authentication', js: true do
     ]
   end
 
+  context 'links in the login form text' do
+    before(:each) do
+      allow(AppConfig).to receive(:[]).and_call_original
+      allow(AppConfig).to receive(:[]).with(:allow_user_registration).and_return(true)
+      allow(AppConfig).to receive(:[]).with(:allow_password_reset).and_return(true)
+      visit '/'
+    end
+
+    it 'underlines the Register now and Reset Password links' do
+      within '#login-form-wrapper' do
+        aggregate_failures do
+          ['Register now', 'Reset Password'].each do |text|
+            link = find_link(text)
+            expect(link.evaluate_script('getComputedStyle(this).textDecorationLine'))
+              .to eq('underline'), "expected the '#{text}' link to be underlined"
+          end
+        end
+      end
+    end
+
+    it 'has no link-in-text-block or color-contrast violations' do
+      expect(page).to be_axe_clean
+        .within('#login-form-wrapper')
+        .checking_only(:'link-in-text-block', :'color-contrast')
+    end
+  end
+
   context 'on the password reset page' do
     context 'when signed out' do
       it_behaves_like 'labeling form fields visibly', '/users/edit_password', '#login-form-wrapper form', [

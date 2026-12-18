@@ -1,5 +1,16 @@
 .global-footer {
-  // Base styles in frontend/app/assets/stylesheets/themes/default/default.scss
+  // Layout styles in frontend/app/assets/stylesheets/themes/default/default.scss
+
+  // Footer links come from locale strings (footer.*_html), so style them here
+  // rather than with the .text-link class
+  a {
+    color: color-mix(in srgb, $blue, black 3%);
+    text-decoration: underline;
+
+    &:hover {
+      color: color-mix(in srgb, $blue, black 50%);
+    }
+  }
 
   .footer-separator {
     margin-left: 0.25rem;
@@ -12,10 +23,10 @@
     padding: 0;
     background-color: transparent;
     color: color-mix(in srgb, $blue, black 3%);
+    text-decoration: underline;
 
     &:hover {
       color: color-mix(in srgb, $blue, black 50%);
-      text-decoration: underline;
     }
 
     &:focus {
