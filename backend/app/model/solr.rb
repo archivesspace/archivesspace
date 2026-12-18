@@ -47,6 +47,7 @@ class Solr
 
   class Config
     include Checksums
+
     attr_reader :name
 
     def initialize(url, name = nil)

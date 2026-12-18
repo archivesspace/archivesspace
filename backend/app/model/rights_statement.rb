@@ -2,6 +2,7 @@ require 'securerandom'
 
 class RightsStatement < Sequel::Model(:rights_statement)
   include ASModel
+
   corresponds_to JSONModel(:rights_statement)
 
   include RightsStatementExternalDocuments

@@ -2,6 +2,7 @@ require 'advanced_query_builder'
 
 module Searchable
   extend ActiveSupport::Concern
+
 # also sets up searches, handles search results.
 # TODO: refactor processing
   ABSTRACT = %w(abstract scopecontent)

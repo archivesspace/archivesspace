@@ -1,5 +1,6 @@
 class Deaccession < Sequel::Model(:deaccession)
   include ASModel
+
   corresponds_to JSONModel(:deaccession)
 
   include Extents

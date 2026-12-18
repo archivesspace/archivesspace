@@ -1,6 +1,7 @@
 class Instance < Sequel::Model(:instance)
   include ASModel
   include Representative
+
   corresponds_to JSONModel(:instance)
 
   set_model_scope :global

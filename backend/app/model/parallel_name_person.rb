@@ -1,5 +1,6 @@
 class ParallelNamePerson < Sequel::Model(:parallel_name_person)
   include ASModel
+
   corresponds_to JSONModel(:parallel_name_person)
 
   include ParallelAgentNames

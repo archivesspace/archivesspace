@@ -3,6 +3,7 @@ require_relative 'name_software'
 class AgentSoftware < Sequel::Model(:agent_software)
 
   include ASModel
+
   corresponds_to JSONModel(:agent_software)
 
   include ExternalDocuments

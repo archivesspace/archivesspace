@@ -3,6 +3,7 @@ require_relative "crud_helpers"
 # contains  methods that might be needed for more than one bulk import converter
 module BulkImportMixins
   include CrudHelpers
+
   def resolves
     ["subjects", "related_resources", "linked_agents",
      "revision_statements",

@@ -1,5 +1,6 @@
 class RdeTemplate < Sequel::Model(:rde_template)
   include ASModel
+
   corresponds_to JSONModel(:rde_template)
 
   set_model_scope :repository

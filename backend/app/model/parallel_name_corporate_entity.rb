@@ -1,5 +1,6 @@
 class ParallelNameCorporateEntity < Sequel::Model(:parallel_name_corporate_entity)
   include ASModel
+
   corresponds_to JSONModel(:parallel_name_corporate_entity)
 
   include ParallelAgentNames

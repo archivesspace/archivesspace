@@ -2,6 +2,7 @@ require_relative 'mixins/mixed_content_validatable'
 
 class Resource < Sequel::Model(:resource)
   include ASModel
+
   corresponds_to JSONModel(:resource)
 
   include Identifiers
