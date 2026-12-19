@@ -39,12 +39,12 @@ Rails.application.routes.draw do
     get  "repositories/:rid/resources/:id/tree/node_from_root" => 'resources#tree_node_from_root'
 
     #ACCESSIONS
+    get  'accessions/search' => 'accessions#search'
     if AppConfig[:use_human_readable_urls]
       get "accessions/:slug_or_id" => 'accessions#show'
       get "repositories/:repo_slug/accessions/:slug_or_id" => 'accessions#show'
     end
 
-    get  'accessions/search' => 'accessions#search'
     get  'accessions' => 'accessions#index'
     get  "repositories/:rid/accessions" => 'accessions#index'
     get  "repositories/:rid/accessions/:id" => 'accessions#show'
@@ -57,12 +57,12 @@ Rails.application.routes.draw do
     get "repositories/:rid/digital_objects/:id/tree/node_from_root" => 'digital_objects#tree_node_from_root'
 
     #CLASSIFICATIONS
+    get 'classifications/search' => 'classifications#search'
     if AppConfig[:use_human_readable_urls]
       get "classifications/:slug_or_id" => 'classifications#show'
       get "repositories/:repo_slug/classifications/:slug_or_id" => 'classifications#show'
     end
 
-    get 'classifications/search' => 'classifications#search'
     get 'classifications' => 'classifications#index'
     get "repositories/:rid/classifications/:id" => 'classifications#show'
     get "repositories/:rid/classifications/" => 'classifications#index'
@@ -79,17 +79,17 @@ Rails.application.routes.draw do
     end
 
     #SUBJECTS
-    get "subjects/:slug_or_id" => 'subjects#show'
     get 'subjects/search' => 'subjects#search'
+    get "subjects/:slug_or_id" => 'subjects#show'
     get 'subjects' => 'subjects#index'
     get "repositories/:rid/subjects" => 'subjects#index'
 
     #AGENTS
+    get 'agents/search' => 'agents#search'
     if AppConfig[:use_human_readable_urls]
       get "agents/:slug_or_id" => 'agents#show'
     end
 
-    get 'agents/search' => 'agents#search'
     get "agents/:eid/:id" => 'agents#show'
     get 'agents' => 'agents#index'
     get "repositories/:rid/agents" => 'agents#index'
@@ -103,13 +103,13 @@ Rails.application.routes.draw do
     get "repositories/:rid/top_containers/:id" => 'containers#show'
 
     # SLUGGED OBJECTS (# ARCHIVAL OBJECTS, DIGITAL OBJECTS, DIGITAL OBJECT COMPONENTS)
+    get 'objects/search' => 'objects#search'
     if AppConfig[:use_human_readable_urls]
       get ":obj_type/:slug_or_id" => 'objects#show'
       get "repositories/:repo_slug/:obj_type/:slug_or_id" => 'objects#show'
     end
 
     #OBJECTS (generic, pass in the object_type as a param)
-    get 'objects/search' => 'objects#search'
     get 'objects' => 'objects#index'
     get "repositories/:rid/:obj_type/:id" => 'objects#show'
     get "repositories/:rid/objects" => 'objects#index'

@@ -80,12 +80,11 @@ class SubjectsController < ApplicationController
     end
     @page_title = I18n.t('subject._plural')
     @results_type = @page_title
-    @search_title = I18n.t('search_results.search_for', {:type => I18n.t('subject._plural'), :term => params.fetch(:q)[0]})
+    all_sorts = Search.get_sort_opts
     @sort_opts = []
     %w(relevance title_sort_asc title_sort_desc).each do |type|
       @sort_opts.push(all_sorts[type])
     end
-    @no_statement = true
     render 'search/search_results'
   end
 

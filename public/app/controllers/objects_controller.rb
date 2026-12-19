@@ -71,8 +71,6 @@ class ObjectsController < ApplicationController
     end
     @page_title = I18n.t('record._plural')
     @results_type = @page_title
-    @search_title = I18n.t('search_results.search_for', {:type => I18n.t('record._plural'), :term => params.fetch(:q)[0]})
-    @no_statement = true
     render 'search/search_results'
   end
 

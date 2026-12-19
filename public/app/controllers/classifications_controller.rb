@@ -79,7 +79,6 @@ class ClassificationsController < ApplicationController
     end
     @page_title = I18n.t('classification._plural')
     @results_type = @page_title
-    @search_title = I18n.t('search_results.search_for', {:type => I18n.t('classification._plural'), :term => params.fetch(:q)[0]})
     render 'search/search_results'
   end
 
