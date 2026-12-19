@@ -82,6 +82,7 @@ describe 'Relationships' do
 
     class Cherry < Sequel::Model(:cherry)
       include ASModel
+
       set_model_scope :global
       corresponds_to JSONModel(:cherry)
 
@@ -90,6 +91,7 @@ describe 'Relationships' do
 
     class Apple < Sequel::Model(:apple)
       include ASModel
+
       set_model_scope :global
       corresponds_to JSONModel(:apple)
       clear_relationships
@@ -99,6 +101,7 @@ describe 'Relationships' do
 
     class Banana < Sequel::Model(:banana)
       include ASModel
+
       set_model_scope :global
       corresponds_to JSONModel(:banana)
 

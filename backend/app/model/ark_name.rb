@@ -1,5 +1,6 @@
 class ArkName < Sequel::Model(:ark_name)
   include ASModel
+
   corresponds_to JSONModel(:ark_name)
 
   set_model_scope :global

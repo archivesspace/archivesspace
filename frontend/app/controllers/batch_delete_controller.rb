@@ -1,12 +1,12 @@
 class BatchDeleteController < ApplicationController
 
-  set_access_control  "delete_archival_record" => [:archival_records],
-                      "delete_subject_record" => [:subjects],
-                      "delete_agent_record" => [:agents],
-                      "delete_classification_record" => [:classifications],
-                      "administer_system" => [:locations],
-                      "delete_assessment_record" => [:assessments],
-                      "manage_container_profile_record" => [:container_profiles]
+  set_access_control "delete_archival_record" => [:archival_records],
+                     "delete_subject_record" => [:subjects],
+                     "delete_agent_record" => [:agents],
+                     "delete_classification_record" => [:classifications],
+                     "administer_system" => [:locations],
+                     "delete_assessment_record" => [:assessments],
+                     "manage_container_profile_record" => [:container_profiles]
 
   def locations
     delete_records(params[:record_uris])

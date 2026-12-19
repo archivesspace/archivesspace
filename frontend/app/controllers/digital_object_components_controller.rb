@@ -1,11 +1,11 @@
 class DigitalObjectComponentsController < ApplicationController
   include ApplicationHelper
 
-  set_access_control  "view_repository" => [:index, :show],
-                      "update_digital_object_record" => [:new, :edit, :create, :update, :accept_children, :rde, :add_children, :validate_rows],
-                      "suppress_archival_record" => [:suppress, :unsuppress],
-                      "delete_archival_record" => [:delete],
-                      "manage_repository" => [:defaults, :update_defaults]
+  set_access_control "view_repository" => [:index, :show],
+                     "update_digital_object_record" => [:new, :edit, :create, :update, :accept_children, :rde, :add_children, :validate_rows],
+                     "suppress_archival_record" => [:suppress, :unsuppress],
+                     "delete_archival_record" => [:delete],
+                     "manage_repository" => [:defaults, :update_defaults]
 
 
   def new

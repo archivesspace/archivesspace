@@ -40,6 +40,9 @@ Layout/EmptyLineBetweenDefs:
   Enabled: true
   NumberOfEmptyLines: [1,2]
 
+Layout/EmptyLinesAfterModuleInclusion:
+  Enabled: true
+
 Layout/EmptyLinesAroundAccessModifier:
   Enabled: true
 

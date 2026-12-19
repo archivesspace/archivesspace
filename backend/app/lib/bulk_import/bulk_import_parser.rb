@@ -23,6 +23,7 @@ require "asutils"
 class BulkImportParser
   include URIResolver
   include BulkImportMixins
+
 =begin
   MAX_FILE_SIZE = Integer(AppConfig[:bulk_import_size])
   MAX_FILE_ROWS = Integer(AppConfig[:bulk_import_rows])

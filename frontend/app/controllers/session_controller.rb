@@ -1,7 +1,7 @@
 class SessionController < ApplicationController
 
-  set_access_control  :public => [:login, :token_login, :logout, :check_session, :has_session, :login_inline],
-                      "become_user" => [:select_user, :become_user]
+  set_access_control :public => [:login, :token_login, :logout, :check_session, :has_session, :login_inline],
+                     "become_user" => [:select_user, :become_user]
 
 
   def login

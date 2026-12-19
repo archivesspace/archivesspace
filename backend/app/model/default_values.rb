@@ -1,5 +1,6 @@
 class DefaultValues < Sequel::Model(:default_values)
   include ASModel
+
   corresponds_to JSONModel(:default_values)
 
   set_model_scope :repository

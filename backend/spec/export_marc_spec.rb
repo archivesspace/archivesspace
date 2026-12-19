@@ -47,16 +47,16 @@ describe 'MARC Export' do
 
 
   def source_to_code(source)
-    code =  case source
-            when 'naf', 'lcsh'; 0
-            when 'lcshac'; 1
-            when 'mesh'; 2
-            when 'nal'; 3
-            when nil; 4
-            when 'cash'; 5
-            when 'rvm'; 6
-            else; 7
-            end
+    code = case source
+           when 'naf', 'lcsh'; 0
+           when 'lcshac'; 1
+           when 'mesh'; 2
+           when 'nal'; 3
+           when nil; 4
+           when 'cash'; 5
+           when 'rvm'; 6
+           else; 7
+           end
     code.to_s
   end
 

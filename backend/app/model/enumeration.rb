@@ -3,6 +3,7 @@ require 'csv'
 class Enumeration < Sequel::Model(:enumeration)
 
   include ASModel
+
   corresponds_to JSONModel(:enumeration)
 
   set_model_scope :global

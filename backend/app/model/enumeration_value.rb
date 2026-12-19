@@ -1,5 +1,6 @@
 class EnumerationValue < Sequel::Model(:enumeration_value)
   include ASModel
+
   corresponds_to JSONModel(:enumeration_value)
   set_model_scope :global
 
