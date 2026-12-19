@@ -716,6 +716,7 @@ de:
     role: Rolle
     relator: Relator
     terms: Begriffe
+    terms_subdivisions: Begriffe/Untergruppen
     title: Titel
     title_tooltip: "<p>Optionales Feld: Tragen Sie hier den maßgeblichen Titel eines Werkes ein, um eine
       Überschrift \"Name / Titel\" für einen Akteur zu erstellen, der als Urheber oder Subjekt verknüpft
