@@ -253,8 +253,6 @@ class MARCModel < ASpaceExport::ExportModel
     repo = repository['_resolved']
     return false unless repo
 
-    sfa = repo['org_code'] ? repo['org_code'] : "Repository: #{repo['repo_code']}"
-
     # ANW-529: options for 852 datafield:
     # 1.) $a => org_code || repo_name
     # 2.) $a => $parent_institution_name && $b => repo_name
@@ -673,7 +671,7 @@ class MARCModel < ASpaceExport::ExportModel
 
   def handle_ark(ark_name)
     return if ark_name.nil?
-    return unless [:arks_enabled]
+    return unless AppConfig[:arks_enabled]
 
     # If ARKs are enabled, add an 856
     #<datafield tag="856" ind1="4" ind2="2">
