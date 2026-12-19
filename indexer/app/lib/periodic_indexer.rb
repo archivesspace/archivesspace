@@ -104,12 +104,19 @@ class PeriodicIndexer < IndexerCommon
 
             begin
               # Happy path: index all of our records in one shot
-              index_records(records.map {|record|
-                              {
-                                'record' => record.to_hash(:trusted),
-                                'uri' => record.uri
-                              }
-                            })
+              indexed = index_records(records.map {|record|
+                                        {
+                                          'record' => record.to_hash(:trusted),
+                                          'uri' => record.uri
+                                        }
+                                      })
+
+              # Solr timed out or failed.  Report the error, so that the next
+              # index round tries these records again.
+              if indexed == false
+                worker_status = WORKER_STATUS_INDEX_ERROR
+                Log.error("Failed indexing #{record_type} records: #{records.map(&:uri).join(', ')}")
+              end
             rescue
               worker_status = WORKER_STATUS_INDEX_ERROR
 
@@ -118,12 +125,19 @@ class PeriodicIndexer < IndexerCommon
               # can before reporting the error.
               records.each do |record|
                 begin
-                  index_records([
-                                  {
-                                    'record' => record.to_hash(:trusted),
-                                    'uri' => record.uri
-                                  }
-                                ])
+                  indexed = index_records([
+                                            {
+                                              'record' => record.to_hash(:trusted),
+                                              'uri' => record.uri
+                                            }
+                                          ])
+
+                  # Solr timed out or failed.  Leave the other records for the
+                  # next index round, so that each one does not wait for a timeout.
+                  if indexed == false
+                    Log.error("Failed indexing #{record.uri}. Skipping the other records in this batch.")
+                    break
+                  end
                 rescue
                   Log.error("Failure while indexing record: #{record.uri}: #{$!}")
                   Log.exception($!)
@@ -164,10 +178,10 @@ class PeriodicIndexer < IndexerCommon
     # Indexing repos is usually easy, since its unlikely there will be lots of
     # them. Also, in case a repository has just been unpublished, delete PUI-only records
     if !updated_repositories.empty?
-      index_records(updated_repositories)
+      repositories_indexed = index_records(updated_repositories)
       repositories_cleaned = repositories_updated_action(updated_repositories)
       send_commit
-      @state.set_last_mtime('repositories', 'repositories', start) unless repositories_cleaned == false
+      @state.set_last_mtime('repositories', 'repositories', start) unless repositories_indexed == false || repositories_cleaned == false
     end
 
     # And any records in any repositories

@@ -223,4 +223,37 @@ describe "PUI indexer" do
 
     end
   end
+
+  describe "index_records when Solr rejects a batch" do
+    it "sends the same documents one by one, with their ancestor data" do
+      resource = build(:json_resource,
+                       'uri' => '/repositories/2/resources/1',
+                       'publish' => true,
+                       'instances' => []).to_hash(:raw)
+
+      archival_objects = [1, 2].map do |id|
+        build(:json_archival_object,
+              'uri' => "/repositories/2/archival_objects/#{id}",
+              'repository' => {'ref' => '/repositories/2', '_resolved' => {'repo_code' => 'woop'}},
+              'publish' => true,
+              'has_unpublished_ancestor' => false,
+              'instances' => [],
+              'ancestors' => [{'ref' => '/repositories/2/resources/1', 'level' => 'collection', '_resolved' => resource}],
+              'resource' => {'ref' => '/repositories/2/resources/1'})
+      end
+
+      updates = []
+      allow(Log).to receive(:error)
+      allow(indexer).to receive(:do_http_request) do |_url, request|
+        updates << JSON.parse(request.body_stream.read) if request.body_stream
+        double('response', code: updates.length == 1 ? '400' : '200', body: 'the Solr response')
+      end
+
+      expect(indexer.index_records(indexer.prepare_docs(archival_objects))).to be(true)
+
+      batch, *single_updates = updates
+      expect(batch.map {|doc| doc['ancestors']}).to eq([['/repositories/2/resources/1']] * 2)
+      expect(single_updates).to eq(batch.map {|doc| [doc]})
+    end
+  end
 end
