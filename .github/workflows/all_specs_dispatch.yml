@@ -86,6 +86,8 @@ jobs:
           common:
             - '.github/workflows/common.yml'
             - 'common/**'
+            - 'launcher/**'
+            - 'build/build.xml'
             - 'scripts/tasks/iiif_viewers.rb'
             - 'frontend/public/uv/**'
             - 'public/public/uv/**'
