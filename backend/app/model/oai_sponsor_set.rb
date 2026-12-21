@@ -1,6 +1,7 @@
 class OAISponsorSet < Sequel::Model(:oai_sponsor_set)
   include ASModel
   include OAISetNames
+
   corresponds_to JSONModel(:oai_sponsor_set)
 
   set_model_scope :global

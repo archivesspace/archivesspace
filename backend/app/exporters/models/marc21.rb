@@ -253,8 +253,6 @@ class MARCModel < ASpaceExport::ExportModel
     repo = repository['_resolved']
     return false unless repo
 
-    sfa = repo['org_code'] ? repo['org_code'] : "Repository: #{repo['repo_code']}"
-
     # ANW-529: options for 852 datafield:
     # 1.) $a => org_code || repo_name
     # 2.) $a => $parent_institution_name && $b => repo_name
@@ -371,7 +369,7 @@ class MARCModel < ASpaceExport::ExportModel
       sfs = gather_agent_corporate_subfield_mappings(name, relator_sfs, creator)
 
     when 'agent_person'
-      ind1  = name['name_order'] == 'direct' ? '0' : '1'
+      ind1 = name['name_order'] == 'direct' ? '0' : '1'
       code = '100'
       sfs = gather_agent_person_subfield_mappings(name, relator_sfs, creator)
 
@@ -428,7 +426,7 @@ class MARCModel < ASpaceExport::ExportModel
         sfs = gather_agent_corporate_subfield_mappings(name, relator_sfs, creator)
 
       when 'agent_person'
-        ind1  = name['name_order'] == 'direct' ? '0' : '1'
+        ind1 = name['name_order'] == 'direct' ? '0' : '1'
         code = '700'
         sfs = gather_agent_person_subfield_mappings(name, relator_sfs, creator)
 
@@ -471,7 +469,7 @@ class MARCModel < ASpaceExport::ExportModel
         sfs = gather_agent_corporate_subfield_mappings(name, relator_sfs, subject, terms)
 
       when 'agent_person'
-        ind1  = name['name_order'] == 'direct' ? '0' : '1'
+        ind1 = name['name_order'] == 'direct' ? '0' : '1'
         code = '600'
         sfs = gather_agent_person_subfield_mappings(name, relator_sfs, subject, terms)
 
@@ -673,7 +671,7 @@ class MARCModel < ASpaceExport::ExportModel
 
   def handle_ark(ark_name)
     return if ark_name.nil?
-    return unless [:arks_enabled]
+    return unless AppConfig[:arks_enabled]
 
     # If ARKs are enabled, add an 856
     #<datafield tag="856" ind1="4" ind2="2">

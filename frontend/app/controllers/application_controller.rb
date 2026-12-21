@@ -5,6 +5,7 @@ require 'zlib'
 
 class ApplicationController < ActionController::Base
   include ActionView::Helpers::TranslationHelper
+
   protect_from_forgery with: :exception
 
   helper :all

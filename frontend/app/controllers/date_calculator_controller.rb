@@ -1,7 +1,7 @@
 class DateCalculatorController < ApplicationController
 
-  set_access_control  "view_repository" => [:calculate],
-                      "update_resource_record" => [:create_date]
+  set_access_control "view_repository" => [:calculate],
+                     "update_resource_record" => [:create_date]
 
   def calculate
     if params['record_uri']

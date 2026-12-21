@@ -673,7 +673,7 @@ class EADConverter < Converter
 
 
     with 'defitem/item' do |node|
-      context_obj.items.last['value'] =   format_content( inner_xml ) if context == :note_definedlist
+      context_obj.items.last['value'] = format_content( inner_xml ) if context == :note_definedlist
     end
 
 

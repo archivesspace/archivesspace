@@ -32,7 +32,7 @@ topics:
   resource_deaccessions: '4466245635/Deaccessions+Sub-Record'
   resource_collection_management: '4465000449/Collection+Management+Sub-Record'
   resource_classifications: '4465000474/Classifications+Sub-Record'
-  resource_load_via_spreadsheet: '1173913646/Import+Archival+Objects+from+Excel+or+CSV+File+from+v2.8.1)'
+  resource_load_via_spreadsheet: '6107463681/Importing+Archival+Objects+from+Excel+or+CSV+File+from+v5.0'
   tree_reorder_mode: '894140803/Reordering+Components+in+Resource+Records+from+version+3.5.0'
   resource_user_defined: '4523229191/User-Defined+Fields+Sub-Record'
   # Archival Objects
@@ -49,7 +49,7 @@ topics:
   # Digital Object Topics
   digital_object: '890142831/Managing+Digital+Objects'
   digital_object_basic_information: '894501241/Creating+Digital+Objects'
-  digital_object_file_versions: '894435615/File+Versions'
+  digital_object_file_versions: '894435615/File+Versions+from+v5.0.0'
   digital_object_dates: '4470407195/Dates+Sub-Record'
   digital_object_extents: '470407276/Extents+Sub-Record'
   digital_object_linked_agents: '896762114/Agent+Links+-+Digital+Objects'

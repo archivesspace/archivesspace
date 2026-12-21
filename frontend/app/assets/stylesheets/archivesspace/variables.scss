@@ -20,14 +20,13 @@ $warningText: #c09853;
 $inputBackground: $white;
 $btnBackground: $white;
 $btnBackgroundHighlight: darken($white, 10%);
-$linkColor: #08c;
-$btnPrimaryBackground: $linkColor;
 $tableBackgroundHover: #f5f5f5; // for hover
 $baseLineHeight: 20px;
 $baseFontSize: 14px;
 $sansFontFamily: 'Helvetica Neue', helvetica, arial, sans-serif;
 $monoFontFamily: courier, 'Courier New', monospace;
 $baseFontFamily: $sansFontFamily;
+$record-pane-padding: 10px;
 
 // Grays
 // -------------------------

@@ -3,6 +3,7 @@ require 'digest/sha1'
 class ExternalDocument < Sequel::Model(:external_document)
   include ASModel
   include Publishable
+
   corresponds_to JSONModel(:external_document)
 
   set_model_scope :global

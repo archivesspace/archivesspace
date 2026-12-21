@@ -1,5 +1,6 @@
 class ObjectsController < ApplicationController
   include ResultInfo
+
   helper_method :process_repo_info
   helper_method :process_subjects
   helper_method :process_agents

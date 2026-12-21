@@ -47,16 +47,16 @@ describe 'MARC Export' do
 
 
   def source_to_code(source)
-    code =  case source
-            when 'naf', 'lcsh'; 0
-            when 'lcshac'; 1
-            when 'mesh'; 2
-            when 'nal'; 3
-            when nil; 4
-            when 'cash'; 5
-            when 'rvm'; 6
-            else; 7
-            end
+    code = case source
+           when 'naf', 'lcsh'; 0
+           when 'lcshac'; 1
+           when 'mesh'; 2
+           when 'nal'; 3
+           when nil; 4
+           when 'cash'; 5
+           when 'rvm'; 6
+           else; 7
+           end
     code.to_s
   end
 
@@ -1524,6 +1524,21 @@ describe 'MARC Export' do
 
         df = marc.df('856', '4', '2')
         expect(df.sf_t('u')).to_not include("ark:/")
+        resource.delete
+      end
+
+      it "does not map a stored ARK url to df 856 ('4', '2'), sf u if ARKs were disabled after it was minted" do
+        AppConfig[:arks_enabled] = true
+        resource = create(:json_resource,
+                          :ead_location => nil)
+        ark_url = JSONModel(:resource).find(resource.id)['ark_name']['current']
+        AppConfig[:arks_enabled] = false
+
+        expect(ark_url).to include("ark:/")
+        expect(JSONModel(:resource).find(resource.id)['ark_name']['current']).to eq(ark_url)
+
+        df = get_marc(resource).df('856', '4', '2')
+        expect(df.sf_t('u')).to_not include(ark_url)
         resource.delete
       end
 

@@ -1,6 +1,7 @@
 class OAIRepositorySet < Sequel::Model(:oai_repository_set)
   include ASModel
   include OAISetNames
+
   corresponds_to JSONModel(:oai_repository_set)
 
   set_model_scope :global

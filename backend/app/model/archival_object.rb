@@ -4,6 +4,7 @@ require_relative 'mixins/mixed_content_validatable'
 
 class ArchivalObject < Sequel::Model(:archival_object)
   include ASModel
+
   corresponds_to JSONModel(:archival_object)
 
   include Subjects

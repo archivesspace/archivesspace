@@ -1,5 +1,6 @@
 class Group < Sequel::Model(:group)
   include ASModel
+
   corresponds_to JSONModel(:group)
 
 

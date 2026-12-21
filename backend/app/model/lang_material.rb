@@ -1,5 +1,6 @@
 class LangMaterial < Sequel::Model(:lang_material)
   include ASModel
+
   corresponds_to JSONModel(:lang_material)
 
   include Notes

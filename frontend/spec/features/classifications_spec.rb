@@ -216,6 +216,20 @@ describe 'Classifications', js: true do
     expect_embedded_search_heading('classifications', heading: 'Linked Records')
   end
 
+  it 'shows the load records message once for a classification term with many linked records' do
+    classification = create(:classification)
+    classification_term = create(:classification_term, classification: { 'ref' => classification.uri })
+    5.times { create(:accession, classifications: [{ ref: classification_term.uri }]) }
+
+    run_index_round
+
+    visit "classifications/#{classification.id}/edit#tree::classification_term_#{classification_term.id}"
+    expect(page).to have_css('#classification_term_identifier_')
+
+    expect(page).to have_css('.alert-too-many', text: 'Please click to load records. (5)', count: 1)
+    expect(page).not_to have_css('#archivesSpaceSidebar a[href="#basic_information"] .nav-list-record-count')
+  end
+
   context 'index view' do
     describe 'results table' do
       let(:now) { Time.now.to_i }

@@ -9,7 +9,9 @@ a {
 }
 
 .content-pane {
-  background-color: #f9f9f9;
+  --content-pane-bg: #f9f9f9;
+
+  background-color: var(--content-pane-bg);
   @include border-radius(4px);
 
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
@@ -40,14 +42,6 @@ a {
   justify-content: end;
   margin-bottom: 1rem;
   padding: 20px;
-
-  a {
-    color: color-mix(in srgb, $blue, black 3%);
-
-    &:hover {
-      color: color-mix(in srgb, $blue, black 50%);
-    }
-  }
 }
 
 .badge {

@@ -10,6 +10,24 @@ describe 'Footer', js: true do
     expect(page).to have_css(archivesspace_home)
   end
 
+  it 'underlines its links and the keyboard shortcuts button' do
+    visit '/'
+    within '.global-footer' do
+      targets = all('a', minimum: 1).to_a + [find('.keyboard-shortcuts-btn')]
+      aggregate_failures do
+        targets.each do |target|
+          expect(target.evaluate_script('getComputedStyle(this).textDecorationLine'))
+            .to eq('underline'), "expected footer item '#{target.text}' to be underlined"
+        end
+      end
+    end
+  end
+
+  it 'has no color-contrast violations' do
+    visit '/'
+    expect(page).to be_axe_clean.within('.global-footer').checking_only(:'color-contrast')
+  end
+
   context 'when feedback_url is configured empty' do
     before do
       allow(AppConfig).to receive(:[]).and_call_original

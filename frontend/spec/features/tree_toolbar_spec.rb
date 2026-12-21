@@ -523,7 +523,7 @@ describe 'Tree Toolbar', js: true do
           end
 
           it 'links to help documentation for bulk imports' do
-            doc_url = 'https://archivesspace.atlassian.net/wiki/spaces/ArchivesSpaceUserManual/pages/1173913646/Import+Archival+Objects+from+Excel+or+CSV+File+from+v2.8.1)'
+            doc_url = 'https://archivesspace.atlassian.net/wiki/spaces/ArchivesSpaceUserManual/pages/6107463681/Importing+Archival+Objects+from+Excel+or+CSV+File+from+v5.0'
             help_link = find('#tree-toolbar #load_via_spreadsheet_help_icon')
             expect(help_link[:href]).to eq(doc_url)
           end

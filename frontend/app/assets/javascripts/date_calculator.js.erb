@@ -1,8 +1,20 @@
 $(function () {
 
-  function DateCalculatorForm(record_type, record_id) {
+  /**
+   * @param {string} record_type
+   * @param {number} record_id
+   * @param {Element} initiatedBy - control that opened the modal
+   */
+  function DateCalculatorForm(record_type, record_id, initiatedBy) {
       var dialog_content = AS.renderTemplate("template_date_calculator_form_" + record_type + "_" + record_id);
-      this.$modal = AS.openCustomModal("dateCalculationModal", "<%= I18n.t('date_calculator.modal_title') %>", dialog_content, 'large');
+      this.$modal = AS.openCustomModal(
+        "dateCalculationModal",
+        "<%= I18n.t('date_calculator.modal_title') %>",
+        dialog_content,
+        'large',
+        {},
+        initiatedBy
+      );
       this.setup_calculator_form();
   };
 
@@ -62,10 +74,11 @@ $(function () {
     });
   };
 
-
-  $(document).bind("loadedrecordform.aspace", function(event, $container) {
-      $('.date-calculator-btn').on('click', function (event) {
-          new DateCalculatorForm($(this).data('record-type'), $(this).data('record-id'));
-      });
+  $(document).on('click', '.date-calculator-btn', function () {
+      new DateCalculatorForm(
+        $(this).data('record-type'),
+        $(this).data('record-id'),
+        this
+      );
   });
 });

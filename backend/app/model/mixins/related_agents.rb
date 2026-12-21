@@ -14,6 +14,7 @@ module RelatedAgents
                                          :class_callback => proc {|clz|
                                            clz.instance_eval do
                                              include DynamicEnums
+
                                              uses_enums({
                                                           :property => 'relator',
                                                           :uses_enum => %w[agent_relationship_associative_relator
@@ -40,6 +41,7 @@ module RelatedAgents
   def self.set_up_date_record_handling(relationship_clz)
     relationship_clz.instance_eval do
       extend JSONModel
+
       one_to_one :relationship_date, :class => "StructuredDateLabel", :key => :related_agents_rlshp_id
 
       include ASModel::SequelHooks

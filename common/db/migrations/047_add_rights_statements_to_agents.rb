@@ -5,8 +5,8 @@ Sequel.migration do
   up do
 
     alter_table(:rights_statement) do
-      add_column( :agent_person_id, :integer,  :null => true )
-      add_column( :agent_family_id, :integer,  :null => true )
+      add_column( :agent_person_id, :integer, :null => true )
+      add_column( :agent_family_id, :integer, :null => true )
       add_column( :agent_corporate_entity_id, :integer, :null => true )
       add_column( :agent_software_id, :integer, :null => true )
       add_foreign_key([:agent_person_id], :agent_person, :key => :id, :name => 'agent_person_rights_statement_fk')

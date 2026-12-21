@@ -491,13 +491,67 @@ AS.openQuickModal = function (title, message) {
   );
 };
 
+/**
+ * Resolve the element that should regain focus when a modal closes.
+ * A dropdown menu item is hidden once its menu closes, so the toggle button
+ * of the nearest menu that has one stands in for it. A submenu has no toggle
+ * of its own, so its items climb to the enclosing menu's toggle.
+ * @param {Element|jQuery|null|undefined} initiatedBy - control that opened the modal
+ * @returns {Element|null} the element to focus on close, or null if none
+ */
+AS.deriveModalOwner = function (initiatedBy) {
+  const element =
+    initiatedBy && initiatedBy.jquery ? initiatedBy[0] : initiatedBy;
+  if (!(element instanceof Element) || element === document.body) {
+    return null;
+  }
+
+  // Climb only until a menu has a toggle, so a dropdown nested in another
+  // menu, such as a linker inside the Merge menu, keeps its own toggle.
+  let menu = element.closest('.dropdown-menu');
+  while (menu && menu.parentElement) {
+    const toggle = menu.parentElement.querySelector(
+      ':scope > .dropdown-toggle, :scope > [data-toggle="dropdown"]'
+    );
+    if (toggle) {
+      return toggle;
+    }
+    menu = menu.parentElement.closest('.dropdown-menu');
+  }
+  return element;
+};
+
+/**
+ * Whether focus can usefully return to an element after a modal closes: it
+ * must still be in the page, be visible and enabled, and not sit behind
+ * another open modal.
+ * @param {Element|null|undefined} element
+ * @returns {boolean}
+ */
+AS.canReturnModalFocusTo = function (element) {
+  if (
+    !element ||
+    !element.isConnected ||
+    element.disabled ||
+    !$(element).is(':visible')
+  ) {
+    return false;
+  }
+
+  const topOpenModal = $('.modal.show').last()[0];
+  return !topOpenModal || topOpenModal.contains(element);
+};
+
 /* AS.openCustomModal
  *  id : String - id of the modal element
  *  title : String - to be applied as the modal header
  *  contents : String/HTML - the contents of the modal
  *  size : String/false - 'full'-98% of screen, 'large' - larger modal, 'container' - match the container width, false-standard modal size
  *  modalOpts : object - any twitter bootstrap options to pass on the modal dialog upon init.
- *  initiatedBy : Element - the link/button that initiated the modal. This element will be focused again upon close.
+ *  initiatedBy : Element/jQuery - the link/button that initiated the modal. Focus returns to it on close; a
+ *                dropdown menu item is replaced by its menu's toggle. When omitted, whatever had focus when the
+ *                modal opened is used. If that element has gone or is hidden on close, focus returns to the
+ *                element that opened the enclosing modal, when there was one.
  */
 AS.openCustomModal = function (
   id,
@@ -528,15 +582,28 @@ AS.openCustomModal = function (
     templateData.dialogClass = false;
   }
 
+  // Capture before the modal takes focus, so the default is the opener.
+  const focusOwner =
+    AS.deriveModalOwner(initiatedBy) ||
+    AS.deriveModalOwner(document.activeElement);
+  // When opened from inside another modal, that modal's opener is the
+  // fallback in case the control inside it is gone by the time this closes.
+  const fallbackFocusOwner = focusOwner
+    ? $(focusOwner).closest('.modal').data('focusOwner') || null
+    : null;
+
   $('body').append(AS.renderTemplate('modal_custom_template', templateData));
   var $modal = $('#' + id);
+  $modal.data('focusOwner', focusOwner);
   $modal.find('.modal-content').append(contents);
   $modal.on('hidden.bs.modal', function () {
     $modal.remove();
     $(window).unbind('resize', resizeModal);
 
-    if (initiatedBy) {
-      $(initiatedBy).focus();
+    if (AS.canReturnModalFocusTo(focusOwner)) {
+      focusOwner.focus();
+    } else if (AS.canReturnModalFocusTo(fallbackFocusOwner)) {
+      fallbackFocusOwner.focus();
     }
   });
 

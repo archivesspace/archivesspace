@@ -2,6 +2,7 @@ require_relative 'mixins/mixed_content_validatable'
 
 class DigitalObject < Sequel::Model(:digital_object)
   include ASModel
+
   corresponds_to JSONModel(:digital_object)
 
   include AutoGenerator

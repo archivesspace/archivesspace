@@ -674,15 +674,13 @@ en:
     login_expired_link: Please <a href ='%{link}'>sign in again</a>.
     login_fail: Login attempt failed
     login_success: Login Successful. Redirecting...
-    username_placeholder: Username
-    password_placeholder: Password
+    username_label: Username
+    password_label: Password
     confirm_password: Confirm Password
-    username_aria_label: User Name
-    password_aria_label: User Password
     lost_password: Forgot Password?
     reset_password: Reset Password
     recover_password: Recover Password
-    email_placeholder: Email Address
+    email_label: Email Address
     reset_form_instructions: Enter the email associated with your user account. If an account exists for that email address, a link to reset your password will be sent to that email address.
     new_password: New Password
     new_password_instructions: Create a new password for %{user} using the form, then login again.
@@ -784,6 +782,13 @@ en:
 
   errors:
     sidebar_label: Errors and Warnings
+    form_messages:
+      error_summary:
+        one: 1 error
+        other: "%{count} errors"
+      warning_summary:
+        one: 1 warning
+        other: "%{count} warnings"
     error_403: Unable to Access Page
     error_403_message: "The page you've tried to access may no longer exist or you may not have permission to view it."
     error_404: Record Not Found

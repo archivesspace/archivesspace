@@ -1,5 +1,6 @@
 class Permission < Sequel::Model(:permission)
   include ASModel
+
   corresponds_to JSONModel(:permission)
 
   set_model_scope :global

@@ -1,5 +1,6 @@
 class Preference < Sequel::Model(:preference)
   include ASModel
+
   corresponds_to JSONModel(:preference)
 
   set_model_scope :repository

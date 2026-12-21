@@ -11,7 +11,7 @@
 }
 
 .record-toolbar {
-  margin-right: -15px;
+  margin-right: -($grid-gutter-width / 2);
   padding: 4px 5px;
   position: relative;
   background-color: #f3f3f3;
@@ -46,7 +46,7 @@
 }
 
 #record-toolbar-alert {
-  margin-right: -15px; // because Bootstrap
+  margin-right: -($grid-gutter-width / 2); // match .record-toolbar
   display: none;
   background-color: #f3f3f3;
   box-shadow: -1px -1px 2px rgba(0, 0, 0, 0.2);

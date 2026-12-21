@@ -543,10 +543,8 @@ ja:
     login_please: サインインしてください
     login: サインイン
     logout: ログアウト
-    username_placeholder: ユーザー名
-    password_placeholder: パスワード
-    username_aria_label: ユーザー名
-    password_aria_label: ユーザーのパスワード
+    username_label: ユーザー名
+    password_label: パスワード
     required: 必須
     pui_permission_denied: "ユーザー「%{username}」にはパブリックインターフェイスを表示する権限がありません。"
     login_failed: "ログインに失敗しました。ユーザー名とパスワードを確認してください。"

@@ -1,5 +1,6 @@
 class CustomReportTemplate < Sequel::Model(:custom_report_template)
   include ASModel
+
   corresponds_to JSONModel(:custom_report_template)
 
   set_model_scope :repository

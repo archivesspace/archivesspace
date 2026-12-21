@@ -689,10 +689,9 @@ es:
     login_fail: Fallo de inicio de sesión
     login_success: Inicio de sesión correcto. Redireccionando...
 
-    username_placeholder: Nombre de usuario
-    password_placeholder: Contraseña
-    username_aria_label: Nombre de usuario
-    password_aria_label: Contraseña de usuario
+    username_label: Nombre de usuario
+    password_label: Contraseña
+    email_label: Dirección de correo electrónico
   breadcrumb:
     home: Página de inicio
 

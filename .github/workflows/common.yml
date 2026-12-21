@@ -42,6 +42,10 @@ jobs:
         backend: true
         indexer: true
 
+    - name: Download the launcher's Jetty jars
+      run: |
+        ./build/run bootstrap-downloads
+
     - name: Run Common tests
       run: |
         ./build/run common:test

@@ -1,10 +1,10 @@
 class ClassificationTermsController < ApplicationController
   include ApplicationHelper
 
-  set_access_control  "view_repository" => [:index, :show],
-                      "update_classification_record" => [:new, :edit, :create, :update, :accept_children],
-                      "delete_classification_record" => [:delete],
-                      "manage_repository" => [:defaults, :update_defaults]
+  set_access_control "view_repository" => [:index, :show],
+                     "update_classification_record" => [:new, :edit, :create, :update, :accept_children],
+                     "delete_classification_record" => [:delete],
+                     "manage_repository" => [:defaults, :update_defaults]
 
 
   def new

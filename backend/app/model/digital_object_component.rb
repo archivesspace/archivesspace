@@ -3,6 +3,7 @@ require_relative 'mixins/mixed_content_validatable'
 
 class DigitalObjectComponent < Sequel::Model(:digital_object_component)
   include ASModel
+
   corresponds_to JSONModel(:digital_object_component)
 
   include Subjects

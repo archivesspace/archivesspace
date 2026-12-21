@@ -1105,8 +1105,8 @@ FactoryBot.define do
 
   factory :json_parallel_name_corporate_entity, class: JSONModel(:parallel_name_corporate_entity) do
     primary_name { generate(:generic_name) }
-    subordinate_name_1  { generate(:alphanumstr) }
-    subordinate_name_2  { generate(:alphanumstr) }
+    subordinate_name_1 { generate(:alphanumstr) }
+    subordinate_name_2 { generate(:alphanumstr) }
     number { generate(:alphanumstr) }
     location { generate(:alphanumstr) }
     conference_meeting { generate(:boolean_or_nil) }

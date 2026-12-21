@@ -2,6 +2,7 @@ require_relative "../../exporters/lib/exporter"
 
 class ContainerLabelsRunner < JobRunner
   include JSONModel
+
   register_for_job_type('container_labels_job')
 
   def run

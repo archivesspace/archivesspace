@@ -24,6 +24,9 @@ When 'the user updates the barcode of a top container' do
 end
 
 Then 'the updated barcode is reflected in the top container management view' do
+  expect(page).not_to have_css('#accessTopContainerSubModal')
+  open_top_container_management_panel(barcodes: @new_barcode)
+
   within '#accessTopContainersModal' do
     expect(page).to have_css('#bulk_operation_results tbody td.top-container-barcode', text: @new_barcode)
   end
@@ -53,30 +56,5 @@ Then 'the affected top containers reflect the updated barcode' do
 end
 
 When 'the user opens the top container management panel' do
-  button = '.access-top-containers-btn'
-
-  # The button disables itself when the record's top containers are not indexed yet,
-  # so wait for the same count it asks for, then reload.
-  expect(page).to have_css(button, visible: :all)
-  count_script = <<~JS
-    const [btn, done] = arguments;
-    $.getJSON(AS.app_prefix('top_containers/access_top_containers'), {
-      record_uri: btn.dataset.recordUri,
-      record_type: btn.dataset.recordType,
-      count_only: true,
-    }).then((data) => done(data.count), () => done(0));
-  JS
-  deadline = Time.now + 90
-  until page.evaluate_async_script(count_script, find(button, visible: :all)).to_i.positive?
-    raise 'Top containers of the record were not indexed in time' if Time.now > deadline
-
-    sleep 2
-  end
-  page.refresh
-
-  within '#other-dropdown' do
-    find('.dropdown-toggle').click
-  end
-
-  find(button).click
+  open_top_container_management_panel
 end

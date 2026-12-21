@@ -138,6 +138,14 @@ $(function () {
         }
       };
       $this.on('change keyup', ':input', function (event) {
+        // Ignore a keyup on a button that doesn't change anything
+        if (
+          event.type === 'keyup' &&
+          $(this).is(':button, :submit, :reset, :image')
+        ) {
+          return;
+        }
+
         if (
           $(this).data('original_value') &&
           $(this).data('original_value') !== $(this).val()
@@ -192,10 +200,12 @@ $(function () {
         return true;
       });
 
-      $('.form-actions .btn-cancel', $this).click(function () {
-        $this.data('form_changed', false);
-        return true;
-      });
+      $('.form-actions .btn-cancel, .record-toolbar .btn-cancel', $this).click(
+        function () {
+          $this.data('form_changed', false);
+          return true;
+        }
+      );
 
       $(window).bind('beforeunload', function (event) {
         if ($this.data('form_changed') === true) {
