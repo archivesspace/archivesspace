@@ -11,6 +11,7 @@ class DigitalObject < Sequel::Model(:digital_object)
   include LangMaterials
   include LangDescriptions
   include MultilingualContent
+
   set_multilingual_fields :title
   include Dates
   include Classifications

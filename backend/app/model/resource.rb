@@ -12,6 +12,7 @@ class Resource < Sequel::Model(:resource)
   include LangMaterials
   include LangDescriptions
   include MultilingualContent
+
   set_multilingual_fields :title, :finding_aid_title, :finding_aid_subtitle, :finding_aid_author,
                       :finding_aid_sponsor, :finding_aid_edition_statement,
                       :finding_aid_series_statement, :finding_aid_note,

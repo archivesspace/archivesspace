@@ -540,7 +540,7 @@ class SpreadsheetBuilder
   def dataset_iterator(&block)
     DB.open do |db|
       @ao_ids.each_slice(BATCH_SIZE) do |batch|
-        ao_mlc    = MLC_FIELDS_OF_INTEREST[:archival_object]
+        ao_mlc = MLC_FIELDS_OF_INTEREST[:archival_object]
         ao_mlc_fields = ao_mlc[:fields].keys
         ao_base_fields = ([:id, :lock_version] + FIELDS_OF_INTEREST.fetch(:archival_object).map {|f| f.column}) - ao_mlc_fields
         ao_mlc_selects = ao_mlc[:fields].map {|col, ali| Sequel.as(Sequel.qualify(ao_mlc[:mlc_table], col), ali)}
