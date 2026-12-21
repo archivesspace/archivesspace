@@ -688,9 +688,25 @@ Then('the user should not see a globe icon on the {string} {string} label') do |
   end
 end
 
-Then('the user sees the {string} option in the {string} dropdown') do |option, button_text|
-  dropdown = find('button', text: button_text).ancestor('.btn-group', match: :first)
-  expect(dropdown).to have_css('span', text: option)
+When('the user opens the Current Language dropdown') do
+  find('#language-of-description-dropdown .dropdown-toggle').click
+end
+
+When('the user switches the Current Language to {string}') do |language|
+  within '#language-of-description-dropdown' do
+    find('.dropdown-toggle').click
+    find('label', text: language).click
+  end
+
+  expect(page).to have_current_path(/language_of_description=/)
+end
+
+Then('the Current Language dropdown shows {string}') do |language|
+  expect(page).to have_css('#language-of-description-dropdown .dropdown-toggle', text: language)
+end
+
+Then('the user sees the {string} option in the Current Language dropdown') do |option|
+  expect(find('#language-of-description-dropdown .dropdown-menu')).to have_css('span', text: option)
 end
 
 Then('the user should see language badges on all subrecords') do
@@ -703,6 +719,6 @@ Then('the user should not see a language badge') do
   expect(page).to have_no_css('.mlc-badge', visible: true)
 end
 
-Then('the user should not see the {string} dropdown') do |button_text|
-  expect(page).to have_no_button(button_text)
+Then('the user should not see the Current Language dropdown') do
+  expect(page).to have_no_css('#language-of-description-dropdown')
 end

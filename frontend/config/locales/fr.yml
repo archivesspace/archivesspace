@@ -2956,6 +2956,7 @@ fr:
         add: Ajouter entrée lier
   lang_description:
     current_language: Langue actuelle
+    current_language_selected: "Langue actuelle : %{language}"
     default: Défaut
     icon: <span class="mlc-icon glyphicon glyphicon-globe"></span>
     mlc_field: >-

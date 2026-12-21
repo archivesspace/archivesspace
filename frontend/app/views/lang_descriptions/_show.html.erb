@@ -11,7 +11,7 @@
           <%= render :layout => "shared/accordion_header_toggle",
                 :locals => { :panel_id => panel_id, :accordion_parent_id => "#{section_id}_accordion" } do %>
             <span class="accordion-header-toggle__title accordion-header-toggle__cell--md-4">
-              <%= t('enumerations.language_iso639_2.'+language_and_script_of_description['language'], :default => language_and_script_of_description['language']) %>
+              <%= language_name(language_and_script_of_description['language']) %>
 
               <%= "(" + t('enumerations.script_iso15924.'+language_and_script_of_description['script'], :default => language_and_script_of_description['script']) + " script)" %>
             </span>

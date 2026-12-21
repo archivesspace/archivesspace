@@ -4,23 +4,6 @@
     var dropdown = root.querySelector('#language-of-description-dropdown');
     if (!dropdown) return;
 
-    var currentLang = new URLSearchParams(window.location.search).get(
-      'language_of_description'
-    );
-    if (currentLang) {
-      var match = dropdown.querySelector(
-        'input[type="radio"][value="' + currentLang + '"]'
-      );
-      if (match) {
-        dropdown
-          .querySelectorAll('input[type="radio"]')
-          .forEach(function (radio) {
-            radio.checked = false;
-          });
-        match.checked = true;
-      }
-    }
-
     dropdown.querySelectorAll('input[type="radio"]').forEach(function (radio) {
       radio.addEventListener('change', function () {
         var url = new URL(window.location.href);

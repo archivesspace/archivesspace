@@ -1195,6 +1195,7 @@ en:
 
   lang_description:
     current_language: Current Language
+    current_language_selected: "Current Language: %{language}"
     default: Default
     icon: <span class="mlc-icon glyphicon glyphicon-globe"></span>
     mlc_field: >-

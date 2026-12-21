@@ -94,6 +94,40 @@ describe ApplicationHelper do
     end
   end
 
+  describe '#selected_description_language' do
+    let(:primary) { { 'is_primary' => true, 'language' => 'eng', 'script' => 'Latn' } }
+    let(:other)   { { 'is_primary' => false, 'language' => 'fre', 'script' => 'Latn' } }
+
+    def select_language(value)
+      allow(helper).to receive(:params).and_return(ActionController::Parameters.new(language_of_description: value))
+    end
+
+    it 'returns the primary entry when no language is selected' do
+      select_language(nil)
+      expect(helper.selected_description_language([other, primary])).to eq(primary)
+    end
+
+    it 'returns the entry matching the selected language and script' do
+      select_language('fre_Latn')
+      expect(helper.selected_description_language([primary, other])).to eq(other)
+    end
+
+    it 'falls back to the primary entry when only the language matches' do
+      select_language('fre_Cyrl')
+      expect(helper.selected_description_language([primary, other])).to eq(primary)
+    end
+
+    it 'falls back to the primary entry when the selection matches no entry' do
+      select_language('spa_Latn')
+      expect(helper.selected_description_language([primary, other])).to eq(primary)
+    end
+
+    it 'returns nil when nothing matches and no entry is primary' do
+      select_language(nil)
+      expect(helper.selected_description_language([other])).to be_nil
+    end
+  end
+
   describe '#render_token' do
     let(:token_options) do
       {

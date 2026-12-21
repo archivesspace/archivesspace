@@ -545,6 +545,18 @@ describe 'Archival objects', js: true do
       expect(page.current_url).to include('language_of_description=fre_Latn')
     end
 
+    it 'inherits the selected language on the language selector dropdown from the parent resource' do
+      expect(page).to have_css('#language-of-description-dropdown .dropdown-toggle', text: 'English')
+
+      within '#language-of-description-dropdown' do
+        find('.dropdown-toggle').click
+        find('input[type="radio"][value="fre_Latn"]').choose
+      end
+
+      expect(page).to have_field('archival_object_title_')
+      expect(page).to have_css('#language-of-description-dropdown .dropdown-toggle', text: 'French')
+    end
+
     it 'saves non-primary language edits to that language without modifying the primary language' do
       within '#language-of-description-dropdown' do
         find('.dropdown-toggle').click

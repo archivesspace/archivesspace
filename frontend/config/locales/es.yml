@@ -2731,6 +2731,7 @@ es:
     public_interface_html: Vistar <a href="%{public_url}">Interfaz Pública</a>
   lang_description:
     current_language: Idioma actual
+    current_language_selected: "Idioma actual: %{language}"
     default: Por defecto
     icon: <span class="mlc-icon glyphicon glyphicon-globe"></span>
     mlc_field: >-
