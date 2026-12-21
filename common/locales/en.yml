@@ -315,7 +315,6 @@ en:
     ref_tooltip: |
         <p>REQUIRED FIELD. The person, family, corporate entity, or software that took part in the action described by the event.</p>
     terms: Terms
-    terms_subdivisions: Terms/Subdivisions
     title: Title
     title_tooltip: |
         <p>Optional field: Record here the authoritative title of a work in order to make a Name / Title heading for an agent linked as a creator or a subject:</p>
