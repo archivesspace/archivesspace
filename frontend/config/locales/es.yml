@@ -1200,7 +1200,7 @@ es:
 
   language_and_script:
     _frontend:
-      label_with_script: "%{language} (escritura %{script})"
+      label_with_script: "%{language} (escritura: %{script})"
 
   linked_agent:
     is_primary: Primario

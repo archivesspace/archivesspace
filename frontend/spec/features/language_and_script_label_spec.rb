@@ -37,12 +37,7 @@ describe 'Language and script labels', js: true do
 
       it 'renders the language and script in the active locale' do
         visit_in_locale(show_path, :fr)
-        expected = I18n.t('language_and_script._frontend.label_with_script',
-          language: I18n.t('enumerations.language_iso639_2.eng', locale: :fr),
-          script: I18n.t('enumerations.script_iso15924.Latn', locale: :fr),
-          locale: :fr
-        )
-        expect(page).to have_css(label, exact_text: expected)
+        expect(page).to have_css(label, exact_text: 'Anglais (écriture : Latin)')
       end
     end
   end

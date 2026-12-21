@@ -1219,7 +1219,7 @@ ja:
 
   language_and_script:
     _frontend:
-      label_with_script: "%{language} (%{script})"
+      label_with_script: "%{language}（%{script}）"
 
   linked_agent:
     is_primary: 主

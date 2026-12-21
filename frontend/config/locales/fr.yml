@@ -1280,7 +1280,7 @@ fr:
 
   language_and_script:
     _frontend:
-      label_with_script: "%{language} (écriture %{script})"
+      label_with_script: "%{language} (écriture : %{script})"
 
   linked_agent:
     is_primary: Primaire
