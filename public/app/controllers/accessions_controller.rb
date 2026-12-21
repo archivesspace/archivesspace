@@ -65,25 +65,6 @@ class AccessionsController < ApplicationController
     render 'search/search_results'
   end
 
-  def search
-      # need at least q[]=WHATEVER&op[]=OR&field[]=title&from_year[]=&to_year[]=&limit=accession
-    @base_search = '/accessions/search?'
-    page = Integer(params.fetch(:page, "1"))
-    begin
-      set_up_and_run_search( DEFAULT_AC_TYPES, DEFAULT_AC_FACET_TYPES, DEFAULT_AC_SEARCH_OPTS, params)
-    rescue NoResultsError
-      flash[:error] = I18n.t('search_results.no_results')
-      redirect_back(fallback_location: accessions_path) and return
-    rescue Exception => error
-      flash[:error] = I18n.t('errors.unexpected_error')
-      redirect_back(fallback_location: accessions_path) and return
-    end
-    @page_title = I18n.t('accession._plural')
-    @results_type = @page_title
-    @search_title = I18n.t('search_results.search_for', {:type => I18n.t('accession._plural'), :term => params.fetch(:q)[0]})
-    render 'search/search_results'
-  end
-
   def show
     uri = "/repositories/#{params[:rid]}/accessions/#{params[:id]}"
     @criteria = {}
