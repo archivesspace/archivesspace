@@ -371,7 +371,7 @@ class MARCModel < ASpaceExport::ExportModel
       sfs = gather_agent_corporate_subfield_mappings(name, relator_sfs, creator)
 
     when 'agent_person'
-      ind1  = name['name_order'] == 'direct' ? '0' : '1'
+      ind1 = name['name_order'] == 'direct' ? '0' : '1'
       code = '100'
       sfs = gather_agent_person_subfield_mappings(name, relator_sfs, creator)
 
@@ -428,7 +428,7 @@ class MARCModel < ASpaceExport::ExportModel
         sfs = gather_agent_corporate_subfield_mappings(name, relator_sfs, creator)
 
       when 'agent_person'
-        ind1  = name['name_order'] == 'direct' ? '0' : '1'
+        ind1 = name['name_order'] == 'direct' ? '0' : '1'
         code = '700'
         sfs = gather_agent_person_subfield_mappings(name, relator_sfs, creator)
 
@@ -471,7 +471,7 @@ class MARCModel < ASpaceExport::ExportModel
         sfs = gather_agent_corporate_subfield_mappings(name, relator_sfs, subject, terms)
 
       when 'agent_person'
-        ind1  = name['name_order'] == 'direct' ? '0' : '1'
+        ind1 = name['name_order'] == 'direct' ? '0' : '1'
         code = '600'
         sfs = gather_agent_person_subfield_mappings(name, relator_sfs, subject, terms)
 

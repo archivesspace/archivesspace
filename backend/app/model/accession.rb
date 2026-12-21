@@ -2,6 +2,7 @@ require_relative 'mixins/mixed_content_validatable'
 
 class Accession < Sequel::Model(:accession)
   include ASModel
+
   corresponds_to JSONModel(:accession)
 
   include Identifiers
@@ -52,6 +53,7 @@ class Accession < Sequel::Model(:accession)
                                   :class_callback => proc {|clz|
                                     clz.instance_eval do
                                       include DynamicEnums
+
                                       uses_enums({
                                                    :property => 'relator',
                                                    :uses_enum => ['accession_parts_relator', 'accession_sibling_relator']

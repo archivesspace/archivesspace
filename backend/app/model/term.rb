@@ -1,5 +1,6 @@
 class Term < Sequel::Model(:term)
   include ASModel
+
   corresponds_to JSONModel(:term)
 
   set_model_scope :global

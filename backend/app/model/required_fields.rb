@@ -1,5 +1,6 @@
 class RequiredFields < Sequel::Model(:required_fields)
   include ASModel
+
   corresponds_to JSONModel(:required_fields)
 
   set_model_scope :repository

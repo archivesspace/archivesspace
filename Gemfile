@@ -11,7 +11,7 @@ group :release_notes do
 end
 
 group :rubocop do
-  gem 'rubocop', '~> 1.64.1', require: false
+  gem 'rubocop', '~> 1.93.0', require: false
 end
 
 gem 'thor', group: [:docs, :thor, :release_notes]

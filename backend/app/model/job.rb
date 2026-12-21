@@ -11,6 +11,7 @@ require_relative 'job_files'
 
 class Job < Sequel::Model(:job)
   include ASModel
+
   corresponds_to JSONModel(:job)
 
   many_to_one :owner, :key => :owner_id, :class => User

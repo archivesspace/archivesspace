@@ -3,6 +3,7 @@ require 'digest/sha1'
 
 class Subject < Sequel::Model(:subject)
   include ASModel
+
   corresponds_to JSONModel(:subject)
 
   include ExternalDocuments

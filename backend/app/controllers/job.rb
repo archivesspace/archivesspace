@@ -228,7 +228,7 @@ class ArchivesSpaceService < Sinatra::Base
   .permissions([:view_repository])
   .returns([200, "Returns the file"]) \
 do
-  file = JobFile.filter(  :id => params[:file_id], :job_id => params[:id] ).select(:file_path).first
+  file = JobFile.filter( :id => params[:file_id], :job_id => params[:id] ).select(:file_path).first
   # ANW-267: Windows will corrupt PDFs with DOS line endings unless we return the file as a binary.
   content_type 'application/octect-stream'
   IO.binread(file.full_file_path)

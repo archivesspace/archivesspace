@@ -1,5 +1,6 @@
 class User < Sequel::Model(:user)
   include ASModel
+
   corresponds_to JSONModel(:user)
 
   many_to_many :group, :join_table => "group_user"

@@ -1,5 +1,6 @@
 class ContainerProfile < Sequel::Model(:container_profile)
   include ASModel
+
   corresponds_to JSONModel(:container_profile)
 
   set_model_scope :global

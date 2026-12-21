@@ -85,6 +85,7 @@ describe 'Enumerations model' do
     model = Class.new(Sequel::Model(:model_with_enums)) do
       include ASModel
       include DynamicEnums
+
       uses_enums(:property => 'role', :uses_enum => ['case_test_role_enum'])
     end
 

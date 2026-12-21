@@ -1,10 +1,10 @@
 class RepositoriesController < ApplicationController
 
-  set_access_control  "view_repository" => [:select, :index, :show, :typeahead],
-                      "manage_repository" => [:new, :create, :edit, :update],
-                      "transfer_repository" => [:transfer, :run_transfer],
-                      "delete_repository" => [:delete],
-                      "administer_system" => [:reorder, :run_reorder]
+  set_access_control "view_repository" => [:select, :index, :show, :typeahead],
+                     "manage_repository" => [:new, :create, :edit, :update],
+                     "transfer_repository" => [:transfer, :run_transfer],
+                     "delete_repository" => [:delete],
+                     "administer_system" => [:reorder, :run_reorder]
 
 
   before_action :refresh_repo_list, :only => [:show, :new]
@@ -77,7 +77,7 @@ class RepositoriesController < ApplicationController
 
                   if AppConfig[:use_human_readable_urls] && params["repository"]["repository"] &&
                      (params["repository"]["repository"]["slug"].nil? ||
-                      params["repository"]["repository"]["slug"].empty?)  &&
+                      params["repository"]["repository"]["slug"].empty?) &&
                      !params["repository"]["repository"]["is_slug_auto"]
 
                     flash[:success] = t("slug.autogen_repo_slug")
@@ -109,7 +109,7 @@ class RepositoriesController < ApplicationController
 
                   if AppConfig[:use_human_readable_urls] && params["repository"]["repository"] &&
                      (params["repository"]["repository"]["slug"].nil? ||
-                      params["repository"]["repository"]["slug"].empty?)  &&
+                      params["repository"]["repository"]["slug"].empty?) &&
                      !params["repository"]["repository"]["is_slug_auto"]
 
                     flash[:warning] = t("slug.autogen_repo_slug")

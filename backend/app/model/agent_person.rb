@@ -3,6 +3,7 @@ require_relative 'name_person'
 class AgentPerson < Sequel::Model(:agent_person)
 
   include ASModel
+
   corresponds_to JSONModel(:agent_person)
 
   include ExternalDocuments

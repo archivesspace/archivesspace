@@ -3,6 +3,7 @@ require_relative 'name_corporate_entity'
 class AgentCorporateEntity < Sequel::Model(:agent_corporate_entity)
 
   include ASModel
+
   corresponds_to JSONModel(:agent_corporate_entity)
 
   include ExternalDocuments

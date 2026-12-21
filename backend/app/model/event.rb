@@ -3,6 +3,7 @@ require 'time'
 class Event < Sequel::Model(:event)
 
   include ASModel
+
   corresponds_to JSONModel(:event)
 
   include Agents

@@ -1,5 +1,6 @@
 class Location < Sequel::Model(:location)
   include ASModel
+
   corresponds_to JSONModel(:location)
 
   include ExternalIDs

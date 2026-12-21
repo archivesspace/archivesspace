@@ -1,5 +1,6 @@
 class SubContainer < Sequel::Model(:sub_container)
   include ASModel
+
   corresponds_to JSONModel(:sub_container)
 
   set_model_scope :global

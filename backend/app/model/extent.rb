@@ -1,6 +1,7 @@
 class Extent < Sequel::Model(:extent)
   include ASModel
   include ActiveAssociation
+
   corresponds_to JSONModel(:extent)
 
   set_model_scope :global

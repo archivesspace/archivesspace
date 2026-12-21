@@ -1,11 +1,11 @@
 class ArchivalObjectsController < ApplicationController
   include ApplicationHelper
 
-  set_access_control  "view_repository" => [:index, :show, :models_in_graph],
-                      "update_resource_record" => [:new, :edit, :create, :update, :transfer, :rde, :add_children, :publish, :unpublish, :accept_children, :validate_rows],
-                      "suppress_archival_record" => [:suppress, :unsuppress],
-                      "delete_archival_record" => [:delete],
-                      "manage_repository" => [:defaults, :update_defaults]
+  set_access_control "view_repository" => [:index, :show, :models_in_graph],
+                     "update_resource_record" => [:new, :edit, :create, :update, :transfer, :rde, :add_children, :publish, :unpublish, :accept_children, :validate_rows],
+                     "suppress_archival_record" => [:suppress, :unsuppress],
+                     "delete_archival_record" => [:delete],
+                     "manage_repository" => [:defaults, :update_defaults]
 
   def new
     if params[:duplicate_from_archival_object]
