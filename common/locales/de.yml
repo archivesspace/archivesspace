@@ -1315,6 +1315,7 @@ de:
     note_singlepart: Einteilige Anmerkung
     note_multipart: Mehrteilige Anmerkung
     note_langmaterial: Anmerkung zur Sprache des Archivguts
+    note_langdescription: Anmerkung zur Sprache der Beschreibung
     note_bioghist: Biographie/Historische Anmerkung
     note_outline: Gliederung
     note_text: Text
@@ -2045,6 +2046,9 @@ de:
   note_langmaterial:
     <<: *note_attributes
 
+  note_langdescription:
+    <<: *note_attributes
+
   note_rights_statement:
     <<: *note_attributes
 
@@ -2309,6 +2313,7 @@ de:
     conflicting_record: In Konflikt stehenden Datensatz anzeigen
     subrecord_not_allowed_for_agent_software: Software-Akteure können keine Aufzeichnungskontrolle- 
       oder Beziehungs-Teilaufzeichnungen besitzen
+    notes_are_only_allowed_on_resources: Anmerkungen zur Sprache der Beschreibung sind nur bei Ressourcen zulässig
     ark_format_error: Einer der eingegebenen ARKs war kein gültiger ARK.
     missing_required_subrecord: Unteraufzeichnung ist erforderlich, fehlte aber
     mixed_content_invalid_inline_ead: "Ungültiges EAD-Markup: Verwenden Sie gerade Anführungszeichen (\"\

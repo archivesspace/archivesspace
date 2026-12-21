@@ -61,7 +61,7 @@
           <label class="control-label col-sm-4 text-right"><%= t("note.note_type") %></label>
           <div class="col-sm-4">
             <select class="form-control top-level-note-type">
-              <% unless nested_in_jsonmodel == 'lang_material' %><option></option><% end %>
+              <% unless ['lang_material', 'language_and_script_of_description'].include?(nested_in_jsonmodel) %><option></option><% end %>
               <% model_note_types = all_note_types ? all_note_types : note_types_for(nested_in_jsonmodel || form['jsonmodel_type']) %>
               <% model_note_types.sort_by {|value, hash| hash[:i18n]}.each do |value, hash| %>
                 <option value="<%= hash[:target] %>"><%= hash[:i18n] %></option>
@@ -884,22 +884,24 @@
    langmaterial_note_types = note_types_for(:lang_material)
 %>
 
-<% define_template "note_langmaterial", jsonmodel_definition(:note_langmaterial) do |form| %>
-  <div class="subrecord-form-fields" data-type="note_langmaterial">
-    <h3 class="subrecord-form-heading">
-      <%= t("note.note_langmaterial") %>
-    </h3>
-    <div class="subrecord-form-container">
-      <%= form.hidden_input(:jsonmodel_type, "note_langmaterial") %>
-      <%= form.hidden_input("ingest_problem") %>
-      <%= form.label_and_textfield("persistent_id") %>
-      <%= form.label_and_textfield("label") %>
-      <%= form.hidden_input("type", "langmaterial") %>
-      <%= form.label_and_boolean("publish", {}, user_prefs["publish"]) %>
+<% {"note_langmaterial" => "langmaterial", "note_langdescription" => "langdescription"}.each do |note_jsonmodel, note_type| %>
+  <% define_template note_jsonmodel, jsonmodel_definition(note_jsonmodel.to_sym) do |form| %>
+    <div class="subrecord-form-fields" data-type="<%= note_jsonmodel %>">
+      <h3 class="subrecord-form-heading">
+        <%= t("note.#{note_jsonmodel}") %>
+      </h3>
+      <div class="subrecord-form-container">
+        <%= form.hidden_input(:jsonmodel_type, note_jsonmodel) %>
+        <%= form.hidden_input("ingest_problem") %>
+        <%= form.label_and_textfield("persistent_id") %>
+        <%= form.label_and_textfield("label") %>
+        <%= form.hidden_input("type", note_type) %>
+        <%= form.label_and_boolean("publish", {}, user_prefs["publish"]) %>
 
-      <% form.emit_template("content_items", :required => form.required?('content')) %>
+        <% form.emit_template("content_items", :required => form.required?('content')) %>
+      </div>
     </div>
-  </div>
+  <% end %>
 <% end %>
 
 

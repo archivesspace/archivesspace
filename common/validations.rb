@@ -393,6 +393,27 @@ module JSONModel::Validations
   end
 
 
+  def self.check_lang_description_notes(hash)
+    errors = []
+
+    Array(hash['lang_descriptions']).each_with_index do |entry, i|
+      unless Array(entry['notes']).empty?
+        errors << ["lang_descriptions/#{i}/notes", "notes are only allowed on resources"]
+      end
+    end
+
+    errors
+  end
+
+  [:accession, :digital_object].each do |type|
+    if JSONModel(type)
+      JSONModel(type).add_validation("check_#{type}_lang_description_notes") do |hash|
+        check_lang_description_notes(hash)
+      end
+    end
+  end
+
+
   def self.check_rights_statement(hash)
     errors = []
 

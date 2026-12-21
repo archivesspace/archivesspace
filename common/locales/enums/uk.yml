@@ -74,6 +74,7 @@ uk:
     note_index_item_type: Тип елемента покажчика приміток
     note_index_type: Тип індексу примітки
     note_langmaterial_type: Примітка Мова Тип матеріалів
+    note_langdescription_type: Тип примітки щодо мови опису
     note_orderedlist_enumeration: Примітка перерахування впорядкованого списку
     note_rights_statement_act_type: Тип акта про права на ноти
     note_rights_statement_type: Тип заяви про права на ноти
@@ -1566,6 +1567,7 @@ uk:
       general_context: Загальний контекст
       index: Індекс
       inscription: Напис
+      langdescription: Мова опису
       langmaterial: Мова матеріалів
       legal_status: Правовий статус
       legalstatus: Правовий статус

@@ -33,6 +33,16 @@ module NotesHelper
         }
       }
 
+    elsif jsonmodel_type =~ /language_and_script_of_description/
+
+      note_types = {
+        "langdescription" => {
+          :target => :note_langdescription,
+          :value => "langdescription",
+          :i18n => I18n.t("enumerations._note_types.langdescription", :default => "langdescription")
+        }
+      }
+
     elsif jsonmodel_type =~ /used_language/
 
       note_types = {

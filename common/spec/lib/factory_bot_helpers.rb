@@ -839,6 +839,11 @@ FactoryBot.define do
     is_primary { false }
   end
 
+  factory :json_note_langdescription, class: JSONModel(:note_langdescription) do
+    type { 'langdescription' }
+    content { [generate(:alphanumstr)] }
+  end
+
   factory :json_location_batch_update, class: JSONModel(:location_batch_update) do
     building { generate(:alphanumstr) }
     record_uris { [create(:json_location).uri, create(:json_location).uri] }

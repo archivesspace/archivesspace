@@ -2933,6 +2933,7 @@ de:
     _frontend:
       action:
         add: Beschreibungssprache hinzufügen
+        add_note: Anmerkung zur Sprache der Beschreibung hinzufügen
         make_primary_tooltip: >
           <p>Verwenden Sie diese Option, um anzugeben, welche Sprache und welcher Skriptsatz primär sind.
           Es kann nur eine Sprache als primär festgelegt werden.</p>

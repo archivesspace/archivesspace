@@ -782,6 +782,7 @@ es:
     note_bibliography: Bibliografía
     note_digital_object: Nota de objeto digital
     note_langmaterial: Lenguaje de materiales Nota
+    note_langdescription: Nota de idioma de descripción
     note_bioghist: "Nota de biografía histórica"
     note_citation: Cita
     note_abstract: Resumen
@@ -826,6 +827,9 @@ es:
     <<: *note_attributes
 
   note_langmaterial:
+    <<: *note_attributes
+
+  note_langdescription:
     <<: *note_attributes
 
   note_rights_statement:
@@ -2194,6 +2198,7 @@ es:
 
     subrecord_not_allowed_for_agent_software: Los agentes de software no pueden tener control de 
       registros ni subregistros de relaciones
+    notes_are_only_allowed_on_resources: Las notas de idioma de descripción solo se permiten en fondos
     missing_end_filter_date: Las fechas de inicio y finalización son necesarias para filtrar por 
       fecha. Indique una fecha de finalización.
     missing_start_filter_date: Las fechas de inicio y finalización son necesarias para filtrar por 
