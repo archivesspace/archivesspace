@@ -516,6 +516,14 @@ module ApplicationHelper
     user_can?('view_repository') && !user_can?(update_permission)
   end
 
+  def language_and_script_label(language_and_script)
+    language = t("enumerations.language_iso639_2.#{language_and_script['language']}", default: language_and_script['language'])
+    return language if language_and_script['script'].blank?
+
+    script = t("enumerations.script_iso15924.#{language_and_script['script']}", default: language_and_script['script'])
+    t('language_and_script._frontend.label_with_script', language: language, script: script)
+  end
+
   def has_agent_subrecords?(agent)
     # agent_person has all agent subrecord types so is ideal for finding any potential subrecord
     JSONModel(:agent_person).properties_by_tag('agent_subrecord').map(&:first).map(&:to_sym).find do |subrecord|

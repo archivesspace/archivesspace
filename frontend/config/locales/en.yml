@@ -1215,6 +1215,10 @@ en:
         add: Add Language of Materials
         add_note: Add Language Note
 
+  language_and_script:
+    _frontend:
+      label_with_script: "%{language} (%{script} script)"
+
   linked_agent:
     is_primary: Primary
     _frontend:

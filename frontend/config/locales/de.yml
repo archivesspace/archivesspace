@@ -1387,6 +1387,9 @@ de:
       action:
         add: Sprache der Materialien hinzufügen
         add_note: Anmerkung zu Sprache hinzufügen
+  language_and_script:
+    _frontend:
+      label_with_script: "%{language} (Schrift: %{script})"
   location:
     _frontend:
       messages:

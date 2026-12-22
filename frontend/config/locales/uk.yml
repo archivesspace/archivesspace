@@ -474,6 +474,9 @@ uk:
       action:
         add: Додати мову
         add_note: Додати примітку про мову
+  language_and_script:
+    _frontend:
+      label_with_script: "%{language} (писемність: %{script})"
   export_options:
     include_unpublished: Включити неопубліковані
     include_daos: Включити теги &lt;dao&gt;
