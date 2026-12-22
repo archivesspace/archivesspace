@@ -1,0 +1,17 @@
+<details class="mlc-preview mt-2">
+  <summary class="mlc-preview__toggle">
+    <span class="glyphicon glyphicon-chevron-right mlc-preview__chevron mr-2" aria-hidden="true"></span>
+    <span class="mlc-preview__show"><%= t("lang_description._frontend.preview.show", :language => language) %></span>
+    <span class="mlc-preview__hide"><%= t("lang_description._frontend.preview.hide", :language => language) %></span>
+  </summary>
+  <div class="mlc-preview__panel card mt-2">
+    <div class="card-header d-flex align-items-center justify-content-between py-2">
+      <span class="mlc-preview__language"><%= language %></span>
+      <button type="button" class="btn btn-sm btn-link mlc-preview__copy" data-clipboard-target="#<%= content_id %>" aria-label="<%= t("lang_description._frontend.preview.copy_label", :language => language, :field => field_label) %>">
+        <span class="fa-regular fa-copy mr-1" aria-hidden="true"></span>
+        <span class="mlc-preview__copy-text" data-copy="<%= t("lang_description._frontend.preview.copy") %>" data-copied="<%= t("lang_description._frontend.preview.copied") %>" data-copy-failed="<%= t("lang_description._frontend.preview.copy_failed") %>"><%= t("lang_description._frontend.preview.copy") %></span>
+      </button>
+    </div>
+    <div id="<%= content_id %>" class="card-body mlc-preview__content"><%= content %></div>
+  </div>
+</details>

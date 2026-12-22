@@ -156,6 +156,48 @@ form .form-group {
   }
 }
 
+.mlc-preview {
+  &__toggle {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  &__chevron {
+    font-size: $font-size-sm;
+  }
+
+  &[open] &__chevron {
+    transform: rotate(90deg);
+  }
+
+  &__hide,
+  &[open] &__show {
+    display: none;
+  }
+
+  &[open] &__hide {
+    display: inline;
+  }
+
+  &__language {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-bold;
+    color: $text-muted;
+  }
+
+  &__content {
+    background-color: $gray-100;
+    color: $gray-700;
+    white-space: pre-wrap;
+  }
+}
+
 .form-group.active {
   border-radius: 4px;
   background-color: #fafcff;

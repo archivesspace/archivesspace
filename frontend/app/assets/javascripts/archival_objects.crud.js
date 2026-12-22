@@ -8,6 +8,7 @@
 //= require subrecord.crud
 //= require rights_statements.crud
 //= require form
+//= require mlc_preview
 
 /**
  * Modal for choosing the new Archival Object's parent and position within the

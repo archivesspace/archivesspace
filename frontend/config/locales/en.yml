@@ -1202,6 +1202,13 @@ en:
       The value of this field can change based on the current language of
       description.
     _frontend:
+      preview:
+        show: "Show %{language}"
+        hide: "Hide %{language}"
+        copy: "Copy"
+        copied: "Copied"
+        copy_failed: "Copy failed. Select the text and copy it yourself."
+        copy_label: "Copy %{field} (%{language})"
       action:
         add: Add Language of Description
         add_note: Add Language of Description Note

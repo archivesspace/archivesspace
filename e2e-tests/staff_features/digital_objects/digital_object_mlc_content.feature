@@ -14,9 +14,9 @@ Feature: MLC content display
 
   Scenario Outline: MLC default language preview appears on mlc content fields
     Given the Digital Object is opened in edit mode
-     Then the user sees the MLC default language preview before the "<record_type>" "<field>" label
-      And the user sees the default language preview summary text "SPA"
-      And the default language preview should be present but hidden
+     Then the user sees the MLC default language preview below the "<record_type>" "<field>" field
+      And the MLC default language preview below the "<record_type>" "<field>" field shows "Show SPA"
+      And the MLC default language preview content below the "<record_type>" "<field>" field is hidden
       And the user sees a globe icon on the "<record_type>" "<field>" label
 
         Examples:
@@ -33,7 +33,7 @@ Feature: MLC content display
 
   Scenario Outline: MLC badge does not appear in read mode
     Given the Digital Object is opened in the view mode
-     Then the user should not see the MLC default language preview before the "<record_type>" "<field>" label
+     Then the user should not see the MLC default language preview below the "<record_type>" "<field>" field
       And the user should not see a globe icon on the "<record_type>" "<field>" label
 
         Examples:

@@ -647,30 +647,48 @@ Then 'the {string} page is displayed' do |string|
   end
 end
 
-Then('the user sees the MLC default language preview before the {string} {string} label') do |record_type, field|
-  label = find("label[for*='#{record_type}_#{field}_']")
-  field_container = label.ancestor('.form-group')
-  badge = field_container.find(:xpath, "preceding-sibling::div[contains(@class, 'mt-1')][1]")
-  expect(badge).to have_css('details summary', text: 'SPA')
+def mlc_preview_field_group(record_type, field)
+  find("label[for*='#{record_type}_#{field}_']").ancestor('.form-group')
 end
 
-Then('the user should not see the MLC default language preview before the {string} {string} label') do |record_type, field|
-  if page.has_css?("label[for*='#{record_type}_#{field}']")
-    label = find("label[for*='#{record_type}_#{field}']")
-    field_container = label.ancestor('.form-group')
-    expect(field_container).not_to have_xpath("preceding-sibling::div[contains(@class, 'mt-1')][1]")
-  else
-    # field is blank and not rendered in view mode, so no preview to check for
-    true
-  end
+def mlc_preview(record_type, field)
+  mlc_preview_field_group(record_type, field).find('details.mlc-preview')
 end
 
-Then('the user sees the default language preview summary text {string}') do |summary_text|
-  expect(page).to have_css('details summary', text: summary_text)
+Then('the user sees the MLC default language preview below the {string} {string} field') do |record_type, field|
+  field_group = mlc_preview_field_group(record_type, field)
+  expect(field_group).to have_xpath(".//textarea/following-sibling::details[contains(@class, 'mlc-preview')]")
 end
 
-Then('the default language preview should be present but hidden') do
-  expect(page).to have_css('details p.text-muted', visible: :hidden)
+Then('the user should not see the MLC default language preview below the {string} {string} field') do |record_type, field|
+  # Blank fields are not rendered in view mode, so there is no preview to check for
+  next unless page.has_css?("label[for*='#{record_type}_#{field}_']")
+
+  expect(mlc_preview_field_group(record_type, field)).not_to have_css('details.mlc-preview', visible: :all)
+end
+
+When('the user clicks the MLC default language preview toggle below the {string} {string} field') do |record_type, field|
+  mlc_preview(record_type, field).find('summary').click
+end
+
+When('the user clicks the copy button in the MLC default language preview below the {string} {string} field') do |record_type, field|
+  mlc_preview(record_type, field).find('button.mlc-preview__copy').click
+end
+
+Then('the MLC default language preview below the {string} {string} field shows {string}') do |record_type, field, text|
+  expect(mlc_preview(record_type, field)).to have_css('summary', text: text)
+end
+
+Then('the MLC default language preview content below the {string} {string} field is visible') do |record_type, field|
+  expect(mlc_preview(record_type, field)).to have_css('.mlc-preview__content', visible: true)
+end
+
+Then('the MLC default language preview content below the {string} {string} field is hidden') do |record_type, field|
+  expect(mlc_preview(record_type, field)).to have_css('.mlc-preview__content', visible: :hidden)
+end
+
+Then('the copy button in the MLC default language preview below the {string} {string} field shows {string}') do |record_type, field, text|
+  expect(mlc_preview(record_type, field)).to have_css('button.mlc-preview__copy', exact_text: text)
 end
 
 Then('the user sees a globe icon on the {string} {string} label') do |record_type, field|
