@@ -90,6 +90,11 @@ module SpecHelperMethods
   end
 
 
+  def find_by_mlc_title(model, title)
+    model.where(:id => model.db[model.mlc_table].where(:title => title).select(:"#{model.table_name}_id"))
+  end
+
+
   def create_nobody_user
     user = create(:user, :username => 'nobody')
 

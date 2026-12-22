@@ -91,11 +91,11 @@ describe "Import Digital Objects" do
     )
     if validate_only
       expect(info).to include(I18n.t("bulk_import.could_be", :what => I18n.t("bulk_import.dig")))
-      expect(DigitalObject.where(:title => title).count).to eq(0)
+      expect(find_by_mlc_title(DigitalObject, title).count).to eq(0)
       expect(Event.count).to eq(events_before)
     else
       expect(info).to include(I18n.t("bulk_import.dig_assoc"))
-      expect(DigitalObject.where(:title => title).count).to eq(1)
+      expect(find_by_mlc_title(DigitalObject, title).count).to eq(1)
       expect(Event.count).to eq(events_before + events_created)
     end
   end
@@ -149,7 +149,7 @@ describe "Import Digital Objects" do
     expect(report.rows[0].info).to include(cataloged_success, processed_success)
     expect(Event.count).to eq(events_before + 2)
 
-    digital_objects_created = DigitalObject.where(:title => "Digital Object Title #{@now}").all
+    digital_objects_created = find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").all
     expect(digital_objects_created.count).to eq(1)
 
     digital_object = JSONModel(:digital_object).find(digital_objects_created[0].id)
@@ -221,7 +221,7 @@ describe "Import Digital Objects" do
     expect(created).not_to include('translation missing')
     expect(report.rows[0].info).to include(created)
 
-    digital_objects_created = DigitalObject.where(:title => title).all
+    digital_objects_created = find_by_mlc_title(DigitalObject, title).all
     expect(digital_objects_created.count).to eq(1)
 
     digital_object = JSONModel(:digital_object).find(digital_objects_created[0].id)
@@ -257,7 +257,7 @@ describe "Import Digital Objects" do
     created = I18n.t('bulk_import.event_created', :group => 1, :type => 'cataloged')
     expect(report.rows[0].info).to include(created)
 
-    digital_object = JSONModel(:digital_object).find(DigitalObject.where(:title => title).first.id)
+    digital_object = JSONModel(:digital_object).find(find_by_mlc_title(DigitalObject, title).first.id)
     event = JSONModel(:event).find_by_uri(digital_object['linked_events'][0]['ref'])
     expect(event['outcome']).to be_nil
     expect(event['outcome_note']).to eq(outcome_note)
@@ -299,7 +299,7 @@ describe "Import Digital Objects" do
     expect(info.join("\n")).not_to match(/\bgroup 4\b/)
     expect(Event.count).to eq(events_before + 2)
 
-    digital_object = JSONModel(:digital_object).find(DigitalObject.where(:title => title).first.id)
+    digital_object = JSONModel(:digital_object).find(find_by_mlc_title(DigitalObject, title).first.id)
     expect(digital_object['linked_events'].length).to eq(2)
     event_types = digital_object['linked_events'].map { |link|
       JSONModel(:event).find_by_uri(link['ref'])['event_type']
@@ -440,7 +440,7 @@ describe "Import Digital Objects" do
     sibling_created = I18n.t('bulk_import.event_created', :group => 1, :type => 'cataloged')
     failed_created = I18n.t('bulk_import.event_created', :group => 3, :type => 'processed')
     later_created = I18n.t('bulk_import.event_created', :group => 10, :type => 'capture')
-    digital_objects = DigitalObject.where(:title => title).all
+    digital_objects = find_by_mlc_title(DigitalObject, title).all
     digital_object = digital_objects.empty? ? nil : JSONModel(:digital_object).find(digital_objects[0].id)
     archival_object = JSONModel(:archival_object).find(@archival_object.id)
     events = if digital_object
@@ -697,7 +697,7 @@ describe "Import Digital Objects" do
     end
 
     def digital_object_for(title)
-      records = DigitalObject.where(:title => title).all
+      records = find_by_mlc_title(DigitalObject, title).all
       return nil if records.empty?
 
       JSONModel(:digital_object).find(records[0].id)
@@ -785,7 +785,7 @@ describe "Import Digital Objects" do
         expect(messages[:info]).to include(
           I18n.t("bulk_import.event_created", :group => 1, :type => "cataloged")
         )
-        expect(DigitalObject.where(:title => title).count).to eq(1)
+        expect(find_by_mlc_title(DigitalObject, title).count).to eq(1)
         expect(Event.count).to eq(result[:events_before] + 1)
         expect_single_date(event && event["date"], :begin_value => "1999", :label => "other")
       end
@@ -806,7 +806,7 @@ describe "Import Digital Objects" do
       aggregate_failures do
         expect(result[:report].terminal_error).to be_nil
         expect(messages[:errors]).to eq([])
-        expect(DigitalObject.where(:title => title).count).to eq(1)
+        expect(find_by_mlc_title(DigitalObject, title).count).to eq(1)
         expect_single_date(event && event["date"], :begin_value => "1999-03", :label => "other")
       end
     end
@@ -845,7 +845,7 @@ describe "Import Digital Objects" do
       aggregate_failures do
         expect(result[:report].terminal_error).to be_nil, result[:report].terminal_error.inspect
         expect(messages[:errors]).to eq([])
-        expect(DigitalObject.where(:title => title).count).to eq(1)
+        expect(find_by_mlc_title(DigitalObject, title).count).to eq(1)
         expect_single_date(event && event["date"], :begin_value => "2012-08-09", :label => "creation")
       end
     end
@@ -873,7 +873,7 @@ describe "Import Digital Objects" do
         expect(messages[:info]).to include(
           I18n.t("bulk_import.event_created", :group => 4, :type => "processed")
         )
-        expect(DigitalObject.where(:title => title).count).to eq(1)
+        expect(find_by_mlc_title(DigitalObject, title).count).to eq(1)
         expect_single_date(event && event["date"], :begin_value => "1988", :label => "creation")
       end
     end
@@ -945,12 +945,12 @@ describe "Import Digital Objects" do
         expect(expected_error).not_to include("translation missing")
         expect(undated_info).to include(I18n.t("bulk_import.dig_assoc"))
         expect(undated_info).not_to include(failed_created)
-        expect(DigitalObject.where(:title => undated_title).count).to eq(1)
+        expect(find_by_mlc_title(DigitalObject, undated_title).count).to eq(1)
         expect(instance_links).to include(["digital_object", undated_object && undated_object.uri])
         expect(undated_object && undated_object["linked_events"]).to eq([])
         expect(dated_errors).to eq([])
         expect(dated_info).to include(dated_created)
-        expect(DigitalObject.where(:title => dated_title).count).to eq(1)
+        expect(find_by_mlc_title(DigitalObject, dated_title).count).to eq(1)
         expect(instance_links).to include(["digital_object", dated_object && dated_object.uri])
         expect_single_date(dated_event && dated_event["date"], :begin_value => "2001-04-05", :label => "other")
         expect(Event.count).to eq(result[:events_before] + 1)
@@ -987,7 +987,7 @@ describe "Import Digital Objects" do
         )
         expect(messages[:info]).not_to include(created)
         expect(DigitalObject.count).to eq(digital_objects_before)
-        expect(DigitalObject.where(:title => title).count).to eq(0)
+        expect(find_by_mlc_title(DigitalObject, title).count).to eq(0)
         expect(Event.count).to eq(result[:events_before])
         expect(instances_after).to eq(instances_before)
       end
@@ -1021,7 +1021,7 @@ describe "Import Digital Objects" do
           I18n.t("bulk_import.event_would_be_created", :group => 1, :type => "cataloged")
         )
         expect(DigitalObject.count).to eq(digital_objects_before)
-        expect(DigitalObject.where(:title => title).count).to eq(0)
+        expect(find_by_mlc_title(DigitalObject, title).count).to eq(0)
         expect(Event.count).to eq(result[:events_before])
         expect(instances_after).to eq(instances_before)
       end
@@ -1132,13 +1132,13 @@ describe "Import Digital Objects" do
         expect(rejected_info).not_to include(
           I18n.t("bulk_import.event_created", :group => 1, :type => "cataloged")
         )
-        expect(DigitalObject.where(:title => rejected_title).count).to eq(1)
+        expect(find_by_mlc_title(DigitalObject, rejected_title).count).to eq(1)
         expect(events_for(digital_object_for(rejected_title))).to eq([])
         expect(accepted_errors).to eq([])
         expect(accepted_info).to include(
           I18n.t("bulk_import.event_created", :group => 1, :type => "processed")
         )
-        expect(DigitalObject.where(:title => accepted_title).count).to eq(1)
+        expect(find_by_mlc_title(DigitalObject, accepted_title).count).to eq(1)
         expect(accepted_events.map { |event| event["event_type"] }).to eq(["processed"])
         expect(Event.count).to eq(result[:events_before] + 1)
       end
@@ -1643,7 +1643,7 @@ describe "Import Digital Objects" do
     end
 
     def persisted_event_for(title)
-      records = DigitalObject.where(:title => title).all
+      records = find_by_mlc_title(DigitalObject, title).all
       return [nil, nil] if records.empty?
 
       digital_object = JSONModel(:digital_object).find(records[0].id)
@@ -1843,7 +1843,7 @@ describe "Import Digital Objects" do
         expect(role_errors.length).to eq(1), rejected_errors.inspect
         expect(rejected_errors.join(" ")).not_to include("translation missing")
         expect(rejected_info).not_to include(I18n.t("bulk_import.event_created", :group => 1, :type => "cataloged"))
-        expect(DigitalObject.where(:title => rejected_title).count).to eq(1)
+        expect(find_by_mlc_title(DigitalObject, rejected_title).count).to eq(1)
         expect(persisted_event_for(rejected_title)[1]).to be_nil
         expect(agent_record_count).to eq(agents_before)
         expect(accepted_errors).to eq([])
@@ -2027,7 +2027,7 @@ describe "Import Digital Objects" do
     end
 
     def linked_event_uris(title)
-      digital_object = JSONModel(:digital_object).find(DigitalObject.where(:title => title).first.id)
+      digital_object = JSONModel(:digital_object).find(find_by_mlc_title(DigitalObject, title).first.id)
       digital_object["linked_events"].map { |link| link["ref"] }
     end
 

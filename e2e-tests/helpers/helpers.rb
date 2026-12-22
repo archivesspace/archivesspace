@@ -189,6 +189,10 @@ def ensure_test_accession_exists
   visit "#{STAFF_URL}/accessions/new"
   fill_in 'accession_id_0_', with: 'test_accession'
   fill_in 'accession_title_', with: 'test_accession'
+
+  # Temporary guard until ANW-2772 adds lang description subrecord under all configurations
+  add_lang_description('accession', language: 'English', script: 'Latin') if page.has_css?('#accession_lang_descriptions_')
+
   save_new_record_form
 end
 
@@ -241,8 +245,11 @@ def create_resource(uuid)
   find('#resource_publish_').check
   select 'Class', from: 'resource_level_'
 
+  # Temporary guard until ANW-2772 adds lang description subrecord under all configurations
+  add_lang_description('resource', language: 'English', script: 'Latin') if page.has_css?('#resource_lang_descriptions_')
+
   languages = all('#resource_lang_materials_ .subrecord-form-list li')
-  click_on 'Add Language' if languages.length == 0
+  click_on 'Add Language of Materials' if languages.length == 0
   element = find('#resource_lang_materials__0__language_and_script__language_')
   element.send_keys(ORIGINAL_LANGUAGE)
   element.send_keys(:tab)
@@ -291,6 +298,9 @@ def create_digital_object(uuid, publish: false)
   fill_in 'digital_object_digital_object_id_', with: "Digital Object Identifier #{uuid}"
   fill_in 'digital_object_title_', with: "Digital Object Title #{uuid}"
 
+  # Temporary guard until ANW-2772 adds lang description subrecord under all configurations
+  add_lang_description('digital_object', language: 'English', script: 'Latin') if page.has_css?('#digital_object_lang_descriptions_')
+
   click_on 'Add Date'
   select 'Single', from: 'digital_object_dates__0__date_type_'
   fill_in 'digital_object_dates__0__begin_', with: '2000-01-01'
@@ -322,8 +332,8 @@ def create_resource_archival_object(uuid)
 
   fill_in 'Repository Processing Note', with: "Repository Processing Note #{@uuid}"
 
-  click_on 'Add Language'
-  within 'li.sort-enabled.initialised' do
+  click_on 'Add Language of Materials'
+  within '#archival_object_lang_materials_ li.sort-enabled.initialised' do
     fill_in 'Language', with: 'English'
     find('.typeahead.typeahead-long.dropdown-menu li.dropdown-item', exact_text: 'English', match: :first).click
     fill_in 'Script', with: 'adlam'
@@ -415,6 +425,23 @@ def expect_record_to_not_be_in_search_results(search_term)
 
   expect(page).to have_css('.alert.alert-info.with-hide-alert', text: 'No records found')
   expect(page).to have_no_css('#tabledSearchResults tbody tr')
+end
+
+def add_lang_description(record_type, language:, script:)
+  within "##{record_type}_lang_descriptions_" do
+    existing = all('li.sort-enabled.initialised')
+    click_on 'Add Language of Description' if existing.empty? || !existing.last.find_field('Language').value.empty?
+
+    within all('li.sort-enabled.initialised').last do
+      fill_in 'Language', with: language
+      find('.typeahead.typeahead-long.dropdown-menu li.dropdown-item', exact_text: language, match: :first).click
+      expect(page).to have_css("##{record_type}_lang_descriptions_ .dropdown-item.active[data-value='#{language}']", visible: false)
+
+      fill_in 'Script', with: script
+      find('.typeahead.typeahead-long.dropdown-menu .dropdown-item', exact_text: script, match: :first).click
+      expect(page).to have_css("##{record_type}_lang_descriptions_ .dropdown-item.active[data-value='#{script}']", visible: false)
+    end
+  end
 end
 
 def form_section(form_title)

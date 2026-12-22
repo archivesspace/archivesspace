@@ -51,6 +51,8 @@ nl:
     agent: Agent
     event_created: "Gebeurtenisgroep %{group} aangemaakt: %{type}"
     event_would_be_created: "Gebeurtenisgroep %{group} zou worden aangemaakt: %{type}"
+  archival_object: &archival_object_attributes
+    lang_materials: Talen van materialen
   reports:
     formats:
       json: JSON
@@ -80,6 +82,7 @@ nl:
     mixed_content_disallowed_tag: "Niet-toegestane HTML-tag gedetecteerd. Om veiligheidsredenen zijn tags
       zoals &lt;script&gt;, &lt;style&gt;, &lt;iframe&gt; en formulierelementen niet toegestaan in velden
       met gemengde inhoud."
+    notes_are_only_allowed_on_resources: Notities bij taal van beschrijving zijn alleen toegestaan bij resources
   repository:
     _singular: Collectiebeherende instelling
     _plural: Collectiebeherende instellingen
@@ -152,3 +155,16 @@ nl:
       event_invalid_agent_record_id: "Gebeurtenisgroep %{index}, veld %{field}, moet een numerieke ID of een volledige agent-URI zijn: '%{value}'"
       event_invalid_controlled_value: "Gebeurtenisgroep %{index}, veld %{field}, is geen waarde uit de bijbehorende lijst met gecontroleerde waarden: '%{value}'"
       event_agent_not_found: "Gebeurtenisgroep %{index}, veld %{field}, komt niet overeen met een bestaande agent: '%{value}'"
+  lang_description: &lang_description
+    _plural: Talen van beschrijving
+    _singular: Taal van beschrijving
+    is_primary: Hoofdtaal
+    language: Taal
+    script: Script
+  language_and_script_of_description:
+    <<: *lang_description
+  lang_material: &lang_material_attributes
+    _plural: Talen van materialen
+    _singular: Taal van het materiaal
+  note:
+    note_langdescription: Notitie bij taal van beschrijving

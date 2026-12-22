@@ -782,6 +782,7 @@ es:
     note_bibliography: Bibliografía
     note_digital_object: Nota de objeto digital
     note_langmaterial: Lenguaje de materiales Nota
+    note_langdescription: Nota de idioma de descripción
     note_bioghist: "Nota de biografía histórica"
     note_citation: Cita
     note_abstract: Resumen
@@ -826,6 +827,9 @@ es:
     <<: *note_attributes
 
   note_langmaterial:
+    <<: *note_attributes
+
+  note_langdescription:
     <<: *note_attributes
 
   note_rights_statement:
@@ -1013,8 +1017,8 @@ es:
     _singular: Extensión
 
   lang_material: &lang_material_attributes
-    _plural: Idiomas
-    _singular: Idioma
+    _plural: Lenguajes de los materiales
+    _singular: Idioma del material
 
   language_and_script:
     <<: *lang_material_attributes
@@ -1487,7 +1491,7 @@ es:
     dates_tooltip: |
       <p>SUBREGISTRO CONDICIONAL REQUERIDO. Un objeto de archivo debe tener un título o un subregistro de fecha.</p>
     extents: Extensiones
-    lang_materials: Idiomas
+    lang_materials: Lenguajes de los materiales
     ref_id_auto_generation_message: "--generado automáticamente al guardar..."
     component_id: Identificador único de componente
     component_id_tooltip: |
@@ -2194,6 +2198,7 @@ es:
 
     subrecord_not_allowed_for_agent_software: Los agentes de software no pueden tener control de 
       registros ni subregistros de relaciones
+    notes_are_only_allowed_on_resources: Las notas de idioma de descripción solo se permiten en fondos
     missing_end_filter_date: Las fechas de inicio y finalización son necesarias para filtrar por 
       fecha. Indique una fecha de finalización.
     missing_start_filter_date: Las fechas de inicio y finalización son necesarias para filtrar por 
@@ -3296,3 +3301,11 @@ es:
     edit: Editar ARK
   container_profile:
     title: "%{name} [%{depth}d, %{height}h, %{width}w %{dimension_units}] extensión medida por %{extent_dimension}"
+  lang_description: &lang_description
+    _plural: Lenguajes de descripción
+    _singular: Idioma de descripción
+    is_primary: Idioma principal
+    language: Idioma
+    script: Guion
+  language_and_script_of_description:
+    <<: *lang_description

@@ -19,6 +19,15 @@ describe 'Thumbnails::FromRepresentativeInstance' do
       expect(thumbnail).not_to have_key('link_url')
     end
 
+    it "falls back to the title in the digital object's primary language for the caption" do
+      digital_object = digital_object_with([image_file_version(:is_display_thumbnail => true)],
+                                           :title => 'Titre en français',
+                                           :lang_descriptions => [{'language' => 'fre', 'script' => 'Latn', 'is_primary' => true}])
+      record = create(factory, :instances => [representative_instance(digital_object)])
+
+      expect(thumbnail_for(model, record)['caption']).to eq('Titre en français')
+    end
+
     it 'shows the generic icon of the representative digital object (ANW-3009)' do
       digital_object = digital_object_with([link_file_version(:is_display_link => true)])
       record = create(factory, :instances => [representative_instance(digital_object)])
@@ -73,6 +82,21 @@ describe 'Thumbnails::FromRepresentativeInstance' do
         record = create(factory, :instances => [representative_instance(digital_object)])
 
         expect(thumbnail_for(model, record)['caption']).to eq(DigitalObjectComponent.to_jsonmodel(component.id)['display_string'])
+      end
+
+      it "falls back to the display string in the digital object's primary language for the component caption" do
+        digital_object = digital_object_with([], :lang_descriptions => [{'language' => 'fre', 'script' => 'Latn', 'is_primary' => true}])
+        component = component_of(digital_object, [image_file_version(:is_display_thumbnail => true)])
+        mlc = DigitalObjectComponent.db[:digital_object_component_mlc].filter(:digital_object_component_id => component.id)
+        french = DigitalObject[digital_object.id].language_and_script_of_description.first
+        mlc.update(:display_string => 'Default language page')
+        DigitalObjectComponent.db[:digital_object_component_mlc].insert(:digital_object_component_id => component.id,
+                                                                        :language_id => french.language_id,
+                                                                        :script_id => french.script_id,
+                                                                        :display_string => 'Page en français')
+        record = create(factory, :instances => [representative_instance(digital_object)])
+
+        expect(thumbnail_for(model, record)['caption']).to eq('Page en français')
       end
 
       it 'prefers the component image over the generic icon of the digital object' do

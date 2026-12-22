@@ -74,6 +74,7 @@ es:
     note_index_item_type: Tipo de elemento de índice Nota
     note_index_type: Tipo de índice Nota
     note_langmaterial_type: Idioma de la nota del tipo de materiales
+    note_langdescription_type: Tipo de nota de idioma de descripción
     note_multipart_type: Nota tipo multiparte
     note_orderedlist_enumeration: Nota ordenada (enumeración)
     note_rights_statement_act_type: Nota de Derechos de Declaración Tipo de Ley
@@ -1556,6 +1557,7 @@ es:
       general_context: Contexto general
       index: Índice
       inscription: Nota de inscripción
+      langdescription: Idioma de descripción
       langmaterial: Nota de idioma de materiales
       legal_status: Estatus legal
       legalstatus: Nota de situación jurídica
@@ -1580,6 +1582,8 @@ es:
       summary: Nota de resumen
       userestrict: Nota de restricciones de uso
     note_digital_object_type:
+      <<: *note_type_definitions
+    note_langdescription_type:
       <<: *note_type_definitions
     note_langmaterial_type:
       <<: *note_type_definitions

@@ -321,4 +321,78 @@ describe 'Resource model' do
     end
   end
 
+  it_behaves_like "a record with valid languages of description subrecords", :json_resource, Resource
+
+  describe "language of description notes" do
+    let(:note) { build(:json_note_langdescription, :content => ["Described in English."]) }
+
+    let(:resource) do
+      create_resource(:lang_descriptions => [
+        build(:json_language_and_script_of_description, :is_primary => true, :notes => [note]),
+      ])
+    end
+
+    it "saves a note on a language of description" do
+      saved_note = Resource.to_jsonmodel(resource.id)['lang_descriptions'][0]['notes'][0]
+
+      expect(saved_note['jsonmodel_type']).to eq('note_langdescription')
+      expect(saved_note['content']).to eq(["Described in English."])
+      expect(saved_note['persistent_id']).not_to be_nil
+    end
+
+    it "allows a language of description without a note" do
+      resource = create_resource(:lang_descriptions => [
+        build(:json_language_and_script_of_description, :is_primary => true),
+      ])
+
+      expect(Resource.to_jsonmodel(resource.id)['lang_descriptions'][0]['notes']).to eq([])
+    end
+
+    it "rejects a second note on a language of description" do
+      json = build(:json_resource, :lang_descriptions => [
+        build(:json_language_and_script_of_description,
+              :is_primary => true,
+              :notes => [note, build(:json_note_langdescription)]),
+      ])
+
+      expect {
+        Resource.create_from_json(json)
+      }.to raise_error(JSONModel::ValidationException)
+    end
+
+    it "gives each language of description its own note" do
+      resource = create_resource(:lang_descriptions => [
+        build(:json_language_and_script_of_description, :language => 'eng', :is_primary => true,
+              :notes => [build(:json_note_langdescription, :content => ["English note"])]),
+        build(:json_language_and_script_of_description, :language => 'spa',
+              :notes => [build(:json_note_langdescription, :content => ["Spanish note"])]),
+      ])
+
+      notes_by_language = Resource.to_jsonmodel(resource.id)['lang_descriptions'].to_h {|ld|
+        [ld['language'], ld['notes'][0]['content']]
+      }
+
+      expect(notes_by_language).to eq('eng' => ["English note"], 'spa' => ["Spanish note"])
+    end
+
+    it "deletes the note along with the resource" do
+      entry_ids = LanguageAndScriptOfDescription.filter(:resource_id => resource.id).select_map(:id)
+
+      resource.delete
+
+      expect(Resource[resource.id]).to be_nil
+      expect(Note.filter(:language_and_script_of_description_id => entry_ids).count).to eq(0)
+    end
+
+    it "keeps the note and its persistent id when the resource is saved again" do
+      json = Resource.to_jsonmodel(resource.id)
+      persistent_id = json['lang_descriptions'][0]['notes'][0]['persistent_id']
+
+      Resource[resource.id].update_from_json(json)
+
+      saved_note = Resource.to_jsonmodel(resource.id)['lang_descriptions'][0]['notes'][0]
+      expect(saved_note['content']).to eq(["Described in English."])
+      expect(saved_note['persistent_id']).to eq(persistent_id)
+    end
+  end
 end

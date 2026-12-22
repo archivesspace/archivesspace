@@ -48,6 +48,8 @@ he:
     agent: סוכן
     event_created: "קבוצת אירוע %{group} נוצרה: %{type}"
     event_would_be_created: "קבוצת אירוע %{group} תיווצר: %{type}"
+  archival_object: &archival_object_attributes
+    lang_materials: שפות של חומרים
   reports:
     formats:
       json: JSON
@@ -107,3 +109,14 @@ he:
       event_invalid_agent_record_id: "קבוצת אירוע %{index}, שדה %{field}, חייב להיות מזהה מספרי או URI מלא של סוכן: '%{value}'"
       event_invalid_controlled_value: "קבוצת אירוע %{index}, שדה %{field}, אינו ערך ברשימת הערכים המבוקרים שלו: '%{value}'"
       event_agent_not_found: "קבוצת אירוע %{index}, שדה %{field}, אינו תואם לסוכן קיים: '%{value}'"
+  lang_description: &lang_description
+    _plural: שפות תיאור
+    _singular: שפת התיאור
+    is_primary: שפה ראשית
+    language: שָׂפָה
+    script: תַסרִיט
+  language_and_script_of_description:
+    <<: *lang_description
+  lang_material: &lang_material_attributes
+    _plural: שפות של חומרים
+    _singular: שפת החומר

@@ -51,8 +51,8 @@ de:
       action:
         add: Datum hinzufügen
   lang_material: &lang_material_attributes
-    _plural: Sprachen
-    _singular: Sprache
+    _plural: Sprachen der Materialien
+    _singular: Sprache des Materials
   custom_report_template:
     name: Name
     limit: Grenze
@@ -1315,6 +1315,7 @@ de:
     note_singlepart: Einteilige Anmerkung
     note_multipart: Mehrteilige Anmerkung
     note_langmaterial: Anmerkung zur Sprache des Archivguts
+    note_langdescription: Anmerkung zur Sprache der Beschreibung
     note_bioghist: Biographie/Historische Anmerkung
     note_outline: Gliederung
     note_text: Text
@@ -1689,7 +1690,7 @@ de:
     dates_tooltip: "<p>BEDINGT ERFORDERLICHER TEILRECORD. Ein Archiv-Objekt muss entweder eine Titel-
       oder eine Datums-Teilaufzeichnung haben.</p>\n"
     extents: Umfänge
-    lang_materials: Sprachen
+    lang_materials: Sprachen der Materialien
     ref_id_auto_generation_message: -- wird beim Speichern automatisch erzeugt --
     component_id: Eindeutiger Bezeichner der Komponente
     component_id_tooltip: "<p>Gibt eine eindeutige ID im Kontext der Ressourcenbeschreibung für den Komponententeil
@@ -2045,6 +2046,9 @@ de:
   note_langmaterial:
     <<: *note_attributes
 
+  note_langdescription:
+    <<: *note_attributes
+
   note_rights_statement:
     <<: *note_attributes
 
@@ -2309,6 +2313,7 @@ de:
     conflicting_record: In Konflikt stehenden Datensatz anzeigen
     subrecord_not_allowed_for_agent_software: Software-Akteure können keine Aufzeichnungskontrolle- 
       oder Beziehungs-Teilaufzeichnungen besitzen
+    notes_are_only_allowed_on_resources: Anmerkungen zur Sprache der Beschreibung sind nur bei Ressourcen zulässig
     ark_format_error: Einer der eingegebenen ARKs war kein gültiger ARK.
     missing_required_subrecord: Unteraufzeichnung ist erforderlich, fehlte aber
     mixed_content_invalid_inline_ead: "Ungültiges EAD-Markup: Verwenden Sie gerade Anführungszeichen (\"\
@@ -3065,3 +3070,11 @@ de:
       und digital_object_component-Aufzeichnungen angehängt sind. Da dieser Job über alle Aufbewahrungsorte
       hinweg funktioniert, ist er auf Benutzer mit <b>nur Systemadministratorrechten</b> beschränkt.\n"
     dry_run: Probelauf?
+  lang_description: &lang_description
+    _plural: Sprachen der Beschreibung
+    _singular: Sprache der Beschreibung
+    is_primary: Muttersprache
+    language: Sprache
+    script: Skript
+  language_and_script_of_description:
+    <<: *lang_description

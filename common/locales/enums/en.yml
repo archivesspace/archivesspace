@@ -73,6 +73,7 @@ en:
     note_digital_object_type: Note Digital Object Type
     note_index_item_type: Note Index Item Type
     note_index_type: Note Index Type
+    note_langdescription_type: Note Language of Description Type
     note_langmaterial_type: Note Language of Materials Type
     note_multipart_type: Note Multipart Type
     note_orderedlist_enumeration: Note Orderedlist Enumeration
@@ -1568,6 +1569,7 @@ en:
       general_context: General Context
       index: Index
       inscription: Inscription
+      langdescription: Language of Description
       langmaterial: Language of Materials
       legal_status: Legal Status
       legalstatus: Legal Status
@@ -1592,6 +1594,8 @@ en:
       summary: Summary
       userestrict: Conditions Governing Use
     note_digital_object_type:
+      <<: *note_type_definitions
+    note_langdescription_type:
       <<: *note_type_definitions
     note_langmaterial_type:
       <<: *note_type_definitions

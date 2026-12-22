@@ -118,7 +118,7 @@ describe "Import Digital Objects" do
     expect(report.rows[0].archival_object_id).to eq @archival_object.uri
     expect(report.rows[0].archival_object_display).to include @archival_object.title
 
-    digital_objects_created = DigitalObject.where(:title => "Digital Object Title #{@now}").all
+    digital_objects_created = find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").all
     expect(digital_objects_created.count).to eq 1
 
     expect(digital_objects_created[0]).to have_attributes(
@@ -214,7 +214,7 @@ describe "Import Digital Objects" do
     expect(report.rows[0].archival_object_id).to eq @archival_object.uri
     expect(report.rows[0].archival_object_display).to include @archival_object.title
 
-    digital_objects_created = DigitalObject.where(:title => "Digital Object Title #{@now}").all
+    digital_objects_created = find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").all
     expect(digital_objects_created.count).to eq 1
 
     expect(digital_objects_created[0]).to have_attributes(
@@ -293,7 +293,7 @@ describe "Import Digital Objects" do
     expect(report.rows[0].archival_object_id).to eq @archival_object.uri
     expect(report.rows[0].archival_object_display).to include @archival_object.title
 
-    digital_objects_created = DigitalObject.where(:title => "Digital Object Title #{@now}").all
+    digital_objects_created = find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").all
     expect(digital_objects_created.count).to eq 1
 
     expect(digital_objects_created[0]).to have_attributes(
@@ -365,7 +365,7 @@ describe "Import Digital Objects" do
     expect(report.rows[0].archival_object_id).to eq @archival_object.uri
     expect(report.rows[0].archival_object_display).to include @archival_object.title
 
-    digital_objects_created = DigitalObject.where(:title => "Digital Object Title #{@now}").all
+    digital_objects_created = find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").all
     expect(digital_objects_created.count).to eq 1
 
     expect(digital_objects_created[0]).to have_attributes(
@@ -413,7 +413,7 @@ describe "Import Digital Objects" do
     expect(report.rows[0].archival_object_id).to eq @archival_object.uri
     expect(report.rows[0].archival_object_display).to include @archival_object.title
 
-    digital_objects_created = DigitalObject.where(:title => "Digital Object Title #{@now}").all
+    digital_objects_created = find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").all
     expect(digital_objects_created.count).to eq 1
     expect(digital_objects_created[0]).to have_attributes(
       title: "Digital Object Title #{@now}",
@@ -463,7 +463,7 @@ describe "Import Digital Objects" do
     expect(report.terminal_error).to eq(nil)
     expect(report.rows[0].errors).to eq([])
 
-    digital_objects_created = DigitalObject.where(:title => "Digital Object Title #{@now}").all
+    digital_objects_created = find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").all
     expect(digital_objects_created.count).to eq 1
 
     digital_object_created = JSONModel(:digital_object).find(digital_objects_created[0].id)
@@ -497,7 +497,7 @@ describe "Import Digital Objects" do
     expect(report.terminal_error).to eq(nil)
     expect(report.rows[0].errors).to eq([])
 
-    digital_objects_created = DigitalObject.where(:title => "Digital Object Title #{@now}").all
+    digital_objects_created = find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").all
     expect(digital_objects_created.count).to eq 1
 
     digital_object_created = JSONModel(:digital_object).find(digital_objects_created[0].id)
@@ -559,7 +559,7 @@ describe "Import Digital Objects" do
     expect(report.terminal_error).to eq(nil)
     expect(report.rows[0].errors).to eq([])
 
-    digital_objects_created = DigitalObject.where(:title => "Digital Object Title #{@now}").all
+    digital_objects_created = find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").all
     expect(digital_objects_created.count).to eq 1
 
     digital_object_created = JSONModel(:digital_object).find(digital_objects_created[0].id)
@@ -609,7 +609,7 @@ describe "Import Digital Objects" do
     report = ImportDigitalObjects.new(opts[:filepath], "csv", @current_user, opts).run
 
     expect(report.terminal_error).to eq(nil)
-    expect(DigitalObject.where(:title => "Digital Object Title #{@now}").all.count).to eq 1
+    expect(find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").all.count).to eq 1
   end
 
   it 'successfully creates and assigns a digital object to an existing archival object' do
@@ -661,7 +661,7 @@ describe "Import Digital Objects" do
     expect(report.rows[0].archival_object_id).to eq @archival_object.uri
     expect(report.rows[0].archival_object_display).to include @archival_object.title
 
-    digital_objects_created = DigitalObject.where(:title => "Digital Object Title #{@now}").all
+    digital_objects_created = find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").all
     expect(digital_objects_created.count).to eq 1
 
     # Find level_id
@@ -735,7 +735,7 @@ describe "Import Digital Objects" do
         digital_object_count_after = ::DigitalObject.count
         expect(digital_object_count_after).to eq digital_object_count_before + 1
 
-        digital_objects_created = DigitalObject.where(:title => "Digital Object Title #{@now}").all
+        digital_objects_created = find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").all
         expect(digital_objects_created.count).to eq 1
         digital_object = ::DigitalObject.to_jsonmodel(digital_objects_created[0].id)
 
@@ -798,7 +798,7 @@ describe "Import Digital Objects" do
         digital_object_count_after = ::DigitalObject.count
         expect(digital_object_count_after).to eq digital_object_count_before + 1
 
-        digital_objects_created = DigitalObject.where(:title => "Digital Object Title #{@now}").all
+        digital_objects_created = find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").all
         expect(digital_objects_created.count).to eq 1
         digital_object = ::DigitalObject.to_jsonmodel(digital_objects_created[0].id)
 
@@ -977,7 +977,7 @@ describe "Import Digital Objects" do
         digital_object_count_after = ::DigitalObject.count
         expect(digital_object_count_after).to eq digital_object_count_before + 1
 
-        digital_objects_created = DigitalObject.where(:title => "Digital Object Title #{@now}").all
+        digital_objects_created = find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").all
         expect(digital_objects_created.count).to eq 1
         digital_object = ::DigitalObject.to_jsonmodel(digital_objects_created[0].id)
 
@@ -1039,7 +1039,7 @@ describe "Import Digital Objects" do
         digital_object_count_after = ::DigitalObject.count
         expect(digital_object_count_after).to eq digital_object_count_before + 1
 
-        digital_objects_created = DigitalObject.where(:title => "Digital Object Title #{@now}").all
+        digital_objects_created = find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").all
         expect(digital_objects_created.count).to eq 1
         digital_object = ::DigitalObject.to_jsonmodel(digital_objects_created[0].id)
 
@@ -1208,7 +1208,7 @@ describe "Import Digital Objects" do
         digital_object_count_after = ::DigitalObject.count
         expect(digital_object_count_after).to eq digital_object_count_before + 1
 
-        digital_objects_created = DigitalObject.where(:title => "Digital Object Title #{@now}").all
+        digital_objects_created = find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").all
         expect(digital_objects_created.count).to eq 1
         digital_object = ::DigitalObject.to_jsonmodel(digital_objects_created[0].id)
 
@@ -1262,7 +1262,7 @@ describe "Import Digital Objects" do
         digital_object_count_after = ::DigitalObject.count
         expect(digital_object_count_after).to eq digital_object_count_before + 1
 
-        digital_objects_created = DigitalObject.where(:title => "Digital Object Title #{@now}").all
+        digital_objects_created = find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").all
         expect(digital_objects_created.count).to eq 1
         digital_object = ::DigitalObject.to_jsonmodel(digital_objects_created[0].id)
 
@@ -1674,7 +1674,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to eq([])
 
       digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
+        find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").first.id)
       expect(digital_object.file_versions.map { |fv| fv['file_uri'] }).to eq(
         ["http://example.com/two", "http://example.com/ten"])
     end
@@ -1730,7 +1730,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to eq([])
 
       digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
+        find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").first.id)
       expect(digital_object.lang_materials.map { |lm| lm['language_and_script']['language'] }).to eq(
         %w[eng fre])
     end
@@ -1745,7 +1745,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to eq([])
 
       digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
+        find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").first.id)
       expect(digital_object.lang_materials.length).to eq 1
       expect(digital_object.lang_materials[0]['language_and_script']['language']).to eq 'eng'
       expect(digital_object.lang_materials[0]['language_and_script']['script']).to be_nil
@@ -1807,7 +1807,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to eq([])
 
       digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
+        find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").first.id)
       expect(digital_object.subjects.length).to eq 2
 
       subjects_by_title = digital_object.subjects.each_with_object({}) do |subject_link, hash|
@@ -1896,7 +1896,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to eq([])
 
       digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
+        find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").first.id)
       expect(digital_object.dates.map { |date| [date['label'], date['begin']] }).to match_array(
         [%w[creation 2000-01-01], %w[broadcast 2010-01-01]])
     end
@@ -1912,7 +1912,7 @@ describe "Import Digital Objects" do
       invalid_date_suffix = I18n.t("bulk_import.error.invalid_date", :what => "x", :date_str => "y").split(". ", 2).last
       expect(report.rows[0].errors.any? { |err| err.end_with?(invalid_date_suffix) }).to be true
       digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
+        find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").first.id)
       expect(digital_object.dates).to eq([])
     end
   end
@@ -1963,7 +1963,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to eq([])
 
       digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
+        find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").first.id)
       expect(digital_object.notes.map { |note| [note['type'], note['content'], note['label']] }).to match_array([
         ['bibliography', ["Bibliography Note content #{@now}"], "Bibliography Note Label #{@now}"],
         ['accessrestrict', ["Digital Object Note content #{@now}"], "Digital Object Note Label #{@now}"],
@@ -2057,7 +2057,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to eq([])
 
       digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
+        find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").first.id)
       expect(linked_agent_summaries(digital_object)).to match_array([
         { :title => "Person one #{@now}", :jsonmodel_type => "agent_person", :role => "creator" },
         { :title => "Family two #{@now}", :jsonmodel_type => "agent_family", :role => "creator" },
@@ -2076,7 +2076,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to eq([])
 
       digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
+        find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").first.id)
       expect(linked_agent_summaries(digital_object)).to match_array([
         { :title => linked.title, :jsonmodel_type => "agent_person", :role => "creator" },
       ])
@@ -2101,7 +2101,7 @@ describe "Import Digital Objects" do
       expect(AgentPerson.count).to eq(original_count + 1)
 
       digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
+        find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").first.id)
       expect(digital_object.linked_agents.map { |link| link['ref'] }.uniq.length).to eq(1)
       expect(linked_agent_summaries(digital_object).map { |summary| summary[:title] }.uniq).to eq([header])
     end
@@ -2130,7 +2130,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to eq([])
 
       digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
+        find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").first.id)
       expect(linked_agent_summaries(digital_object)).to match_array([
         { :title => "Person five #{@now}", :jsonmodel_type => "agent_person", :role => "creator" },
         { :title => "Family ten #{@now}", :jsonmodel_type => "agent_family", :role => "creator" },
@@ -2149,7 +2149,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to eq([])
 
       digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
+        find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").first.id)
       expect(linked_agent_summaries(digital_object)).to match_array([
         { :title => "Corporate five #{@now}", :jsonmodel_type => "agent_corporate_entity", :role => "source" },
       ])
@@ -2165,7 +2165,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to include(
         I18n.t("bulk_import.error.agent_missing_identity", :num => 1))
 
-      expect(DigitalObject.where(:title => "Digital Object Title #{@now}").count).to eq(0)
+      expect(find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").count).to eq(0)
     end
 
     it 'reports a relator-only Agent group instead of silently dropping it' do
@@ -2177,7 +2177,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to include(
         I18n.t("bulk_import.error.agent_missing_identity", :num => 1))
 
-      expect(DigitalObject.where(:title => "Digital Object Title #{@now}").count).to eq(0)
+      expect(find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").count).to eq(0)
     end
 
     it 'reports a missing Agent type instead of silently dropping the group' do
@@ -2190,7 +2190,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to include(
         I18n.t("bulk_import.error.agent_missing_type", :num => 1))
 
-      expect(DigitalObject.where(:title => "Digital Object Title #{@now}").count).to eq(0)
+      expect(find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").count).to eq(0)
     end
 
     it 'reports an unsupported Agent type instead of silently dropping the group' do
@@ -2205,7 +2205,7 @@ describe "Import Digital Objects" do
         I18n.t("bulk_import.error.agent_unsupported_type", :num => 1, :accepted => "family, corporate_entity, person"))
       expect(report.rows[0].errors.join(" ")).not_to include("xyz")
 
-      expect(DigitalObject.where(:title => "Digital Object Title #{@now}").count).to eq(0)
+      expect(find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").count).to eq(0)
     end
 
     it 'accepts uppercase and padded Agent types' do
@@ -2222,7 +2222,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to eq([])
 
       digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
+        find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").first.id)
       expect(linked_agent_summaries(digital_object)).to match_array([
         { :title => "Padded person #{@now}", :jsonmodel_type => "agent_person", :role => "creator" },
         { :title => "Padded corporate #{@now}", :jsonmodel_type => "agent_corporate_entity", :role => "creator" },
@@ -2286,7 +2286,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to eq([])
 
       digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
+        find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").first.id)
       expect(digital_object.extents).to match_array([
         include(
           'portion' => 'part',
@@ -2329,7 +2329,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors).to eq([])
 
       digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
+        find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").first.id)
       expect(digital_object.extents).to match_array([
         include(
           'portion' => 'part',
@@ -2352,7 +2352,7 @@ describe "Import Digital Objects" do
       expect(report.rows[0].errors.any? { |err| err.start_with?(extent_error_prefix) }).to be true
 
       digital_object = ::DigitalObject.to_jsonmodel(
-        DigitalObject.where(:title => "Digital Object Title #{@now}").first.id)
+        find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").first.id)
       expect(digital_object.extents).to eq([])
     end
   end
@@ -2572,7 +2572,7 @@ describe "Import Digital Objects" do
       expect(report.terminal_error).to be_nil
       expect(report.rows[0].errors).to eq([])
 
-      created = DigitalObject.where(:title => "Digital Object Title #{@now}").all
+      created = find_by_mlc_title(DigitalObject, "Digital Object Title #{@now}").all
       expect(created.count).to eq(1)
       digital_object = ::DigitalObject.to_jsonmodel(created.first.id)
       publish_version = digital_object.file_versions.find { |fv| fv["file_uri"] == "http://example.com/publish" }
@@ -2605,7 +2605,7 @@ describe "Import Digital Objects" do
           expect(report.terminal_error).to be_nil
           expect(message).to include(column), message.inspect
           expect(message).to include(REJECTED_BOOLEAN), message.inspect
-          expect(DigitalObject.where(:title => title).count).to eq(0)
+          expect(find_by_mlc_title(DigitalObject, title).count).to eq(0)
         end
       end
     end
@@ -2679,7 +2679,7 @@ describe "Import Digital Objects" do
         expect(report.terminal_error).to be_nil
         expect(message).to include(column), message.inspect
         expect(message).to include("42.5"), message.inspect
-        expect(DigitalObject.where(:title => title).count).to eq(0)
+        expect(find_by_mlc_title(DigitalObject, title).count).to eq(0)
       end
     end
   end

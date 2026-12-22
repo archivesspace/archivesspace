@@ -84,6 +84,13 @@ Given 'the Digital Object is opened in the view mode' do
   visit "#{STAFF_URL}/digital_objects/#{@digital_object_id}"
 end
 
+Given 'a second language of description has been added to the Digital Object' do
+  visit "#{STAFF_URL}/digital_objects/#{@digital_object_id}/edit"
+  add_lang_description('digital_object', language: 'German', script: 'Latin')
+  click_on 'Save'
+  expect(page).to have_css('.alert.alert-success', text: /Digital Object.*updated/i)
+end
+
 Given 'the Digital Object is opened in edit mode' do
   visit "#{STAFF_URL}/digital_objects/#{@digital_object_id}/edit"
   expect(page).to have_selector('h2', visible: true, text: 'Digital Object')
