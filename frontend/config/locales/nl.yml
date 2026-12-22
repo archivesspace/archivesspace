@@ -65,6 +65,9 @@ nl:
     record_identifier: ID-nummer van het record
   agent_identifier:
     identifier_type: Type ID-nummer
+  language_and_script:
+    _frontend:
+      label_with_script: "%{language} (%{script} schrift)"
   used_language:
     _plural: Gebruikte talen
     _singular: Gebruikte taal

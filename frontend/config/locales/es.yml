@@ -1198,6 +1198,10 @@ es:
         add_note: Añadir nota de idioma
     _plural: Idiomas
 
+  language_and_script:
+    _frontend:
+      label_with_script: "%{language} (escritura: %{script})"
+
   linked_agent:
     is_primary: Primario
     _frontend:

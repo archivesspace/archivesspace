@@ -1217,6 +1217,10 @@ ja:
         add_note: 言語注記を追加
     _plural: 言語
 
+  language_and_script:
+    _frontend:
+      label_with_script: "%{language}（%{script}）"
+
   linked_agent:
     is_primary: 主
     _frontend:

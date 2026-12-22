@@ -45,4 +45,19 @@ describe ApplicationHelper do
       expect(html).not_to include('class="token resource"')
     end
   end
+
+  describe '#language_and_script_label' do
+    it 'includes the script' do
+      expect(helper.language_and_script_label('language' => 'eng', 'script' => 'Latn')).to eq('English (Latin script)')
+    end
+
+    it 'omits a missing or blank script' do
+      expect(helper.language_and_script_label('language' => 'eng')).to eq('English')
+      expect(helper.language_and_script_label('language' => 'eng', 'script' => '')).to eq('English')
+    end
+
+    it 'falls back to raw codes' do
+      expect(helper.language_and_script_label('language' => 'xxx', 'script' => 'Xxxx')).to eq('xxx (Xxxx script)')
+    end
+  end
 end

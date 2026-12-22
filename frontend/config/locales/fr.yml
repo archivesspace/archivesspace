@@ -1278,6 +1278,10 @@ fr:
         add_note: Ajouter une note de langue
     _plural: Langues
 
+  language_and_script:
+    _frontend:
+      label_with_script: "%{language} (écriture : %{script})"
+
   linked_agent:
     is_primary: Primaire
     _frontend:
