@@ -2603,6 +2603,8 @@ en:
   report_job:
     report_type: Report Type
     format: Format
+    field_unavailable: "The field '%{field}' is no longer available for %{record_type} and was skipped."
+    sort_field_unavailable: "The sort field '%{field}' is no longer available for %{record_type} and was skipped."
 
   import_job:
     _singular: Import Job

@@ -69,6 +69,10 @@ nl:
       type: Type
       indicator: Indicator
       barcode: Barcode
+  report_job:
+    field_unavailable: "Het veld '%{field}' is niet meer beschikbaar voor %{record_type} en is overgeslagen."
+    sort_field_unavailable: "Het sorteerveld '%{field}' is niet meer beschikbaar voor %{record_type} en is overgeslagen."
+
   states:
     suppressed: Onderdrukt
     deleted: Verwijderd
