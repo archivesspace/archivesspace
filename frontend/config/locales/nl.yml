@@ -96,6 +96,13 @@ nl:
       De waarde van dit veld kan veranderen op basis van de huidige
       beschrijvingstaal.
     _frontend:
+      preview:
+        show: "%{language} tonen"
+        hide: "%{language} verbergen"
+        copy: "Kopiëren"
+        copied: "Gekopieerd"
+        copy_failed: "Kopiëren mislukt. Selecteer de tekst en kopieer deze zelf."
+        copy_label: "%{field} (%{language}) kopiëren"
       action:
         add: Taal van de beschrijving toevoegen
         add_note: Notitie bij taal van beschrijving toevoegen

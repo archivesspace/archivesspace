@@ -2631,6 +2631,13 @@ ja:
     icon: <span class="mlc-icon glyphicon glyphicon-globe"></span>
     mlc_field: このフィールドの値は、現在の説明言語に基づいて変更される可能性があります。
     _frontend:
+      preview:
+        show: "%{language}を表示"
+        hide: "%{language}を非表示"
+        copy: "コピー"
+        copied: "コピーしました"
+        copy_failed: "コピーできませんでした。テキストを選択して手動でコピーしてください。"
+        copy_label: "%{field}（%{language}）をコピー"
       action:
         add: 説明言語を追加
         add_note: 記述の言語注記を追加

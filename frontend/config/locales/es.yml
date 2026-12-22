@@ -2738,6 +2738,13 @@ es:
       El valor de este campo puede cambiar según el idioma actual de
       descripción.
     _frontend:
+      preview:
+        show: "Mostrar %{language}"
+        hide: "Ocultar %{language}"
+        copy: "Copiar"
+        copied: "Copiado"
+        copy_failed: "No se pudo copiar. Seleccione el texto y cópielo manualmente."
+        copy_label: "Copiar %{field} (%{language})"
       action:
         add: Agregar idioma de descripción
         add_note: Agregar nota de idioma de descripción

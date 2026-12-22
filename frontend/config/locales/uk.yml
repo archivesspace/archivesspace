@@ -2664,6 +2664,13 @@ uk:
     icon: <span class="mlc-icon glyphicon glyphicon-globe"></span>
     mlc_field: Значення цього поля може змінюватися залежно від поточної мови опису.
     _frontend:
+      preview:
+        show: "Показати %{language}"
+        hide: "Сховати %{language}"
+        copy: "Копіювати"
+        copied: "Скопійовано"
+        copy_failed: "Не вдалося скопіювати. Виділіть текст і скопіюйте його вручну."
+        copy_label: "Копіювати %{field} (%{language})"
       action:
         add: Додати мову опису
         add_note: Додати примітку щодо мови опису

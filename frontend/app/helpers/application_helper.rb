@@ -138,33 +138,21 @@ module ApplicationHelper
   end
 
   def mlc_textarea_field(form, name, opts = {})
-    if ["edit", "update"].include?(controller.action_name)
-      mlc_textarea do
-        form.label_and_textarea(name, opts.merge({label_opts: mlc_content_badge}))
-      end
-    else
-      form.label_and_textarea(name, opts.merge({label_opts: mlc_content_badge}))
-    end
+    opts = opts.merge({label_opts: mlc_content_badge})
+    return form.label_and_textarea(name, opts) unless edit_mode?
+
+    field = form.textarea(name, form.obj[name] || opts[:default], opts[:field_opts] || {})
+    form.label_with_field(name, field + mlc_preview(form, name), opts)
   end
 
-  def mlc_textarea(&block)
-    return unless edit_mode?
-
-    prepended_html = content_tag(:div, class: "w-100 row mt-1 mr-0 mb-0 ml-0") do
-                        content_tag(:div, "", class: "col-sm-2") +
-                        content_tag(:div, class: "col-sm-9") do
-                          content_tag(:details) do
-                            content_tag(:summary, "SPA", class: "fs-14px") +
-                            content_tag(:p, "Este recurso requiere revisión adicional antes de su publicación. Se recomienda verificar la integridad de los documentos adjuntos. Los materiales fueron digitalizados en enero de dos mil veinticinco. Toda corrección debe ser aprobada por el equipo de archivo.", class: "mt-1 mb-0 fs-14px text-muted")
-                          end
-                        end
-                      end
-
-    main_content = capture(&block)
-
-    concat(prepended_html)
-    concat(main_content)
-    nil
+  # Placeholder language and content until ANW-2968 shows the primary language's values.
+  def mlc_preview(form, name)
+    render_aspace_partial(:partial => "shared/mlc_preview", :locals => {
+      :content_id => "#{form.id_for(name)}_mlc_preview",
+      :field_label => I18n.t(form.i18n_for(name)),
+      :language => "SPA",
+      :content => "Este recurso requiere revisión adicional antes de su publicación. Se recomienda verificar la integridad de los documentos adjuntos. Los materiales fueron digitalizados en enero de dos mil veinticinco. Toda corrección debe ser aprobada por el equipo de archivo."
+    })
   end
 
   def mlc_content_badge

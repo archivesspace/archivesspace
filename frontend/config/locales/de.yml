@@ -2930,6 +2930,13 @@ de:
       Der Wert dieses Feldes kann sich je nach aktueller Beschreibungssprache
       ändern.
     _frontend:
+      preview:
+        show: "%{language} anzeigen"
+        hide: "%{language} ausblenden"
+        copy: "Kopieren"
+        copied: "Kopiert"
+        copy_failed: "Kopieren fehlgeschlagen. Markieren Sie den Text und kopieren Sie ihn selbst."
+        copy_label: "%{field} (%{language}) kopieren"
       action:
         add: Beschreibungssprache hinzufügen
         add_note: Anmerkung zur Sprache der Beschreibung hinzufügen

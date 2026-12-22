@@ -15,9 +15,9 @@ Feature: MLC content display
   Scenario Outline: MLC badge appears on fields marked with mlc_content_badge across form contexts
     Given the Resource is opened in edit mode
       And the user selects the Archival Object in edit mode
-     Then the user sees the MLC default language preview before the "<record_type>" "<field>" label
-      And the user sees the default language preview summary text "SPA"
-      And the default language preview should be present but hidden
+     Then the user sees the MLC default language preview below the "<record_type>" "<field>" field
+      And the MLC default language preview below the "<record_type>" "<field>" field shows "Show SPA"
+      And the MLC default language preview content below the "<record_type>" "<field>" field is hidden
       And the user sees a globe icon on the "<record_type>" "<field>" label
 
         Examples:
@@ -27,7 +27,7 @@ Feature: MLC content display
   Scenario Outline: MLC badge does not appear in read mode
     Given the Resource is opened in the view mode
       And the user selects the Archival Object in view mode
-     Then the user should not see the MLC default language preview before the "<record_type>" "<field>" label
+     Then the user should not see the MLC default language preview below the "<record_type>" "<field>" field
       And the user should not see a globe icon on the "<record_type>" "<field>" label
 
         Examples:

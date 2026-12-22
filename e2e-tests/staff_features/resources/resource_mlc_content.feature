@@ -22,9 +22,9 @@ Feature: MLC content display
 
   Scenario Outline: MLC default language preview appears on mlc content fields
     Given the Resource is opened in edit mode
-     Then the user sees the MLC default language preview before the "<record_type>" "<field>" label
-      And the user sees the default language preview summary text "SPA"
-      And the default language preview should be present but hidden
+     Then the user sees the MLC default language preview below the "<record_type>" "<field>" field
+      And the MLC default language preview below the "<record_type>" "<field>" field shows "Show SPA"
+      And the MLC default language preview content below the "<record_type>" "<field>" field is hidden
       And the user sees a globe icon on the "<record_type>" "<field>" label
 
         Examples:
@@ -40,6 +40,18 @@ Feature: MLC content display
           | resource    | repository_processing_note    |
           | resource    | finding_aid_filing_title      |
 
+  Scenario: MLC default language preview can be expanded, copied, and collapsed
+    Given the Resource is opened in edit mode
+     When the user clicks the MLC default language preview toggle below the "resource" "title" field
+     Then the MLC default language preview below the "resource" "title" field shows "Hide SPA"
+      And the MLC default language preview content below the "resource" "title" field is visible
+     When the user clicks the copy button in the MLC default language preview below the "resource" "title" field
+     Then the copy button in the MLC default language preview below the "resource" "title" field shows "Copied"
+     When the user clicks the MLC default language preview toggle below the "resource" "title" field
+     Then the MLC default language preview below the "resource" "title" field shows "Show SPA"
+     When the user clicks the MLC default language preview toggle below the "resource" "title" field
+     Then the copy button in the MLC default language preview below the "resource" "title" field shows "Copy"
+
   @mlc_enabled
   Scenario: Current Language selector from view mode resource toolbar
     Given a second language of description has been added to the Resource
@@ -50,7 +62,7 @@ Feature: MLC content display
 
   Scenario Outline: MLC badge does not appear in read mode
     Given the Resource is opened in the view mode
-     Then the user should not see the MLC default language preview before the "<record_type>" "<field>" label
+     Then the user should not see the MLC default language preview below the "<record_type>" "<field>" field
       And the user should not see a globe icon on the "<record_type>" "<field>" label
 
         Examples:

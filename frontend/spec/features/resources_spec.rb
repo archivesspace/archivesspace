@@ -2085,6 +2085,61 @@ describe 'Resources', js: true do
         expect(page).to have_field('resource_title_', with: french_title)
       end
     end
+
+    context 'primary language preview' do
+      let(:resource) { create(:resource) }
+      let(:title_group) { find('#resource_title_').ancestor('.form-group') }
+      let(:preview) { title_group.find('details.mlc-preview') }
+
+      before do
+        set_repo @repository
+        login_user(@user)
+        ensure_repository_access
+        select_repository(@repository)
+
+        visit "resources/#{resource.id}/edit"
+        wait_for_ajax
+      end
+
+      it 'appears below the field, collapsed' do
+        expect(title_group).to have_xpath(".//textarea[@id='resource_title_']/following-sibling::details[contains(@class, 'mlc-preview')]")
+        expect(preview).not_to be_matches_css('[open]')
+        expect(preview).to have_css('summary', text: 'Show SPA')
+        expect(preview).not_to have_css('.mlc-preview__content', visible: true)
+      end
+
+      it 'can be expanded and collapsed again' do
+        preview.find('summary').click
+        expect(preview).to have_css('summary', text: 'Hide SPA')
+        expect(preview).to have_css('.mlc-preview__content', visible: true)
+
+        preview.find('summary').click
+        expect(preview).to have_css('summary', text: 'Show SPA')
+        expect(preview).not_to have_css('.mlc-preview__content', visible: true)
+      end
+
+      it 'copies the preview text and says so until the preview is collapsed' do
+        preview.find('summary').click
+        content = preview.find('.mlc-preview__content').text
+
+        copy_button = preview.find('button.mlc-preview__copy')
+        expect(copy_button['aria-label']).to eq('Copy Title (SPA)')
+        copy_button.click
+        expect(copy_button).to have_text('Copied')
+
+        execute_script("var input = document.createElement('input'); input.id = 'mlc_preview_paste'; document.body.appendChild(input);")
+        paste_target = find('#mlc_preview_paste')
+        paste_target.click
+        paste_key = page.driver.browser.capabilities.platform_name =~ /^mac/ ? :command : :control
+        paste_target.send_keys([paste_key, 'v'])
+        expect(page).to have_field('mlc_preview_paste', with: content)
+
+        preview.find('summary').click
+        preview.find('summary').click
+        expect(copy_button).to have_text('Copy')
+        expect(copy_button).not_to have_text('Copied')
+      end
+    end
   end
 
   context 'when multilingual content disabled' do
