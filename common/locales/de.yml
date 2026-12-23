@@ -2923,6 +2923,8 @@ de:
   report_job:
     report_type: Berichtstyp
     format: Format
+    field_unavailable: "Das Feld „%{field}“ ist für %{record_type} nicht mehr verfügbar und wurde übersprungen."
+    sort_field_unavailable: "Das Sortierfeld „%{field}“ ist für %{record_type} nicht mehr verfügbar und wurde übersprungen."
   find_and_replace_job:
     _singular: Auftrag suchen und ersetzen
     find: Zu suchende Zeichenfolge

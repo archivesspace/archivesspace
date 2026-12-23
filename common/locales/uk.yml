@@ -2033,6 +2033,8 @@ uk:
   report_job:
     report_type: Тип звіту
     format: Формат
+    field_unavailable: "Поле «%{field}» більше не доступне для %{record_type}, тому його пропущено."
+    sort_field_unavailable: "Поле сортування «%{field}» більше не доступне для %{record_type}, тому його пропущено."
   import_job:
     _singular: Імпорт завдання
     import_events: Імпортувати події технічного обслуговування?

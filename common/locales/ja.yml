@@ -1698,6 +1698,8 @@ ja:
   report_job:
     report_type: レポートの種類
     format: フォーマット
+    field_unavailable: "フィールド「%{field}」は%{record_type}では利用できなくなったため、スキップされました。"
+    sort_field_unavailable: "並べ替えフィールド「%{field}」は%{record_type}では利用できなくなったため、スキップされました。"
 
   import_job:
     import_events: メンテナンスイベントをインポートしますか？

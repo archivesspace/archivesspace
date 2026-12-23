@@ -2363,6 +2363,8 @@ fr:
   report_job:
     report_type: Type de rapport
     format: Format
+    field_unavailable: "Le champ « %{field} » n’est plus disponible pour %{record_type} et a été ignoré."
+    sort_field_unavailable: "Le champ de tri « %{field} » n’est plus disponible pour %{record_type} et a été ignoré."
 
   import_job:
     import_events: Importer des événements de maintenance?

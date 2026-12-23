@@ -56,6 +56,7 @@ class CustomReport < AbstractReport
     rescue NameError
     end
 
+    report_unavailable_fields(template)
 
     CustomField.fields_for(@record_type).each do |field|
       field_name = field[:name]
@@ -117,11 +118,27 @@ class CustomReport < AbstractReport
 
     @order_field = template['sort_by'] == '' ? nil : template['sort_by']
     if @order_field
-      info['sorted_by'] = (special_translation(@order_field, nil) ||
-        @order_field)
       field = CustomField.get_field_by_name(@record_type, @order_field)
-      @order_field += '_id' if field[:data_type] == 'Enum'
-      @order_field = nil unless @possible_fields.include? @order_field
+      if field
+        info['sorted_by'] = (special_translation(@order_field, nil) ||
+          @order_field)
+        @order_field += '_id' if field[:data_type] == 'Enum'
+        @order_field = nil unless @possible_fields.include? @order_field
+      else
+        job.write_output(I18n.t('report_job.sort_field_unavailable',
+          :field => @order_field, :record_type => info[:custom_record_type]))
+        @order_field = nil
+      end
+    end
+  end
+
+  def report_unavailable_fields(template)
+    template['fields'].each do |field_name, settings|
+      next if CustomField.get_field_by_name(@record_type, field_name)
+      next unless %w[include value values range_start].any? {|key| ASUtils.present?(settings[key])}
+
+      job.write_output(I18n.t('report_job.field_unavailable',
+        :field => field_name, :record_type => info[:custom_record_type]))
     end
   end
 

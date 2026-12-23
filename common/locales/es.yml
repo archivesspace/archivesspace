@@ -2250,6 +2250,8 @@ es:
   report_job:
     report_type: Tipo de informe
     format: Formato
+    field_unavailable: "El campo «%{field}» ya no está disponible para %{record_type} y se ha omitido."
+    sort_field_unavailable: "El campo de ordenación «%{field}» ya no está disponible para %{record_type} y se ha omitido."
 
   import_job:
     import_events: "¿Importar eventos de mantenimiento?"

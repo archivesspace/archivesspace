@@ -280,4 +280,55 @@ describe 'Custom Report Template model' do
     expect(row[:reviewer]).to be_nil
   end
 
+  describe 'a saved template that uses a field that is no longer available' do
+    let(:mock_job) { double('Job', write_output: nil) }
+    let(:title) { "Accession with removed report field #{Time.now.to_i}" }
+    let(:report) do
+      repo = create(:repo, repo_code: "test_removed_field_#{Time.now.to_i}")
+      RequestContext.put(:repo_id, repo.id)
+      JSONModel.set_repository(repo.id)
+
+      create(:json_accession, 'title' => title)
+
+      template_data = {
+        "custom_record_type" => "accession",
+        "fields" => {
+          "title" => { "include" => "1" },
+          "removed_field" => { "include" => "1", "values" => ["eng"] },
+          "unused_removed_field" => {}
+        },
+        "sort_by" => "removed_field"
+      }
+
+      template = JSONModel(:custom_report_template).from_hash({
+        "name" => "Removed Field Test #{Time.now.to_i}",
+        "limit" => 10,
+        "data" => template_data.to_json
+      })
+
+      template_id = CustomReportTemplate.create_from_json(template).id
+
+      CustomReport.new({'template' => template_id.to_s, :repo_id => repo.id}, mock_job, $testdb)
+    end
+
+    it 'still runs without the removed field' do
+      expect(report.query.map { |row| row[:record_title] }).to eq([title])
+    end
+
+    it 'tells the user the removed field was skipped' do
+      report
+
+      expect(mock_job).to have_received(:write_output)
+        .with("The field 'removed_field' is no longer available for Accessions and was skipped.")
+      expect(mock_job).to have_received(:write_output)
+        .with("The sort field 'removed_field' is no longer available for Accessions and was skipped.")
+    end
+
+    it 'says nothing about a removed field the template does not use' do
+      report
+
+      expect(mock_job).not_to have_received(:write_output).with(/unused_removed_field/)
+    end
+  end
+
 end
