@@ -47,6 +47,121 @@ describe "periodic indexer" do
     it "runs and index round" do
       # def run_index_round
     end
+
+    context "when Solr answers an update" do
+      let(:state) { double('state', get_last_mtime: 0) }
+      let(:indexer) { PeriodicIndexer.new(nil, state) }
+      let(:repository_mtime) { Time.at(0) }
+      let(:repository) do
+        record = {'uri' => '/repositories/2', 'repo_code' => 'repo', 'publish' => true}
+        double('repository', id: 2, uri: record['uri'], repo_code: 'repo', publish: true, to_hash: record).tap do |repository|
+          allow(repository).to receive(:[]).with('system_mtime').and_return(repository_mtime.utc.iso8601)
+        end
+      end
+      let(:accession) do
+        build(:json_accession,
+              'uri' => '/repositories/2/accessions/1',
+              'repository' => {'ref' => '/repositories/2', '_resolved' => {'repo_code' => 'repo'}},
+              'instances' => [])
+      end
+
+      before do
+        allow(state).to receive(:get_last_mtime).with('repositories', 'repositories').and_return(Time.now.to_i)
+        allow(state).to receive(:set_last_mtime)
+        allow(indexer).to receive(:login)
+        allow(indexer).to receive(:record_types).and_return([:accession])
+        allow(indexer).to receive(:fetch_records).and_return([accession])
+        allow(indexer).to receive(:handle_deletes)
+        allow(JSONModel(:repository)).to receive(:all).and_return([repository])
+        allow(JSONModel).to receive(:set_repository)
+        allow(JSONModel::HTTP).to receive(:get_json).and_return([1])
+        allow(Log).to receive(:error)
+      end
+
+      def solr_answers(code)
+        allow(indexer).to receive(:do_http_request).and_return(double('response', code: code, body: 'the Solr response'))
+      end
+
+      it "advances the state of the record type when the batch is indexed" do
+        solr_answers('200')
+        expect(state).to receive(:set_last_mtime).with(2, :accession, anything)
+
+        indexer.run_index_round
+      end
+
+      it "keeps the state of the record type and logs the records when the batch fails" do
+        solr_answers('408')
+        expect(state).not_to receive(:set_last_mtime).with(2, :accession, anything)
+        expect(Log).to receive(:error).with(%r{/repositories/2/accessions/1})
+
+        indexer.run_index_round
+      end
+
+      it "advances the state of the record type when Solr rejects a record" do
+        solr_answers('400')
+        expect(state).to receive(:set_last_mtime).with(2, :accession, anything)
+
+        indexer.run_index_round
+      end
+
+      context "when a record cannot be converted" do
+        let(:accessions) do
+          (1..3).map do |id|
+            build(:json_accession,
+                  'uri' => "/repositories/2/accessions/#{id}",
+                  'repository' => {'ref' => '/repositories/2', '_resolved' => {'repo_code' => 'repo'}},
+                  'instances' => [])
+          end
+        end
+        let(:sent) { [] }
+
+        before do
+          allow(indexer).to receive(:fetch_records).and_return(accessions)
+          allow(Log).to receive(:exception)
+          indexer.add_document_prepare_hook {|doc, _record| raise 'bad record' if doc['uri'] == accessions[0].uri }
+        end
+
+        def solr_answers(code)
+          allow(indexer).to receive(:do_http_request) do |_url, request|
+            sent.concat(JSON.parse(request.body_stream.read).map {|doc| doc['uri']}) if request.body_stream
+            double('response', code: code, body: 'the Solr response')
+          end
+        end
+
+        it "indexes the other records one by one" do
+          solr_answers('200')
+          indexer.run_index_round
+
+          expect(sent).to eq([accessions[1].uri, accessions[2].uri])
+        end
+
+        it "stops at the first record that Solr does not index in time" do
+          solr_answers('408')
+          expect(state).not_to receive(:set_last_mtime).with(2, :accession, anything)
+          indexer.run_index_round
+
+          expect(sent).to eq([accessions[1].uri])
+        end
+      end
+
+      context "with an updated repository" do
+        let(:repository_mtime) { Time.now + 60 }
+
+        it "advances the repositories state when the repository is indexed" do
+          solr_answers('200')
+          expect(state).to receive(:set_last_mtime).with('repositories', 'repositories', anything)
+
+          indexer.run_index_round
+        end
+
+        it "keeps the repositories state when the repository is not indexed" do
+          solr_answers('408')
+          expect(state).not_to receive(:set_last_mtime).with('repositories', 'repositories', anything)
+
+          indexer.run_index_round
+        end
+      end
+    end
   end
   describe "index_round_complete" do
     it "determines if the index round is complete" do

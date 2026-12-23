@@ -1066,8 +1066,12 @@ class IndexerCommon
   def do_http_request(url, req)
     req['X-ArchivesSpace-Session'] = @current_session
 
+    timeout = AppConfig[:indexer_solr_timeout_seconds].to_i
+
+    # Net::HTTP has a separate timeout for sending a request, 60 seconds by default
     opts = {
-      :read_timeout => AppConfig[:indexer_solr_timeout_seconds].to_i
+      :read_timeout => timeout,
+      :write_timeout => timeout
     }
 
     ASHTTP.start_uri(url, opts) do |http|
@@ -1280,6 +1284,10 @@ class IndexerCommon
     end
   end
 
+  # Returns false if the records must be tried again, for example after a timeout.
+  #
+  # If Solr rejects the batch because of a record in it, trying again does not
+  # help.  Index the records one by one, and skip the ones that Solr rejects.
   def index_records(records, timing = IndexerTiming.new)
     batch = IndexBatch.new
 
@@ -1287,6 +1295,10 @@ class IndexerCommon
 
     timing.time_block(:conversion_ms) do
       records.each do |record|
+        # Some hooks change the record.  Give them a copy, so that the original
+        # can be converted again if Solr rejects the batch.
+        record = Marshal.load(Marshal.dump(record))
+
         values = record['record']
         uri = record['uri']
 
@@ -1342,12 +1354,23 @@ class IndexerCommon
       end
     end
 
-    index_batch(batch, timing)
+    rejected = false
+    indexed = index_batch(batch, timing) { rejected = true }
 
-    timing
+    return indexed unless rejected
+
+    if records.length == 1
+      Log.error("SolrIndexerError: Solr rejected #{records.first['uri']}. It is not indexed.")
+      return true
+    end
+
+    # Stop at the first failure, so that each record does not wait for a timeout
+    records.none? {|record| index_records([record], timing) == false}
   end
 
 
+  # Returns false if Solr did not accept the batch.  Yields if the reason is the
+  # content of the batch (a 400 response).
   def index_batch(batch, timing = IndexerTiming.new, opts = {})
     timing ||= IndexerTiming.new
 
@@ -1390,6 +1413,7 @@ class IndexerCommon
 
         if response.code != '200'
           Log.error "SolrIndexerError when indexing records: #{response.body}"
+          yield if response.code == '400' && block_given?
           return false
         end
       end

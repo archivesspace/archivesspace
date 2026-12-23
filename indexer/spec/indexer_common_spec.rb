@@ -77,6 +77,74 @@ describe "indexer common" do
     indexer.index_records(records)
   end
 
+  describe "do_http_request" do
+    it "uses the Solr timeout to send a request and to wait for the response" do
+      timeout = AppConfig[:indexer_solr_timeout_seconds].to_i
+      expect(ASHTTP).to receive(:start_uri).with(anything, {:read_timeout => timeout, :write_timeout => timeout})
+
+      indexer.do_http_request(indexer.solr_url, Net::HTTP::Post.new('/update'))
+    end
+
+    it "returns a 408 response when a request cannot be sent in time" do
+      allow(ASHTTP).to receive(:start_uri).and_raise(Net::WriteTimeout)
+
+      response = indexer.do_http_request(indexer.solr_url, Net::HTTP::Post.new('/update'))
+      expect(response.code).to eq('408')
+    end
+  end
+
+  describe "index_records when Solr does not accept a batch" do
+    let(:records) do
+      (1..3).map do |id|
+        uri = "/repositories/2/accessions/#{id}"
+        record = build(:json_accession,
+                       'uri' => uri,
+                       'repository' => {'ref' => '/repositories/2', '_resolved' => {'repo_code' => 'repo'}},
+                       'instances' => [])
+        {'uri' => uri, 'record' => record.to_hash(:raw).merge('display_string' => "Accession #{id}")}
+      end
+    end
+    let(:indexed) { [] }
+
+    # Answers with the code that the block returns for the URIs in the update
+    def solr_answers
+      allow(indexer).to receive(:do_http_request) do |_url, request|
+        uris = request.body_stream ? JSON.parse(request.body_stream.read).map {|doc| doc['uri']} : []
+        code = yield(uris)
+        indexed.concat(uris) if code == '200'
+        double('response', code: code, body: 'the Solr response')
+      end
+    end
+
+    before do
+      allow(Log).to receive(:error)
+    end
+
+    it "indexes the other records of a batch that has a record Solr rejects" do
+      solr_answers {|uris| uris.include?(records[1]['uri']) ? '400' : '200'}
+      expect(Log).to receive(:error).with(/rejected #{records[1]['uri']}\b/).once
+
+      expect(indexer.index_records(records)).to be(true)
+      expect(indexed).to eq([records[0]['uri'], records[2]['uri']])
+    end
+
+    it "stops and returns false when Solr fails while the records are sent one by one" do
+      solr_answers {|uris| uris.length > 1 ? '400' : (uris == [records[1]['uri']] ? '408' : '200')}
+
+      expect(indexer.index_records(records)).to be(false)
+      expect(indexed).to eq([records[0]['uri']])
+    end
+
+    %w(404 408 429 500 503).each do |code|
+      it "returns false and does not send the records one by one for a #{code}" do
+        solr_answers { code }
+        expect(indexer).to receive(:do_http_request).once
+
+        expect(indexer.index_records(records)).to be(false)
+      end
+    end
+  end
+
   describe "agent_contacts" do
     def contact(email)
       {'jsonmodel_type' => 'agent_contact', 'name' => 'Contact', 'email' => email}
