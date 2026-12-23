@@ -4,6 +4,14 @@ Feature: MLC content display
     Given an administrator user is logged in
       And a Resource with an Archival Object has been created
 
+  @mlc_enabled
+  Scenario: Current Language dropdown shows the selected language on an Archival Object
+    Given a second language of description has been added to the Resource
+      And the Resource is opened in edit mode
+     When the user switches the Current Language to "German"
+      And the user selects the Archival Object in edit mode
+     Then the Current Language dropdown shows "German"
+
   Scenario Outline: MLC badge appears on fields marked with mlc_content_badge across form contexts
     Given the Resource is opened in edit mode
       And the user selects the Archival Object in edit mode

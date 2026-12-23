@@ -28,15 +28,6 @@ When 'the user removes the note from Language of Description {int}' do |position
   expect(page).to have_text 'Confirm Removal'
 end
 
-When 'the user switches the Current Language to {string}' do |language|
-  click_on 'Current Language'
-  within '#language-of-description-dropdown' do
-    find('label', text: language).click
-  end
-
-  expect(page).to have_current_path(/language_of_description=/)
-end
-
 Then 'Language of Description {int} has the note {string}' do |position, content|
   expect(find(lang_description_note_content_selector(position), visible: :all).value).to eq content
 end

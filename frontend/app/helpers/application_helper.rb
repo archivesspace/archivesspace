@@ -189,17 +189,17 @@ module ApplicationHelper
       lang_descs = record["lang_descriptions"].to_a
     end
     return unless lang_descs.many?
-    lang = selected_description_language(lang_descs)
-    mlc_language_badge(lang)
+    mlc_language_badge(selected_description_language(lang_descs)&.dig("language"))
   end
 
   def selected_description_language(lang_descs)
-    selected = params[:language_of_description].to_s.split('_', 2).first
-    if selected.present? && lang_descs.any? { |ld| ld["language"] == selected }
-      selected
-    else
-      lang_descs.find { |ld| ld["is_primary"] }&.dig("language")
-    end
+    selected = params[:language_of_description].to_s
+    lang_descs.find { |ld| "#{ld['language']}_#{ld['script']}" == selected } ||
+      lang_descs.find { |ld| ld["is_primary"] }
+  end
+
+  def language_name(lang_code)
+    t("enumerations.language_iso639_2.#{lang_code}", default: lang_code)
   end
 
   def mlc_language_badge(langcode)

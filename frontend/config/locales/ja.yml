@@ -2630,6 +2630,7 @@ ja:
 
   lang_description:
     current_language: 現在の言語
+    current_language_selected: "現在の言語：%{language}"
     default: デフォルト
     icon: <span class="mlc-icon glyphicon glyphicon-globe"></span>
     mlc_field: このフィールドの値は、現在の説明言語に基づいて変更される可能性があります。

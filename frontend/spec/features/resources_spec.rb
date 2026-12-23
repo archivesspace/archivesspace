@@ -2029,6 +2029,23 @@ describe 'Resources', js: true do
         expect(page.current_url).to include('language_of_description=fre_Latn')
       end
 
+      it 'shows the selected language on the language selector dropdown' do
+        toggle = find('#language-of-description-dropdown .dropdown-toggle')
+        expect(toggle).to have_text('English')
+        expect(toggle['aria-label']).to eq('Current Language: English')
+
+        within '#language-of-description-dropdown' do
+          find('.dropdown-toggle').click
+          find('input[type="radio"][value="fre_Latn"]').choose
+        end
+        wait_for_ajax
+
+        toggle = find('#language-of-description-dropdown .dropdown-toggle')
+        expect(toggle).to have_text('French')
+        expect(toggle['aria-label']).to eq('Current Language: French')
+        expect(find('input[type="radio"][value="fre_Latn"]', visible: :all)).to be_checked
+      end
+
       it 'updates the subrecord language badges to the selected language' do
         within '#resource_dates_' do
           expect(page).to have_css('.mlc-badge', text: 'ENG')
