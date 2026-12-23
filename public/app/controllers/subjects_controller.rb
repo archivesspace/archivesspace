@@ -64,31 +64,6 @@ class SubjectsController < ApplicationController
     render 'search/search_results'
   end
 
-  def search
-    Rails.logger.debug("we hit search!")
-  # need at least q[]=WHATEVER&op[]=OR&field[]=title&from_year[]=&to_year[]=&limit=subject
-    @base_search = "/subjects/search?"
-    page = Integer(params.fetch(:page, "1"))
-    begin
-      set_up_and_run_search(['subject'], DEFAULT_SUBJ_FACET_TYPES, DEFAULT_SUBJ_SEARCH_OPTS, params)
-    rescue NoResultsError
-      flash[:error] = I18n.t('search_results.no_results')
-      redirect_back(fallback_location: subjects_path) and return
-    rescue Exception => error
-      flash[:error] = I18n.t('errors.unexpected_error')
-      redirect_back(fallback_location: subjects_path) and return
-    end
-    @page_title = I18n.t('subject._plural')
-    @results_type = @page_title
-    @search_title = I18n.t('search_results.search_for', {:type => I18n.t('subject._plural'), :term => params.fetch(:q)[0]})
-    @sort_opts = []
-    %w(relevance title_sort_asc title_sort_desc).each do |type|
-      @sort_opts.push(all_sorts[type])
-    end
-    @no_statement = true
-    render 'search/search_results'
-  end
-
   RETAINED_PARAMETERS = ['filter_fields', 'filter_values']
 
   def show

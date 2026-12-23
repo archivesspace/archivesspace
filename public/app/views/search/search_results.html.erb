@@ -2,10 +2,6 @@
 <div>
   <div class="col-sm-12">
      <%= render partial: 'shared/breadcrumbs' %>
-  <% if defined?(@search_title) %>
-  <h1><%= @search_title %></h1>
-  <% end %>
-
   <% if defined?(@reset) && @reset %>
       <%= render partial: 'shared/search', locals: {:search_url => @base_search,
                                                     :title => t('archive._plural'),

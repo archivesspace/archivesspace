@@ -44,7 +44,6 @@ Rails.application.routes.draw do
       get "repositories/:repo_slug/accessions/:slug_or_id" => 'accessions#show'
     end
 
-    get  'accessions/search' => 'accessions#search'
     get  'accessions' => 'accessions#index'
     get  "repositories/:rid/accessions" => 'accessions#index'
     get  "repositories/:rid/accessions/:id" => 'accessions#show'
@@ -62,7 +61,6 @@ Rails.application.routes.draw do
       get "repositories/:repo_slug/classifications/:slug_or_id" => 'classifications#show'
     end
 
-    get 'classifications/search' => 'classifications#search'
     get 'classifications' => 'classifications#index'
     get "repositories/:rid/classifications/:id" => 'classifications#show'
     get "repositories/:rid/classifications/" => 'classifications#index'
@@ -80,7 +78,6 @@ Rails.application.routes.draw do
 
     #SUBJECTS
     get "subjects/:slug_or_id" => 'subjects#show'
-    get 'subjects/search' => 'subjects#search'
     get 'subjects' => 'subjects#index'
     get "repositories/:rid/subjects" => 'subjects#index'
 
@@ -89,7 +86,6 @@ Rails.application.routes.draw do
       get "agents/:slug_or_id" => 'agents#show'
     end
 
-    get 'agents/search' => 'agents#search'
     get "agents/:eid/:id" => 'agents#show'
     get 'agents' => 'agents#index'
     get "repositories/:rid/agents" => 'agents#index'
@@ -109,7 +105,6 @@ Rails.application.routes.draw do
     end
 
     #OBJECTS (generic, pass in the object_type as a param)
-    get 'objects/search' => 'objects#search'
     get 'objects' => 'objects#index'
     get "repositories/:rid/:obj_type/:id" => 'objects#show'
     get "repositories/:rid/objects" => 'objects#index'
