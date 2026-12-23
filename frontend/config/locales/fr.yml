@@ -2884,7 +2884,7 @@ fr:
       groupe _1 pour chacun d'eux. Liez un Sujet existant avec 
       subject_1_record_id, en indiquant soit un identifiant numérique tel que 
       197, soit une URI complète telle que /subjects/197. Liez un Agent existant
-      avec agent_1_record_id de la même manière ; agent_1_agent_type est requis 
+      avec agent_1_record_id de la même manière ; agent_1_type est requis 
       lorsque vous indiquez un identifiant numérique et facultatif lorsque vous 
       indiquez une URI telle que /agents/people/5. Ne remplissez pas les champs 
       de liaison et de création dans le même groupe. Liez un contenant supérieur

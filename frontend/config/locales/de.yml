@@ -2094,7 +2094,7 @@ de:
       davon. Verknüpfen Sie ein bestehendes Thema mit subject_1_record_id und 
       geben Sie dabei entweder eine numerische ID wie 197 oder eine vollständige
       URI wie /subjects/197 an. Verknüpfen Sie einen bestehenden Akteur auf 
-      dieselbe Weise mit agent_1_record_id; agent_1_agent_type ist erforderlich,
+      dieselbe Weise mit agent_1_record_id; agent_1_type ist erforderlich,
       wenn Sie eine numerische ID angeben, und optional, wenn Sie eine URI wie 
       /agents/people/5 angeben. Füllen Sie Verknüpfungs- und Erstellungsfelder 
       nicht in derselben Gruppe aus. Verknüpfen Sie ein bestehendes 

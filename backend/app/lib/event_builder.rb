@@ -15,7 +15,7 @@ class EventBuilder
     @errors.freeze
   end
 
-  def to_h(source_uri:, system_agent_ref:)
+  def to_h(source_uri:, system_agent_ref:, date_type: "single")
     raise ArgumentError, "EventBuilder#to_h requires an error-free builder" unless @errors.empty?
     raise ArgumentError, "EventBuilder#to_h requires source_uri" unless present_binding?(source_uri)
     raise ArgumentError, "EventBuilder#to_h requires system_agent_ref" unless present_binding?(system_agent_ref)
@@ -31,7 +31,7 @@ class EventBuilder
     if @date || @date_expression
       date = {
         "jsonmodel_type" => "date",
-        "date_type" => "single",
+        "date_type" => date_type,
       }
       date["begin"] = @date if @date
       date["expression"] = @date_expression if @date_expression

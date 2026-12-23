@@ -2679,7 +2679,7 @@ es:
       Containers. La descarga incluye un grupo _1 para cada uno de ellos. 
       Vincule un Tema existente con subject_1_record_id, indicando un ID 
       numérico como 197 o una URI completa como /subjects/197. Vincule un Agente
-      existente con agent_1_record_id de la misma forma; agent_1_agent_type es 
+      existente con agent_1_record_id de la misma forma; agent_1_type es 
       obligatorio cuando indica un ID numérico y opcional cuando indica una URI 
       como /agents/people/5. No rellene campos de vinculación y de creación en 
       el mismo grupo. Vincule un Top Container existente con una URI completa 
