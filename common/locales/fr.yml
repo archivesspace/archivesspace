@@ -296,6 +296,7 @@ fr:
       <p>L'agent mis en rapport avec le document décrit dans la notice.</p>
       <p>Les agents peuvent être cherchés via l'autocomplétion, une liste déroulante, ou bien être créés à la demande.</p>
     terms: Termes
+    terms_subdivisions: Termes/subdivisions
     title: Titre
     title_tooltip: |
       <p>Champ optionnel: saisir ici le titre d'une oeuvre pour faire une entrée de type Nom/Titre pour un agent lié en tant que créateur ou sujet:</p>

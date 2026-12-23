@@ -274,6 +274,7 @@ es:
       <p>La Autoridad relacionado con el material descrito en el expediente.</p>
       <p>Las Autoridades pueden consultarse utilizando Autocompletar, usando una función de navegación, o pueden crearse en la demanda.</p>
     terms: Términos
+    terms_subdivisions: Términos/subdivisiones
     title: Título
     title_tooltip: |
       <p>Campo opcional: Guarda aquí el título de una de sus obras para crear una autoridad con encabezamiento de título enlazado a su autor o materia</p>

@@ -291,6 +291,7 @@ en:
         <p>The Agent related to the material described in the record.</p>
         <p>Agents may be searched using auto-complete, using a browse function, or may be created on demand.</p>
     terms: Terms
+    terms_subdivisions: Terms/Subdivisions
     title: Title
     title_tooltip: |
         <p>Optional field: Record here the authoritative title of a work in order to make a Name / Title heading for an agent linked as a creator or a subject:</p>
