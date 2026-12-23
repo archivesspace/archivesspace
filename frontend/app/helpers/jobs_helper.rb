@@ -46,10 +46,17 @@ module JobsHelper
     json_model.match?(/agent|location|subject/)
   end
 
+  INDEXED_JOB_FILE_ROUTE = %r{\A/jobs/(?<job_id>\d+)/file/(?<file_id>\d+)\z}
+
+  def indexed_job_file_path(route, filename)
+    ids = route.match(INDEXED_JOB_FILE_ROUTE)
+    ext = File.extname(filename.to_s)
+
+    url_for(controller: :jobs, action: :download_file, job_id: ids[:job_id], id: ids[:file_id], ext: ext.presence)
+  end
+
   def link_for_resource(uri)
     id = JSONModel(:resource).id_for(uri)
-    URI.join(
-      AppConfig[:frontend_proxy_url], File.join('resources', id.to_s, "edit#tree::resource_#{id}")
-    ).to_s
+    edit_resource_path(id, anchor: "tree::resource_#{id}")
   end
 end

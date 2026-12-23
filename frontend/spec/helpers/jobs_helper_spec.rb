@@ -54,4 +54,23 @@ describe JobsHelper do
       expect(helper.job_download_files(job, [1])).to eq([[1, '.xlsx']])
     end
   end
+
+  describe '#indexed_job_file_path' do
+    it 'links to the download route under the staff prefix with the file extension' do
+      expect(helper.indexed_job_file_path('/jobs/15/file/16', 'ead.xml'))
+        .to eq("#{AppConfig[:frontend_proxy_prefix]}jobs/15/file/16?ext=.xml")
+    end
+
+    it 'leaves out the extension of output files labelled with their route' do
+      expect(helper.indexed_job_file_path('/jobs/15/file/16', '/jobs/15/file/16'))
+        .to eq("#{AppConfig[:frontend_proxy_prefix]}jobs/15/file/16")
+    end
+  end
+
+  describe '#link_for_resource' do
+    it 'links to the resource tree under the staff prefix' do
+      expect(helper.link_for_resource('/repositories/2/resources/34'))
+        .to eq("#{AppConfig[:frontend_proxy_prefix]}resources/34/edit#tree::resource_34")
+    end
+  end
 end
