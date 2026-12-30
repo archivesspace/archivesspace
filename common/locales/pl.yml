@@ -989,6 +989,7 @@ pl:
       <p>Agent to podmiot powiązany z materiałem opisanym w rekordzie.</p>
       <p>Agentów można wyszukiwać za pomocą funkcji autouzupełniania, funkcji przeglądania lub tworzyć na żądanie.</p>
     terms: Warunki
+    terms_subdivisions: Terminy/podziały
     title: Tytuł
     title_tooltip: |
       <p>Pole opcjonalne: W tym miejscu należy wpisać autorytatywny tytuł dzieła, aby utworzyć nagłówek „Imię/Nazwisko – Tytuł” dla osoby powiązanej jako twórca lub podmiot:</p>
