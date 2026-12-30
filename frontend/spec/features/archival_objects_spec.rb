@@ -198,8 +198,7 @@ describe 'Archival objects', js: true do
 
     expect(page).to have_text "Archival Object Updated Archival Object Title #{now} updated"
 
-    element = find('h2')
-    expect(element.text).to eq "Updated Archival Object Title #{now} Archival Object"
+    expect(page).to have_css('h2', exact_text: "Updated Archival Object Title #{now} Archival Object")
   end
 
   it 'can add, assign, remove, and reassign a Subject to an archival object' do

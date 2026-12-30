@@ -94,8 +94,7 @@ describe 'Record Lifecycle', js: true do
     click_on 'Browse'
     click_on 'Accessions'
 
-    element = find('h2')
-    expect(element.text).to eq('Accessions')
+    expect(page).to have_css('h2', exact_text: 'Accessions')
     expect(page).to_not have_text accession.title
     visit "accessions/#{accession.id}/edit"
     expect(page).to have_text 'Record Not Found'

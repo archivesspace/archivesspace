@@ -367,6 +367,9 @@ RSpec.shared_examples 'saving inline creates with Save and Save +1' do |config|
         config[:expected_plain_save_flash].call(first_title, root_record.title)
       )
 
+      # the form of the saved record stays editable until the blank one replaces it
+      within('#tree-record-pane') { expect(page).to have_field('uri', type: :hidden, with: '') }
+
       second_title = "Second Plus One #{now}"
       fill_valid_inline_child_fields(child_type: config[:child_type], title: second_title)
       click_tree_create_plus_one
