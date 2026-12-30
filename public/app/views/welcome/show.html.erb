@@ -28,5 +28,5 @@
     } %>
 
     <% ASUtils.find_local_directories('public/views/_welcome_addition.html.erb').each do |template| %>
-        <%= render(:template => ViewHelper.relative_plugin_view_path(template)) if File.exists?(template) %>
+        <%= render(:template => ViewHelper.relative_plugin_view_path(template)) if File.exist?(template) %>
     <% end %>

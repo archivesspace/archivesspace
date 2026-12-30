@@ -102,7 +102,7 @@ class ArchivesSpaceIndexer < Sinatra::Base
       # Load plugin init.rb files (if present)
       ASUtils.order_plugins(ASUtils.find_local_directories('indexer')).each do |dir|
         init_file = File.join(dir, "plugin_init.rb")
-        if File.exists?(init_file)
+        if File.exist?(init_file)
           load init_file
         end
       end

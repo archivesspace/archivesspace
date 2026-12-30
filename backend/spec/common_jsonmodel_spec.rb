@@ -181,7 +181,7 @@ describe 'JSON model' do
                                             "elt_0" => "helloworld",
                                             "elt_1" => "thisisatest"
                                           })
-    expect(ts.to_s).to match /\#<JSONModel\(:testschema\).*"elt_0"=>"helloworld".*>/
+    expect(ts.to_s).to match /\#<JSONModel\(:testschema\).*"elt_0" => "helloworld".*>/
   end
 
 

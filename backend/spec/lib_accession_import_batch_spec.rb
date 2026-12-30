@@ -73,7 +73,7 @@ describe 'Accession import batch' do
         expect(error.message).to eq(
           'Invalid date type provided: inclusive dates; ' \
           'must be one of: ["bulk", "inclusive", "single"]; ' \
-          'Date provided: #<JSONModel(:date) {"jsonmodel_type"=>"date", "uri"=>nil, "label"=>"Creation", "expression"=>"ca. 2006-2008", "begin"=>"2006", "end"=>"2008", "date_type"=>"inclusive dates"}>;'
+          'Date provided: #<JSONModel(:date) {"jsonmodel_type" => "date", "uri" => nil, "label" => "Creation", "expression" => "ca. 2006-2008", "begin" => "2006", "end" => "2008", "date_type" => "inclusive dates"}>;'
         )
 
         accessions_count_after = ::Accession.count

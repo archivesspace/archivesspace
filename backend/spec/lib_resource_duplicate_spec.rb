@@ -346,7 +346,7 @@ describe "Resource Duplicate" do
     expect(subject.errors.length).to eq 1
     # NOTE: This is not the actual error that is going to be raised when the system runs.
     #       JSONModel::ValidationException is raised only on the specs, because it uses the client JSONModel
-    expect(subject.errors[0][:error]).to eq "last_error #<JSONModel::ValidationException: #<:ValidationException: {:errors=>{\"dates\"=>[\"one or more required (or enter a Title)\"], \"title\"=>[\"must not be an empty string (or enter a Date)\"]}}>>."
+    expect(subject.errors[0][:error]).to eq "last_error #<JSONModel::ValidationException: #<:ValidationException: {errors: {\"dates\" => [\"one or more required (or enter a Title)\"], \"title\" => [\"must not be an empty string (or enter a Date)\"]}}>>."
 
     after_duplicate_failed_total_records_count = total_records_count
     resource_graph_after = object_graph_to_hash(resource.object_graph)

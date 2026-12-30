@@ -155,4 +155,7 @@ Warbler::Config.new do |config|
 
   config.override_gem_home = true
 
+  # jruby-rack >= 1.3 runs Bundler.setup before config.ru, so the bundled gems must be on the gem path already
+  config.init_contents << StringIO.new("require 'aspace_gems'\nASpaceGems.setup\n")
+
 end

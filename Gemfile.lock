@@ -112,8 +112,9 @@ GEM
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
     jdbc-mysql (9.1.0.1)
-    jruby-jars (9.4.15.0)
-    jruby-rack (1.2.8)
+    jruby-jars (10.0.8.1)
+    jruby-rack (1.3.1)
+      rack (>= 2.2.0, < 4)
     json (2.21.2-java)
     json-schema (1.0.12)
     jwt (2.10.3)
@@ -141,6 +142,7 @@ GEM
     multi_xml (0.6.0)
     multipart-post (2.4.1)
     mustermann (3.1.1)
+    mutex_m (0.3.0)
     net-http-persistent (4.0.8)
       connection_pool (>= 2.2.4, < 4)
     net-imap (0.5.15)
@@ -156,7 +158,7 @@ GEM
     net-smtp (0.5.2)
       net-protocol
     nkf (0.3.0-java)
-    nokogiri (1.13.10-java)
+    nokogiri (1.20.0-java)
       racc (~> 1.4)
     oai (1.3.0)
       builder (>= 3.1.0)
@@ -305,6 +307,7 @@ DEPENDENCIES
   addressable
   atomic
   bcrypt
+  bigdecimal
   cgi (~> 0.3.7)
   childprocess
   csv
@@ -316,15 +319,16 @@ DEPENDENCIES
   github_api
   i18n (~> 1.0)
   jdbc-mysql (>= 8.0)
-  jruby-jars (= 9.4.15.0)
-  jruby-rack (= 1.2.8)
+  jruby-jars (= 10.0.8.1)
+  jruby-rack (= 1.3.1)
   json
   json-schema (~> 1.0.10)
   mizuno-aspace
   multipart-post (~> 2.4)
+  mutex_m
   net-http-persistent (>= 4.0.1)
   net-ldap
-  nokogiri (~> 1.13.10)
+  nokogiri (~> 1.20)
   oai (~> 1.2)
   pry
   pry-debugger-jruby

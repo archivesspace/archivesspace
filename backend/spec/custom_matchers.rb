@@ -194,8 +194,7 @@ end
 RSpec::Matchers.define :have_schema_location do |expected|
 
   match do |doc|
-    schema_location = doc.xpath('/*').attr('xsi:schemaLocation')
-    schema_location && schema_location.value == expected
+    doc.root['xsi:schemaLocation'] == expected
   end
 
   failure_message do |doc|

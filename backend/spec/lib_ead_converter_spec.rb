@@ -1627,7 +1627,7 @@ describe 'EAD converter' do
                             <extref xlink:href="http://archivesspace.org/ark:/12345/11256ebb-4377-4ad2-aa9f-6a1638bef028"/>
                         </unitid>
                         <unitid type="ark-superseded">
-                            <extref xlink:href="http://archivesspace.org/ark:/12345/b4a11bcc-0b1e-4a83-b8f7-cac7a821e1e8"/>
+                            <extref xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="http://archivesspace.org/ark:/12345/b4a11bcc-0b1e-4a83-b8f7-cac7a821e1e8"/>
                         </unitid>
                     </c>
                 </dsc>
