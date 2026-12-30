@@ -8,7 +8,14 @@ gem 'rails', '~> 6.1.6'
 gem 'htmlentities'
 gem 'i18n'
 
-gem 'nokogiri', '~> 1.13.10' # keep compatible with saxon-rb used in exports
+gem 'nokogiri', '~> 1.20'
+
+# not installed with Ruby by default since 3.4
+gem 'bigdecimal'
+gem 'csv'
+gem 'drb'
+gem 'mutex_m'
+
 
 # Gems used only for assets and not required in production environments by default.
 # Assets group was deprecated with Rails 4, but we still need it as we need to avoid using gems that include

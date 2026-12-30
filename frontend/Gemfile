@@ -28,7 +28,7 @@ gem 'json'
 gem 'json-schema', '~> 1.0.10'
 
 gem 'atomic'
-gem 'jruby-jars', '= 9.4.15.0'
+gem 'jruby-jars', '= 10.0.8.1'
 
 group :test do
   gem 'rails-controller-testing'
@@ -74,7 +74,14 @@ gem 'multi_json'
 gem 'multipart-post'
 gem 'net-http-persistent', '>= 4.0.1'
 
-gem 'nokogiri', '~> 1.13.10' # keep compatible with saxon-rb used in exports
+gem 'nokogiri', '~> 1.20'
+
+# not installed with Ruby by default since 3.4
+gem 'bigdecimal'
+gem 'csv'
+gem 'drb'
+gem 'mutex_m'
+
 
 require 'asutils'
 

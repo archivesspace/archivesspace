@@ -23,8 +23,7 @@ describe 'Digital Objects', js: true do
 
     click_on 'Create'
     click_on 'Digital Object'
-    element = find('h2')
-    expect(element.text).to eq 'New Digital Object Digital Object'
+    expect(page).to have_css('h2', exact_text: 'New Digital Object Digital Object')
 
     # Click on save
     find('button', text: 'Save Digital Object', match: :first).click
@@ -40,8 +39,7 @@ describe 'Digital Objects', js: true do
 
     click_on 'Create'
     click_on 'Digital Object'
-    element = find('h2')
-    expect(element.text).to eq 'New Digital Object Digital Object'
+    expect(page).to have_css('h2', exact_text: 'New Digital Object Digital Object')
 
     fill_in 'digital_object_title_', with: "Digital Object Title #{now}"
     fill_in 'digital_object_digital_object_id_', with: "Digital Object Identifier #{now}"
@@ -71,8 +69,7 @@ describe 'Digital Objects', js: true do
 
     click_on 'Close Record'
 
-    element = find('h2')
-    expect(element.text).to eq "Digital Object Title #{now} Digital Object"
+    expect(page).to have_css('h2', exact_text: "Digital Object Title #{now} Digital Object")
     expect(page).to have_css 'h3', text: 'File Versions'
     elements = all('#digital_object_file_versions__accordion .accordion-toggle')
     expect(elements.length).to eq 3
@@ -87,8 +84,7 @@ describe 'Digital Objects', js: true do
 
     click_on 'Create'
     click_on 'Digital Object'
-    element = find('h2')
-    expect(element.text).to eq 'New Digital Object Digital Object'
+    expect(page).to have_css('h2', exact_text: 'New Digital Object Digital Object')
 
     fill_in 'digital_object_title_', with: "Digital Object Title #{now}"
     fill_in 'digital_object_digital_object_id_', with: "Digital Object Identifier #{now}"
@@ -126,8 +122,7 @@ describe 'Digital Objects', js: true do
 
     click_tree_toolbar_add_child
 
-    element = find('h2')
-    expect(element.text).to eq "Digital Object Component Digital Object Component"
+    expect(page).to have_css('h2', exact_text: "Digital Object Component Digital Object Component")
 
     fill_in 'digital_object_component_component_id_', with: "Digital Object Identifier #{now}"
 

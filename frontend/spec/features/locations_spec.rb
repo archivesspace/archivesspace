@@ -69,8 +69,7 @@ describe 'Locations', js: true do
     click_on 'Location'
     click_on 'Single Location'
 
-    element = find('h2')
-    expect(element.text).to eq 'New Location Location'
+    expect(page).to have_css('h2', exact_text: 'New Location Location')
   end
 
   it 'displays error messages upon invalid location' do
@@ -80,8 +79,7 @@ describe 'Locations', js: true do
     click_on 'Location'
     click_on 'Single Location'
 
-    element = find('h2')
-    expect(element.text).to eq 'New Location Location'
+    expect(page).to have_css('h2', exact_text: 'New Location Location')
 
     # Click on save
     find('button', text: 'Save Location', match: :first).click
@@ -104,8 +102,7 @@ describe 'Locations', js: true do
     click_on 'Location'
     click_on 'Single Location'
 
-    element = find('h2')
-    expect(element.text).to eq 'New Location Location'
+    expect(page).to have_css('h2', exact_text: 'New Location Location')
 
     fill_in 'location_building_', with: "Location Building #{now}"
     fill_in 'location_floor_', with: '1'
@@ -145,8 +142,7 @@ describe 'Locations', js: true do
     click_on 'Location'
     click_on 'Single Location'
 
-    element = find('h2')
-    expect(element.text).to eq 'New Location Location'
+    expect(page).to have_css('h2', exact_text: 'New Location Location')
 
     fill_in 'location_building_', with: "Location Building #{now}"
     fill_in 'location_floor_', with: '1'
@@ -176,8 +172,7 @@ describe 'Locations', js: true do
     click_on 'Create'
     click_on 'Location'
     click_on 'Single Location'
-    element = find('h2')
-    expect(element.text).to eq 'New Location Location'
+    expect(page).to have_css('h2', exact_text: 'New Location Location')
     fill_in 'location_building_', with: "Repository Building #{now}"
     fill_in 'location_coordinate_1_label_', with: "Coordinate Label #{now}"
     fill_in 'location_coordinate_1_indicator_', with: "Indicator Label #{now}"
@@ -199,8 +194,7 @@ describe 'Locations', js: true do
     click_on 'Location'
     click_on 'Single Location'
 
-    element = find('h2')
-    expect(element.text).to eq 'New Location Location'
+    expect(page).to have_css('h2', exact_text: 'New Location Location')
 
     fill_in 'location_building_', with: "Location Building #{now}"
     fill_in 'location_floor_', with: '1'
@@ -224,8 +218,7 @@ describe 'Locations', js: true do
 
     click_on 'View'
 
-    element = find('h2')
-    expect(element.text).to eq "Location Building #{now}, 1, 1 [Label 1 #{now}: Indicator 1 #{now}] Location"
+    expect(page).to have_css('h2', exact_text: "Location Building #{now}, 1, 1 [Label 1 #{now}: Indicator 1 #{now}] Location")
   end
 
   it 'allows creation of a location with plus one stickies' do

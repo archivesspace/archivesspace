@@ -421,7 +421,7 @@ describe 'Bulk Archival Object Updater' do
             :column=>"instances/1/top_container_indicator",
             :row => 3,
             :errors=> [
-              "Top container not found attached within resource: #<BulkArchivalObjectUpdater::TopContainerCandidate {:top_container_type=>\"box\", :top_container_indicator=>\"Container to be created #{uuid} Indicator\", :top_container_barcode=>\"Container to be created #{uuid} Barcode\"}>\nSet 'create_missing_top_containers' to true inside AppConfig, to create Top Containers that do not exist.\nThe following top containers are attached within this resource:\n[#<BulkArchivalObjectUpdater::TopContainerCandidate {:top_container_type=>\"box\", :top_container_indicator=>\"#{top_container.indicator}\", :top_container_barcode=>\"#{top_container.barcode}\"}>, \"/repositories/#{resource_repository_id}/top_containers/#{top_container.id}\"]\n"
+              "Top container not found attached within resource: #<BulkArchivalObjectUpdater::TopContainerCandidate {top_container_type: \"box\", top_container_indicator: \"Container to be created #{uuid} Indicator\", top_container_barcode: \"Container to be created #{uuid} Barcode\"}>\nSet 'create_missing_top_containers' to true inside AppConfig, to create Top Containers that do not exist.\nThe following top containers are attached within this resource:\n[#<BulkArchivalObjectUpdater::TopContainerCandidate {top_container_type: \"box\", top_container_indicator: \"#{top_container.indicator}\", top_container_barcode: \"#{top_container.barcode}\"}>, \"/repositories/#{resource_repository_id}/top_containers/#{top_container.id}\"]\n"
             ]
           })
 
@@ -477,7 +477,7 @@ describe 'Bulk Archival Object Updater' do
             :column=>"instances/1/top_container_indicator",
             :row => 3,
             :errors=> [
-              "Top container not found attached within resource: #<BulkArchivalObjectUpdater::TopContainerCandidate {:top_container_type=>\"box\", :top_container_indicator=>\"Container to be created 0 Indicator\", :top_container_barcode=>\"Container to be created 0 Barcode\"}>\nSet 'create_missing_top_containers' to true inside AppConfig, to create Top Containers that do not exist.\nThe following top containers are attached within this resource:\n[#<BulkArchivalObjectUpdater::TopContainerCandidate {:top_container_type=>\"box\", :top_container_indicator=>\"#{top_container.indicator}\", :top_container_barcode=>\"#{top_container.barcode}\"}>, \"/repositories/#{resource_repository_id}/top_containers/#{top_container.id}\"]\n"
+              "Top container not found attached within resource: #<BulkArchivalObjectUpdater::TopContainerCandidate {top_container_type: \"box\", top_container_indicator: \"Container to be created 0 Indicator\", top_container_barcode: \"Container to be created 0 Barcode\"}>\nSet 'create_missing_top_containers' to true inside AppConfig, to create Top Containers that do not exist.\nThe following top containers are attached within this resource:\n[#<BulkArchivalObjectUpdater::TopContainerCandidate {top_container_type: \"box\", top_container_indicator: \"#{top_container.indicator}\", top_container_barcode: \"#{top_container.barcode}\"}>, \"/repositories/#{resource_repository_id}/top_containers/#{top_container.id}\"]\n"
             ]
           })
 
@@ -493,7 +493,7 @@ describe 'Bulk Archival Object Updater' do
             :column=>"instances/1/top_container_indicator",
             :row => 4,
             :errors=> [
-              "Top container not found attached within resource: #<BulkArchivalObjectUpdater::TopContainerCandidate {:top_container_type=>\"box\", :top_container_indicator=>\"Container to be created 1 Indicator\", :top_container_barcode=>\"Container to be created 1 Barcode\"}>\nSet 'create_missing_top_containers' to true inside AppConfig, to create Top Containers that do not exist.\n"
+              "Top container not found attached within resource: #<BulkArchivalObjectUpdater::TopContainerCandidate {top_container_type: \"box\", top_container_indicator: \"Container to be created 1 Indicator\", top_container_barcode: \"Container to be created 1 Barcode\"}>\nSet 'create_missing_top_containers' to true inside AppConfig, to create Top Containers that do not exist.\n"
             ]
           })
         end
@@ -524,7 +524,7 @@ describe 'Bulk Archival Object Updater' do
               :sheet=>"Updates",
               :column=>"related_accessions/0/id_0",
               :row=>3,
-              :errors => ["Accession not found for identifier: #<BulkArchivalObjectUpdater::AccessionCandidate {:id_0=>nil, :id_1=>\"#{accession.id_1}\", :id_2=>\"#{accession.id_2}\", :id_3=>\"#{accession.id_3}\"}>"]
+              :errors => ["Accession not found for identifier: #<BulkArchivalObjectUpdater::AccessionCandidate {id_0: nil, id_1: \"#{accession.id_1}\", id_2: \"#{accession.id_2}\", id_3: \"#{accession.id_3}\"}>"]
             }
           ])
         end

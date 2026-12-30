@@ -26,7 +26,7 @@ set JAVA_MAJOR=0
 for /f "delims=.-" %%m in ("!JAVA_VERSION_STRING!") do set JAVA_MAJOR=%%m
 if !JAVA_MAJOR! LSS 21 goto OLDJAVA
 
-REM JRuby 9.4 loads native code (jffi) and uses sun.misc.Unsafe; silence the JDK 24+ warnings about it.
+REM JRuby loads native code (jffi) and uses sun.misc.Unsafe; silence the JDK 24+ warnings about it.
 REM --sun-misc-unsafe-memory-access only exists from Java 23, so only pass it when the JVM knows it.
 set ASPACE_JAVA_MODULE_OPTS=--enable-native-access=ALL-UNNAMED
 if !JAVA_MAJOR! GEQ 23 set ASPACE_JAVA_MODULE_OPTS=!ASPACE_JAVA_MODULE_OPTS! --sun-misc-unsafe-memory-access=allow

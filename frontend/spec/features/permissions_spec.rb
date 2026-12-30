@@ -13,18 +13,15 @@ describe 'Permissions', js: true do
 
       click_on 'Create'
       click_on 'Accession'
-      element = find('h2')
-      expect(element.text).to eq('New Accession Accession')
+      expect(page).to have_css('h2', exact_text: 'New Accession Accession')
 
       click_on 'Create'
       click_on 'Resource'
-      element = find('h2')
-      expect(element.text).to eq('New Resource Resource')
+      expect(page).to have_css('h2', exact_text: 'New Resource Resource')
 
       click_on 'Create'
       click_on 'Digital Object'
-      element = find('h2')
-      expect(element.text).to eq('New Digital Object Digital Object')
+      expect(page).to have_css('h2', exact_text: 'New Digital Object Digital Object')
     end
 
     it 'supports denying permission to edit Resources' do
@@ -41,8 +38,7 @@ describe 'Permissions', js: true do
       find('.repo-container .btn.dropdown-toggle').click
       click_on 'Manage Groups'
 
-      element = find('h2')
-      expect(element.text).to eq('Groups')
+      expect(page).to have_css('h2', exact_text: 'Groups')
 
       element = find(:xpath, "//tr[contains(., 'repository-archivists')]")
       within element do

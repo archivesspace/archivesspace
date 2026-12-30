@@ -157,6 +157,9 @@ Warbler::Config.new do |config|
 
   config.override_gem_home = true
 
+  # jruby-rack >= 1.3 runs Bundler.setup before config.ru, so the bundled gems must be on the gem path already
+  config.init_contents << StringIO.new("require 'aspace_gems'\nASpaceGems.setup\n")
+
   # jruby-rack >= 1.2.8 defaults BUNDLE_FROZEN to true, but plugin gems join the Gemfile at runtime
   # (ASUtils.load_plugin_gems) and must resolve. init.rb runs before jruby-rack sets its default.
   config.init_contents << StringIO.new("ENV['BUNDLE_FROZEN'] ||= 'false'\n")

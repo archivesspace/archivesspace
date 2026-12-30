@@ -57,9 +57,10 @@ GEM
     multi_json (1.19.1)
     multipart-post (2.4.1)
     mustermann (3.1.1)
+    mutex_m (0.3.0)
     net-http-persistent (4.0.8)
       connection_pool (>= 2.2.4, < 4)
-    nokogiri (1.13.10-java)
+    nokogiri (1.20.0-java)
       racc (~> 1.4)
     pry (0.14.2-java)
       coderay (~> 1.1)
@@ -130,6 +131,7 @@ PLATFORMS
 DEPENDENCIES
   activesupport (~> 6.1.6)
   atomic
+  bigdecimal
   excon (>= 0.76.0)
   factory_bot
   fog-aws (~> 2.0.0)
@@ -139,8 +141,9 @@ DEPENDENCIES
   mime-types
   multi_json
   multipart-post (~> 2.4)
+  mutex_m
   net-http-persistent (>= 4.0.1)
-  nokogiri (~> 1.13.10)
+  nokogiri (~> 1.20)
   pry
   pry-debugger-jruby
   pry-nav

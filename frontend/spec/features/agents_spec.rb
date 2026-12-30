@@ -70,8 +70,7 @@ describe 'Agents', js: true do
         find('button', text: 'Save Person', match: :first).click
         expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Agent Created")
 
-        element = find('h2')
-        expect(element.text).to eq "Agent Name #{now} Agent"
+        expect(page).to have_css('h2', exact_text: "Agent Name #{now} Agent")
 
         fill_in 'agent_names__0__rest_of_name_', with: "Rest of Agent Name #{now}"
 
@@ -79,8 +78,7 @@ describe 'Agents', js: true do
         find('button', text: 'Save Person', match: :first).click
         expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Agent Saved")
 
-        element = find('h2')
-        expect(element.text).to eq "Agent Name #{now}, Rest of Agent Name #{now} Agent"
+        expect(page).to have_css('h2', exact_text: "Agent Name #{now}, Rest of Agent Name #{now} Agent")
       end
 
       it 'changing Direct Order updates Sort Name' do
@@ -102,16 +100,14 @@ describe 'Agents', js: true do
         find('button', text: 'Save Person', match: :first).click
         expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Agent Created")
 
-        element = find('h2')
-        expect(element.text).to eq "Agent Name #{now}, Rest of Agent Name #{now} Agent"
+        expect(page).to have_css('h2', exact_text: "Agent Name #{now}, Rest of Agent Name #{now} Agent")
 
         select 'Direct', from: 'agent_names__0__name_order_'
         # Click on save
         find('button', text: 'Save Person', match: :first).click
         expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Agent Saved")
 
-        element = find('h2')
-        expect(element.text).to eq "Rest of Agent Name #{now} Agent Name #{now} Agent"
+        expect(page).to have_css('h2', exact_text: "Rest of Agent Name #{now} Agent Name #{now} Agent")
       end
 
       it 'throws an error if no sort name is provided and auto gen is false' do
@@ -158,8 +154,7 @@ describe 'Agents', js: true do
         find('button', text: 'Save Person', match: :first).click
         expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Agent Created")
 
-        element = find('h2')
-        expect(element.text).to eq "Agent Sort Name #{now} Agent"
+        expect(page).to have_css('h2', exact_text: "Agent Sort Name #{now} Agent")
       end
 
       it 'can add a secondary name and validations match index of name form' do
@@ -179,8 +174,7 @@ describe 'Agents', js: true do
         find('button', text: 'Save Person', match: :first).click
         expect(page).to have_css('.alert.alert-success.with-hide-alert', text: "Agent Created")
 
-        element = find('h2')
-        expect(element.text).to eq "Agent Sort Name #{now} Agent"
+        expect(page).to have_css('h2', exact_text: "Agent Sort Name #{now} Agent")
 
         within '#agent_person_names' do
           click_on 'Add Name Form'
@@ -252,8 +246,7 @@ describe 'Agents', js: true do
           element = find('.alert.alert-success.with-hide-alert')
           expect(element.text).to eq "Agent Saved"
 
-          element = find('h2')
-          expect(element.text).to eq "Agent Name #{now} Agent"
+          expect(page).to have_css('h2', exact_text: "Agent Name #{now} Agent")
         end
 
         it 'can add multiple telephone numbers' do

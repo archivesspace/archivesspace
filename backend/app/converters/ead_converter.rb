@@ -145,14 +145,10 @@ class EADConverter < Converter
       extract_ark = proc do |s|
         if s.start_with?('<extref')
           Nokogiri::XML::DocumentFragment.parse(s)
-            .children[0]
-            .attribute('xlink:href')
-            .value
+            .children[0]['xlink:href']
         elsif s.start_with?('<ref')
           Nokogiri::XML::DocumentFragment.parse(s)
-            .children[0]
-            .attribute('href')
-            .value
+            .children[0]['href']
         else
           s
         end

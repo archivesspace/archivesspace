@@ -10,7 +10,12 @@ gem 'i18n'
 gem 'json'
 gem 'mime-types'
 gem 'multi_json'
-gem 'nokogiri', '~> 1.13.10' # keep compatible with saxon-rb used in exports
+gem 'nokogiri', '~> 1.20'
+
+# not installed with Ruby by default since 3.4
+gem 'bigdecimal'
+gem 'mutex_m'
+
 gem 'sinatra', '~> 3.2', require: false
 gem 'sinatra-contrib', '~> 3.2', require: false
 gem 'multipart-post', '~> 2.4'
